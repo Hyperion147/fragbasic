@@ -70,7 +70,7 @@ export function SkateSpectrum({ skates }: { skates: MouseSkate[] }) {
     };
 
     return (
-        <div className="overflow-hidden shadow-2xl shadow-black/40">
+        <div className="overflow-hidden rounded-3xl border border-violet-200/10 bg-violet-950/[0.08] p-2 shadow-2xl shadow-black/40 md:p-4">
             <div className="mt-6 px-1">
                 <div className="grid grid-cols-6 gap-2 md:grid-cols-12">
                     {skates.map((skate, index) => {
