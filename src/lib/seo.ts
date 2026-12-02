@@ -569,17 +569,31 @@ export function buildOrganizationJsonLd() {
   };
 }
 
-export function buildBreadcrumbJsonLd(
-  items: Array<{ label: string; href?: string }>,
-) {
+export type BreadcrumbItem = { label: string; href?: string };
+
+// Only the current (last) page may omit a link. Keep this constraint at the
+// component boundary so new breadcrumb trails cannot add unlinked parents.
+export type BreadcrumbTrail = readonly [
+  ...Array<BreadcrumbItem & { href: string }>,
+  BreadcrumbItem,
+];
+
+export function buildBreadcrumbJsonLd(items: readonly BreadcrumbItem[]) {
+  // Also guard runtime callers: labels without a destination are not parent
+  // pages. Do not invent URLs for them or emit an invalid intermediate item.
+  const trail = items.filter((item, index) =>
+    index === items.length - 1 || Boolean(item.href?.trim()),
+  );
+  if (trail.length < 2) return null;
+
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: items.map((item, index) => ({
+    itemListElement: trail.map((item, index) => ({
       "@type": "ListItem",
       position: index + 1,
       name: item.label,
-      item: item.href ? getAbsoluteUrl(item.href) : undefined,
+      ...(item.href?.trim() ? { item: getAbsoluteUrl(item.href.trim()) } : {}),
     })),
   };
 }

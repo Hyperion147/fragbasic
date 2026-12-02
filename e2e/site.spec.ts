@@ -72,3 +72,27 @@ test("reduced-motion preferences are respected", async ({ page }) => {
   expect(parseFloat(motion.animation)).toBeLessThan(0.001);
   expect(parseFloat(motion.transition)).toBeLessThan(0.001);
 });
+
+test("breadcrumb ancestors include item URLs in rendered structured data", async ({ page }) => {
+  for (const path of ["/accessories/mouse-skates", "/mousepads/brand", "/mousepads/guides"]) {
+    expect((await page.goto(path))?.status()).toBe(200);
+    const trails = await page.locator('script[type="application/ld+json"]').evaluateAll((scripts) =>
+      scripts.flatMap((script) => {
+        const data = JSON.parse(script.textContent ?? "{}") as {
+          "@type"?: string;
+          itemListElement?: Array<{ name: string; position: number; item?: string }>;
+        };
+        return data["@type"] === "BreadcrumbList" ? [data.itemListElement ?? []] : [];
+      }),
+    );
+    expect(trails).toHaveLength(1);
+    expect(trails[0].length).toBeGreaterThanOrEqual(2);
+    for (const [index, entry] of trails[0].entries()) {
+      expect(entry.position).toBe(index + 1);
+      if (index < trails[0].length - 1) expect(entry.item).toMatch(/^https:\/\/fragbasic\.fun\//);
+    }
+    if (path === "/accessories/mouse-skates") {
+      await expect(page.getByRole("navigation", { name: "Breadcrumb", exact: true }).getByText("Accessories", { exact: true })).toHaveCount(0);
+    }
+  }
+});

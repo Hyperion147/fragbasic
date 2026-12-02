@@ -25,7 +25,7 @@ export default async function PublicProfilePage({ params }: PageProps<"/profiles
   if (!account) notFound();
   return <main className="min-h-[60vh]">
     <div className="page-hero">
-      <SiteBreadcrumbs items={[{ label: "Home", href: "/" }, { label: "Profiles" }, { label: `@${username}` }]} />
+      <SiteBreadcrumbs items={[{ label: "Home", href: "/" }, { label: `@${username}` }]} />
       <div className="flex items-start gap-4">
         <span className="flex size-14 shrink-0 items-center justify-center rounded-full border border-border bg-card"><UserRound aria-hidden="true" className="size-6 text-muted-foreground" /></span>
         <div className="min-w-0"><h1 className="page-title">{account.profile.displayName || `@${username}`}</h1><p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground"><AtSign aria-hidden="true" className="size-4" />{username}</p>{account.profile.bio && <p className="mt-3 max-w-2xl text-muted-foreground">{account.profile.bio}</p>}</div>

@@ -81,7 +81,6 @@ export default async function MouseSkatesPage() {
                         <SiteBreadcrumbs
                             items={[
                                 { label: "Home", href: "/" },
-                                { label: "Accessories" },
                                 { label: "Mouse Skates" },
                             ]}
                         />

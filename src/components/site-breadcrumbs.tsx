@@ -2,15 +2,10 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
 import { JsonLd } from "@/components/json-ld";
-import { buildBreadcrumbJsonLd } from "@/lib/seo";
-
-type BreadcrumbItem = {
-  label: string;
-  href?: string;
-};
+import { buildBreadcrumbJsonLd, type BreadcrumbTrail } from "@/lib/seo";
 
 type Props = {
-  items: BreadcrumbItem[];
+  items: BreadcrumbTrail;
 };
 
 export function SiteBreadcrumbs({ items }: Props) {

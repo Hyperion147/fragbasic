@@ -59,6 +59,48 @@ def fetch(url):
         return response.status, response.url, response.read().decode("utf-8")
 
 
+def structured_data_nodes(value):
+    if isinstance(value, dict):
+        yield value
+        for child in value.values():
+            yield from structured_data_nodes(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from structured_data_nodes(child)
+
+
+def breadcrumb_issues(value):
+    """Google requires an item URL on every breadcrumb except the last."""
+    from urllib.parse import urlsplit
+
+    issues = []
+    for node in structured_data_nodes(value):
+        types = node.get("@type", [])
+        if not (types == "BreadcrumbList" or isinstance(types, list) and "BreadcrumbList" in types):
+            continue
+        trail = node.get("itemListElement")
+        if not isinstance(trail, list) or len(trail) < 2:
+            issues.append("breadcrumb trail needs at least two entries")
+            continue
+        for index, item in enumerate(trail):
+            if not isinstance(item, dict):
+                issues.append("invalid breadcrumb entry")
+                continue
+            if item.get("position") != index + 1:
+                issues.append("invalid breadcrumb position")
+            if not isinstance(item.get("name"), str) or not item["name"].strip():
+                issues.append("missing breadcrumb name")
+            destination = item.get("item")
+            if destination is None and index == len(trail) - 1:
+                continue
+            if isinstance(destination, dict):
+                destination = destination.get("@id")
+            parsed = urlsplit(destination) if isinstance(destination, str) else None
+            if not parsed or parsed.scheme not in ("http", "https") or not parsed.netloc:
+                issues.append(f"missing or invalid breadcrumb item URL at position {index + 1}")
+    return issues
+
+
 def inspect(url):
     try:
         status, final, html = fetch(url.replace(CANONICAL, BASE, 1))
@@ -81,7 +123,7 @@ def inspect(url):
             issues.append(f"{page.missing_alt} images without alt")
         for value in page.json_ld:
             try:
-                json.loads(value)
+                issues.extend(breadcrumb_issues(json.loads(value)))
             except ValueError:
                 issues.append("invalid JSON-LD")
         return {"url": url, "status": status, "final_url": final, "title": page.titles,

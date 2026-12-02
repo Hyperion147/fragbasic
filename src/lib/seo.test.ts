@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildArticleJsonLd, buildCollectionJsonLd, buildMetadata, buildProductJsonLd, clampDescription } from "./seo";
+import { buildBreadcrumbJsonLd, buildArticleJsonLd, buildCollectionJsonLd, buildMetadata, buildProductJsonLd, clampDescription } from "./seo";
 
 const product = {
   name: "Test pad", description: "Editorial summary", path: "/mousepads/test-pad",
@@ -49,5 +49,47 @@ describe("SEO output", () => {
     expect(data.image).toBe("https://fragbasic.fun/og-image.png");
     expect(data.datePublished).toBeUndefined();
     expect(data.dateModified).toBeUndefined();
+  });
+});
+
+
+describe("breadcrumb structured data", () => {
+  it("gives every linked ancestor an absolute item URL", () => {
+    const data = buildBreadcrumbJsonLd([
+      { label: "Home", href: "/" },
+      { label: "Mousepads", href: "/mousepads" },
+      { label: "Artisan Zero" },
+    ]);
+    expect(data?.itemListElement).toEqual([
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://fragbasic.fun/" },
+      { "@type": "ListItem", position: 2, name: "Mousepads", item: "https://fragbasic.fun/mousepads" },
+      { "@type": "ListItem", position: 3, name: "Artisan Zero" },
+    ]);
+  });
+  it("omits an unlinked middle label instead of emitting the Search Console error", () => {
+    const data = buildBreadcrumbJsonLd([
+      { label: "Home", href: "/" },
+      { label: "Accessories" },
+      { label: "Mouse Skates" },
+    ]);
+    expect(data?.itemListElement).toEqual([
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://fragbasic.fun/" },
+      { "@type": "ListItem", position: 2, name: "Mouse Skates" },
+    ]);
+  });
+  it("retains a supplied current-page URL", () => {
+    expect(buildBreadcrumbJsonLd([
+      { label: "Home", href: "/" }, { label: "Skates", href: "/accessories/mouse-skates" },
+    ])?.itemListElement[1].item).toBe("https://fragbasic.fun/accessories/mouse-skates");
+  });
+  it("ignores whitespace-only parent URLs and renumbers the remaining trail", () => {
+    const data = buildBreadcrumbJsonLd([
+      { label: "Home", href: "/" }, { label: "Profiles", href: "   " }, { label: "@player" },
+    ]);
+    expect(data?.itemListElement.map((item) => item.position)).toEqual([1, 2]);
+    expect(data?.itemListElement[0].item).toBe("https://fragbasic.fun/");
+  });
+  it.each([[], [{ label: "Home" }], [{ label: "Unlinked parent" }, { label: "Current page" }]].map((items) => ({ items })))("does not emit a trail with fewer than two eligible items: $items", ({ items }) => {
+    expect(buildBreadcrumbJsonLd(items)).toBeNull();
   });
 });
