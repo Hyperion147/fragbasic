@@ -760,6 +760,9 @@ function SourcesCard({ pad }: { pad: Mousepad }) {
 }
 
 function getBottomLine(pad: Mousepad) {
+  if (pad.avoidIf?.length) {
+    return `Check the surface and base against your preferences. Consider another option if: ${pad.avoidIf.join("; ")}.`
+  }
   const games = pad.recommendedFor.games.slice(0, 2).map(formatValue).join(" and ")
   return `Choose ${pad.brand} ${pad.name} if you play ${games} and want ${formatFeelLabel(
     pad.feel.control,
@@ -838,17 +841,7 @@ function getAiFaqs(pad: Mousepad) {
 }
 
 function getHeroSummary(pad: Mousepad) {
-  const games = pad.recommendedFor.games.slice(0, 2).map(formatValue).join(" and ")
-  return `${pad.brand} ${pad.name} is a ${formatValue(pad.category)} pad built for ${games}. It balances ${formatFeelLabel(
-    pad.feel.control,
-    "control"
-  ).toLowerCase()} control, ${formatFeelLabel(
-    pad.feel.speed,
-    "speed"
-  ).toLowerCase()} glide, and ${formatFeelLabel(
-    pad.feel.stoppingPower,
-    "stoppingPower"
-  ).toLowerCase()} stopping power for players who care about gear feel, not just marketing labels.`
+  return pad.communityConsensus.summary
 }
 
 function getRelatedAlternativeGroups(
