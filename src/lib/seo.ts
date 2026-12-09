@@ -738,8 +738,10 @@ export function buildProductJsonLd({
           price,
           priceCurrency,
           availability: availability
-            ? `https://schema.org/${availability}`
-            : undefined,
+            ? availability.startsWith("https://schema.org/")
+              ? availability
+              : `https://schema.org/${availability}`
+            : "https://schema.org/InStock",
           url: getAbsoluteUrl(path),
           itemCondition: "https://schema.org/NewCondition",
         }

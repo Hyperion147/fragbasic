@@ -335,6 +335,10 @@ function getSchemaAvailability(availability: Mousepad["availability"]["india"]) 
     return "LimitedAvailability"
   }
 
+  if (availability === "import-only") {
+    return "LimitedAvailability"
+  }
+
   if (availability === "unavailable") {
     return "OutOfStock"
   }

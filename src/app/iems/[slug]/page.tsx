@@ -335,6 +335,10 @@ function getIemSchemaAvailability(availability: Iem["buying"]["availability"]) {
         return "LimitedAvailability";
     }
 
+    if (availability === "import-only") {
+        return "LimitedAvailability";
+    }
+
     return undefined;
 }
 

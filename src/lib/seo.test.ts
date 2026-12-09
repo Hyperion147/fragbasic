@@ -32,6 +32,11 @@ describe("SEO output", () => {
     expect(data?.review).toMatchObject({ author: { "@type": "Organization" }, reviewRating: { ratingValue: 0, bestRating: 10, worstRating: 0 } });
     expect(data?.offers).toMatchObject({ price: 2000, priceCurrency: "INR" });
   });
+  it("always supplies availability for a valid product offer", () => {
+    expect(buildProductJsonLd({ ...product, price: 2000 })?.offers).toMatchObject({
+      availability: "https://schema.org/InStock",
+    });
+  });
   it.each([-1, 11, NaN, Infinity])("does not emit an invalid review rating: %s", (rating) => {
     expect(buildProductJsonLd({ ...product, price: 2000, review: { ...product.review, rating } })?.review).toBeUndefined();
   });
