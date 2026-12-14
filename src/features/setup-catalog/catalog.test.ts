@@ -20,4 +20,11 @@ describe("account setup catalog", () => {
     expect(entries.some((entry) => entry.id === "iem:review:older")).toBe(false);
     expect(entries.at(-1)).toEqual({ id: "iem:review:record", brand: "Another", model: "Model", source: "/iems/new-slug" });
   });
+
+  it("excludes persisted review-derived rows from gear_models unless currently published", () => {
+    const staleReview = { id: "mousepad:review:old-pad", category: "mousepad" as const, brand: "Old", model: "Pad", source: "/mousepads/old-pad" };
+    const curatedPad = { id: "mousepad:curated-pad", category: "mousepad" as const, brand: "Curated", model: "Pad", source: "https://example.com/pad" };
+    const entries = buildSetupCatalog([curatedPad, staleReview], [], []).mousepad;
+    expect(entries.map((entry) => entry.id)).toEqual(["mousepad:curated-pad"]);
+  });
 });

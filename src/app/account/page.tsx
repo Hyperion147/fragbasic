@@ -63,7 +63,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
               <input type="hidden" name="setup_id" value={activeSetup.id} />
               <label className="grid gap-2 text-sm font-medium">Setup name<Input name="name" defaultValue={activeSetup.name} maxLength={60} required /></label>
               <label className="grid gap-2 text-sm font-medium">Visibility<Select name="visibility" defaultValue={activeSetup.visibility}><SelectTrigger className="min-h-10 border-input"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="private"><LockKeyhole /> Private</SelectItem><SelectItem value="unlisted"><Eye /> Unlisted</SelectItem><SelectItem value="public"><Eye /> Public</SelectItem></SelectContent></Select></label>
-              {SETUP_CATEGORIES.map(category => <SetupPicker key={`${activeSetup.id}:${category}`} category={category} models={catalog[category]} defaultValue={activeSetup.selections[category]} />)}
+              {SETUP_CATEGORIES.map(category => <SetupPicker key={`${activeSetup.id}:${category}`} category={category} models={catalog[category]} defaultValue={activeSetup.selections[category]} savedGear={activeSetup.gear[category]} />)}
               <Button type="submit" className="min-h-11 justify-self-start sm:col-span-2"><Save aria-hidden="true" /> Save setup</Button>
               </form>
               </CardContent>

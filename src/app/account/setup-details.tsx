@@ -9,6 +9,7 @@ import type { AccountSetup } from "@/server/account/setups";
 const gearIcons = { mouse: Mouse, keyboard: Keyboard, monitor: Monitor, mousepad: PanelsTopLeft, iem: Headphones };
 
 function GearLink({ source, children }: { source: string; children: React.ReactNode }) {
+  if (!source) return <span className="text-sm font-medium">{children}</span>;
   if (source.startsWith("/")) return <Link href={source} className="inline-flex items-center gap-1 text-sm font-medium hover:underline">{children}</Link>;
   return <a href={source} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-medium hover:underline">{children}<ExternalLink aria-hidden="true" className="size-3.5" /></a>;
 }

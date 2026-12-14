@@ -5,7 +5,7 @@ import { z } from "zod";
 import { accountClient } from "@/server/account/client";
 import { accountOrigin } from "@/server/account/config";
 import { getSetupCatalog } from "@/server/catalog/setup";
-import { createAccountSetup, replaceAccountSetup, updateAccountProfile } from "@/server/account/setups";
+import { createAccountSetup, getAccountSetupSelections, replaceAccountSetup, updateAccountProfile } from "@/server/account/setups";
 
 const setupName = z.string().trim().min(1).max(60);
 
@@ -45,13 +45,20 @@ export async function saveSetup(form: FormData) {
   const catalog = await getSetupCatalog();
   const selections: Record<string, string> = {};
   const selectedModels = [];
+  let existingSelections: Partial<Record<keyof typeof catalog, string>> | null = null;
   for (const [category, models] of Object.entries(catalog)) {
     const id = form.get(category);
     if (id === "") continue;
-    const model = typeof id === "string" ? models.find(candidate => candidate.id === id) : null;
-    if (!model) redirect("/account?notice=invalid");
-    selections[category] = id as string;
-    selectedModels.push({ ...model, category: category as keyof typeof catalog });
+    if (typeof id !== "string") redirect("/account?notice=invalid");
+    const model = models.find(candidate => candidate.id === id);
+    if (model) {
+      selections[category] = id;
+      selectedModels.push({ ...model, category: category as keyof typeof catalog });
+      continue;
+    }
+    existingSelections ??= await getAccountSetupSelections(user.id, setupId.data);
+    if (existingSelections[category as keyof typeof catalog] !== id) redirect("/account?notice=invalid");
+    selections[category] = id;
   }
   let saved = false;
   try { saved = await replaceAccountSetup({ userId: user.id, setupId: setupId.data, name: name.data, visibility: visibility.data, selections, models: selectedModels }); }

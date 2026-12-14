@@ -20,4 +20,19 @@ describe("saved setup details", () => {
     expect(html).toContain("Edit setup");
     expect(html.match(/Not added/g)).toHaveLength(4);
   });
+
+  it("renders unavailable review gear without a broken link", () => {
+    const setup = {
+      id: "84f0dc06-9ab8-4c9b-b2cf-bf8cf59ad4e7",
+      userId: "84f0dc06-9ab8-4c9b-b2cf-bf8cf59ad4e7",
+      name: "Main setup",
+      visibility: "public",
+      createdAt: new Date(), updatedAt: new Date(),
+      selections: { mousepad: "mousepad:review:deleted-pad" },
+      gear: { mousepad: { id: "mousepad:review:deleted-pad", brand: "Test", model: "Deleted Pad", source: "" } },
+    } satisfies AccountSetup;
+    const html = renderToStaticMarkup(createElement(SetupDetails, { setup, editable: false }));
+    expect(html).toContain("Deleted Pad");
+    expect(html).not.toContain("<a ");
+  });
 });

@@ -80,5 +80,9 @@
   },
   "engines": {
     "node": ">=22.9.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "unrs-resolver@1.12.2": true
   }
 }
