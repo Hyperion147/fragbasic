@@ -164,7 +164,14 @@ export const accountSetups = pgTable("setups", {
 }, (table) => [
     index("setups_user_id_idx").on(table.userId),
     uniqueIndex("setups_user_name_unique").on(table.userId, table.name),
-    pgPolicy("setups_select_visible", { for: "select", to: [anonRole, authenticatedRole], using: sql`${table.visibility} = 'public' OR (SELECT auth.uid()) = ${table.userId}` }),
+    pgPolicy("setups_select_visible", { for: "select", to: [anonRole, authenticatedRole], using: sql`
+        (SELECT auth.uid()) = ${table.userId} OR (
+            ${table.visibility} = 'public' AND EXISTS (
+                SELECT 1 FROM "public"."accounts" AS account
+                WHERE account.id = ${table.userId} AND account.visibility = 'public'
+            )
+        )
+    ` }),
     pgPolicy("setups_insert_own", { for: "insert", to: authenticatedRole, withCheck: sql`(SELECT auth.uid()) = ${table.userId}` }),
     pgPolicy("setups_update_own", { for: "update", to: authenticatedRole, using: sql`(SELECT auth.uid()) = ${table.userId}`, withCheck: sql`(SELECT auth.uid()) = ${table.userId}` }),
     pgPolicy("setups_delete_own", { for: "delete", to: authenticatedRole, using: sql`(SELECT auth.uid()) = ${table.userId}` }),
@@ -187,7 +194,8 @@ export const accountSetupItems = pgTable("setup_items", {
         columns: [table.gearModelId, table.position],
         foreignColumns: [setupGearModels.id, setupGearModels.category],
     }).onDelete("restrict"),
-    pgPolicy("setup_items_select_visible", { for: "select", to: [anonRole, authenticatedRole], using: sql`EXISTS (SELECT 1 FROM "setups" setup WHERE setup.id = ${table.setupId} AND (setup.visibility = 'public' OR setup.user_id = (SELECT auth.uid())))` }),
+    // The parent lookup applies the setup SELECT policy, including account visibility.
+    pgPolicy("setup_items_select_visible", { for: "select", to: [anonRole, authenticatedRole], using: sql`EXISTS (SELECT 1 FROM "public"."setups" AS setup WHERE setup.id = ${table.setupId})` }),
     pgPolicy("setup_items_insert_own", { for: "insert", to: authenticatedRole, withCheck: sql`EXISTS (SELECT 1 FROM "setups" setup WHERE setup.id = ${table.setupId} AND setup.user_id = (SELECT auth.uid()))` }),
     pgPolicy("setup_items_update_own", { for: "update", to: authenticatedRole, using: sql`EXISTS (SELECT 1 FROM "setups" setup WHERE setup.id = ${table.setupId} AND setup.user_id = (SELECT auth.uid()))`, withCheck: sql`EXISTS (SELECT 1 FROM "setups" setup WHERE setup.id = ${table.setupId} AND setup.user_id = (SELECT auth.uid()))` }),
     pgPolicy("setup_items_delete_own", { for: "delete", to: authenticatedRole, using: sql`EXISTS (SELECT 1 FROM "setups" setup WHERE setup.id = ${table.setupId} AND setup.user_id = (SELECT auth.uid()))` }),
