@@ -1,4 +1,5 @@
 import { getMousepadBySlug } from "@/server/mousepads/repo";
+import { getAlternativeSlugs } from "@/server/catalog/reference-checks";
 import { findMissingPadSlugs } from "@/server/references";
 import { withCatalogWrite } from "@/server/catalog/write";
 import { mousepadWriteSchema } from "@/schemas/mousepad";
@@ -18,11 +19,7 @@ export const POST = withCatalogWrite(async (request: Request) => {
   const { status, data } = parsed.data;
 
   if (await getMousepadBySlug(data.slug)) return jsonError("Slug already exists in the other pad catalog", 409);
-  const alternativeSlugs = [
-    ...(data.relatedAlternatives?.similarFeeling ?? []),
-    ...(data.relatedAlternatives?.moreControl ?? []),
-    ...(data.relatedAlternatives?.moreSpeed ?? []),
-  ].filter((slug) => slug !== data.slug);
+  const alternativeSlugs = getAlternativeSlugs(data).filter((slug) => slug !== data.slug);
   const missingAlternatives = await findMissingPadSlugs(alternativeSlugs, status === "published");
   if (missingAlternatives.length) return jsonError(`Missing or unpublished alternatives: ${missingAlternatives.join(", ")}`, 400);
 

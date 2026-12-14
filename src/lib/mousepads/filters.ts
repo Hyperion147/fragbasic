@@ -62,16 +62,6 @@ const categoryOrder: MousepadCategory[] = [
   "glass",
 ];
 
-const surfaceOrder: MousepadSurface[] = ["cloth", "hybrid", "glass", "hard"];
-
-const indiaAvailabilityOrder: IndiaAvailability[] = [
-  "available",
-  "limited",
-  "import-only",
-  "unavailable",
-  "unknown",
-];
-
 export const mousepadSortOptions: FilterOption<MousepadSortKey>[] = [
   { label: "Most control", value: "control" },
   { label: "Most speed", value: "speed" },
@@ -121,32 +111,6 @@ export function getMousepadCategoryOptions(
     .map((category) => ({
       label: formatValue(category),
       value: category,
-    }));
-}
-
-export function getMousepadSurfaceOptions(
-  pads: Mousepad[]
-): FilterOption<MousepadSurface>[] {
-  const surfaces = new Set(pads.map((pad) => pad.surface));
-
-  return surfaceOrder
-    .filter((surface) => surfaces.has(surface))
-    .map((surface) => ({
-      label: formatValue(surface),
-      value: surface,
-    }));
-}
-
-export function getIndiaAvailabilityOptions(
-  pads: Mousepad[]
-): FilterOption<IndiaAvailability>[] {
-  const statuses = new Set(pads.map((pad) => pad.availability.india));
-
-  return indiaAvailabilityOrder
-    .filter((status) => statuses.has(status))
-    .map((status) => ({
-      label: formatValue(status),
-      value: status,
     }));
 }
 

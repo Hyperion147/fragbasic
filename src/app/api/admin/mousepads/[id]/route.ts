@@ -1,4 +1,5 @@
 import { getGlasspadBySlug } from "@/server/glasspads/repo";
+import { getAlternativeSlugs } from "@/server/catalog/reference-checks";
 import { getPadDependents, findMissingPadSlugs } from "@/server/references";
 import { withCatalogWrite } from "@/server/catalog/write";
 import { requireAdmin } from "@/server/auth";
@@ -31,11 +32,7 @@ export const PATCH = withCatalogWrite(async (req: Request, ctx: Ctx) => {
   const { status, data } = parsed.data;
 
   if (await getGlasspadBySlug(data.slug)) return jsonError("Slug already exists in the other pad catalog", 409);
-  const alternativeSlugs = [
-    ...(data.relatedAlternatives?.similarFeeling ?? []),
-    ...(data.relatedAlternatives?.moreControl ?? []),
-    ...(data.relatedAlternatives?.moreSpeed ?? []),
-  ].filter((slug) => slug !== data.slug);
+  const alternativeSlugs = getAlternativeSlugs(data).filter((slug) => slug !== data.slug);
   const missingAlternatives = await findMissingPadSlugs(alternativeSlugs, status === "published");
   if (missingAlternatives.length) return jsonError(`Missing or unpublished alternatives: ${missingAlternatives.join(", ")}`, 400);
   if (data.category === "glass" || data.surface === "glass") return jsonError("Use the glasspad catalog for glass surfaces", 400);

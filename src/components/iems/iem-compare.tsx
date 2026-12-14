@@ -246,7 +246,7 @@ function CompareProductCard({ iem, color }: { iem: Iem; color: string }) {
           src={iem.images.main}
           alt={getIemFullName(iem)}
           fill
-          priority
+          loading="eager"
           sizes="(min-width: 1024px) 45vw, 80vw"
           className="object-cover object-right"
         />

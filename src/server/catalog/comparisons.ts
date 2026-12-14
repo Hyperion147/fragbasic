@@ -32,13 +32,13 @@ export const getPublicComparisons = cache(
   },
 );
 
-export async function getPublicComparisonBySlug(
-  slug: string,
-): Promise<MousepadComparison | null> {
-  const row = await repo.getComparisonBySlug(slug);
-  if (!row || row.status !== "published") return null;
-  return toPublicComparison(row);
-}
+export const getPublicComparisonBySlug = cache(
+  async (slug: string): Promise<MousepadComparison | null> => {
+    const row = await repo.getComparisonBySlug(slug);
+    if (!row || row.status !== "published") return null;
+    return toPublicComparison(row);
+  },
+);
 
 export async function getPublicComparisonSlugs(): Promise<string[]> {
   return (await getPublicComparisons()).map((comparison) => comparison.slug);
@@ -47,27 +47,27 @@ export async function getPublicComparisonSlugs(): Promise<string[]> {
 /**
  * Resolves a comparison page against the public pad and comparison readers.
  */
-export async function getPublicComparisonPageData(
-  slug: string,
-): Promise<PublicComparisonPageData | null> {
-  const comparison = await getPublicComparisonBySlug(slug);
+export const getPublicComparisonPageData = cache(
+  async (slug: string): Promise<PublicComparisonPageData | null> => {
+    const comparison = await getPublicComparisonBySlug(slug);
 
-  if (!comparison) {
-    return null;
-  }
+    if (!comparison) {
+      return null;
+    }
 
-  const [left, right] = await Promise.all([
-    getPublicPadBySlug(comparison.leftSlug),
-    getPublicPadBySlug(comparison.rightSlug),
-  ]);
+    const [left, right] = await Promise.all([
+      getPublicPadBySlug(comparison.leftSlug),
+      getPublicPadBySlug(comparison.rightSlug),
+    ]);
 
-  if (!left || !right) {
-    return null;
-  }
+    if (!left || !right) {
+      return null;
+    }
 
-  return {
-    comparison,
-    left,
-    right,
-  };
-}
+    return {
+      comparison,
+      left,
+      right,
+    };
+  },
+);

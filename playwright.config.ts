@@ -8,8 +8,9 @@ export default defineConfig({
   reporter: [["list"], ["html", { open: "never" }]],
   use: { baseURL: process.env.E2E_BASE_URL ?? "http://127.0.0.1:3100", trace: "retain-on-failure" },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile", use: { ...devices["iPhone 13"], defaultBrowserType: "chromium" } },
+    { name: "desktop", grepInvert: /@http-only/, use: { ...devices["Desktop Chrome"] } },
+    { name: "mobile", grepInvert: /@http-only/, use: { ...devices["iPhone 13"], defaultBrowserType: "chromium" } },
+    { name: "http", grep: /@http-only/ },
   ],
   webServer: process.env.E2E_BASE_URL ? undefined : {
     command: "npm run start -- --port 3100", url: "http://127.0.0.1:3100", reuseExistingServer: !process.env.CI,

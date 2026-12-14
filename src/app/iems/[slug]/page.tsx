@@ -234,7 +234,7 @@ export default async function IemPage({ params }: Props) {
                             src={iem.images.main}
                             alt={getIemFullName(iem)}
                             fill
-                            priority
+                            preload
                             sizes="(max-width: 1024px) 100vw, 52vw"
                             className="object-cover object-right"
                         />

@@ -187,5 +187,4 @@ A catalog listing does not establish personal testing. Use the product evidence/
 
 - [Sitemap](https://fragbasic.fun/sitemap.xml)
 - [Robots.txt](https://fragbasic.fun/robots.txt)
-- [Pricing](https://fragbasic.fun/pricing.md)
 - [Knowledge bundle (OKF)](https://fragbasic.fun/okf/index.md)

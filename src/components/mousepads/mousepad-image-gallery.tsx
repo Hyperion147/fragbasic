@@ -20,7 +20,7 @@ export function MousepadImageGallery({ brand, name, image }: Props) {
           fill
           sizes="(min-width: 768px) 42vw, 100vw"
           className="object-contain p-4"
-          priority
+          preload
         />
       </div>
     </div>

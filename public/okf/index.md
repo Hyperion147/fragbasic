@@ -34,4 +34,4 @@ FragBasic is an independent FPS gear database covering gaming mousepads, glasspa
 - PTFE vs hardened PTFE vs UHMWPE vs glass skates
 - do mouse skates matter
 
-Source pages: https://fragbasic.fun/llms.txt, https://fragbasic.fun/pricing.md, https://fragbasic.fun/sitemap.xml
+Source pages: https://fragbasic.fun/llms.txt, https://fragbasic.fun/sitemap.xml
