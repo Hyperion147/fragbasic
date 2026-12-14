@@ -71,10 +71,10 @@
   "overrides": {
     "deepmerge": "4.1.1",
     "@ts-morph/common": {
-      "minimatch": "11.0.8"
+      "minimatch": "^11.0.10"
     },
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "11.0.8"
+      "minimatch": "^11.0.10"
     },
     "esbuild": "0.28.2"
   },
