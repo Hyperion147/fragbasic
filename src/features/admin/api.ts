@@ -20,7 +20,11 @@ export class AdminApiError extends Error {
     }
 }
 
-async function adminFetch<T>(input: string, init?: RequestInit): Promise<T> {
+async function requestAdminJson<T>(
+    input: string,
+    init: RequestInit | undefined,
+    throwApiError: boolean,
+): Promise<T> {
     const res = await fetch(input, {
         ...init,
         credentials: "include",
@@ -35,10 +39,24 @@ async function adminFetch<T>(input: string, init?: RequestInit): Promise<T> {
     } | null;
 
     if (!res.ok) {
-        throw new AdminApiError(res.status, body?.error ?? res.statusText);
+        const message = body?.error ?? res.statusText;
+        throw throwApiError
+            ? new AdminApiError(res.status, message)
+            : new Error(message);
     }
 
     return body as T;
+}
+
+export function fetchAdminJson<T>(
+    input: string,
+    init?: RequestInit,
+): Promise<T> {
+    return requestAdminJson<T>(input, init, false);
+}
+
+function adminFetch<T>(input: string, init?: RequestInit): Promise<T> {
+    return requestAdminJson<T>(input, init, true);
 }
 
 export function fetchAdminMe() {
@@ -57,10 +75,6 @@ export function fetchAdminMousepad(id: string) {
     return adminFetch<{ mousepad: AdminMousepadRow }>(
         `/api/admin/mousepads/${encodeURIComponent(id)}`,
     );
-}
-
-export function logoutAdmin() {
-    return adminFetch<{ ok: true }>("/api/admin/logout", { method: "POST" });
 }
 
 export function createMousepad(payload: MousepadWriteInput) {
@@ -82,26 +96,4 @@ export function deleteMousepad(id: string) {
         `/api/admin/mousepads/${encodeURIComponent(id)}`,
         { method: "DELETE" },
     );
-}
-
-export async function uploadMousepadImage(id: string, file: File) {
-    const formData = new FormData();
-    formData.append("mousepadId", id);
-    formData.append("file", file);
-
-    const res = await fetch("/api/admin/uploads/mousepads", {
-        method: "POST",
-        credentials: "include",
-        body: formData,
-    });
-    const body = (await res.json().catch(() => null)) as {
-        url?: string;
-        error?: string;
-    } | null;
-
-    if (!res.ok || !body?.url) {
-        throw new AdminApiError(res.status, body?.error ?? "Image upload failed");
-    }
-
-    return body;
 }

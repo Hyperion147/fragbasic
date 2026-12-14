@@ -128,21 +128,6 @@ function ChartContainer({
   );
 }
 
-function LoadingIndicator({ isLoading }: { isLoading: boolean }) {
-  if (!isLoading) {
-    return null;
-  }
-
-  return (
-    <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
-      <div className="text-primary bg-background flex items-center justify-center gap-2 rounded-md border px-2 py-0.5 text-sm">
-        <div className="border-border border-t-primary h-3 w-3 animate-spin rounded-full border" />
-        <span>Loading</span>
-      </div>
-    </div>
-  );
-}
-
 // Distribute colors evenly across slots, extra slots go to last color(s)
 // Example: 2 colors for 4 slots → [red, red, pink, pink]
 // Example: 3 colors for 4 slots → [red, pink, blue, blue]
@@ -243,19 +228,9 @@ function getColorsCount(config: ChartConfig[string]): number {
   return Math.max(...counts, 1);
 }
 
-// Generate random loading data for skeleton/loading state
-// min/max represent percentage of the range (0-100), defaults to 20-80 for realistic look
-export const getLoadingData = (points: number = 10, min: number = 0, max: number = 70) => {
-  const range = max - min;
-  return Array.from({ length: points }, () => ({
-    loading: Math.floor(Math.random() * range) + min,
-  }));
-};
-
 export {
   ChartContainer,
   ChartStyle,
   axisValueToPercentFormatter,
-  LoadingIndicator,
   getColorsCount,
 };

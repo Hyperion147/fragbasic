@@ -5,7 +5,6 @@ import {
   type ChartConfig,
   ChartContainer,
   getColorsCount,
-  LoadingIndicator,
 } from "@/components/evilcharts/ui/chart";
 import {
   ChartTooltip,
@@ -22,7 +21,6 @@ import {
   isValidElement,
   use,
   useCallback,
-  useEffect,
   useId,
   useMemo,
   useState,
@@ -42,9 +40,6 @@ import {
 // Constants
 const STROKE_WIDTH = 1;
 const DEFAULT_FILL_OPACITY = 0.3;
-const LOADING_POINTS = 6;
-const LOADING_ANIMATION_DURATION = 1500; // in milliseconds
-const LOADING_RADAR_DATA_KEY = "value";
 
 type RadarVariant = "filled" | "lines";
 
@@ -60,7 +55,6 @@ type RadarVariant = "filled" | "lines";
  */
 type RadarChartContextValue = {
   config: ChartConfig; // colors + labels for every series
-  isLoading: boolean; // whether the chart shows its loading skeleton
   selectedDataKey: string | null; // currently selected series, or null when none
   selectDataKey: (dataKey: string | null) => void; // sets the selected series
 };
@@ -101,8 +95,6 @@ type EvilRadarChartBaseProps<
   backgroundVariant?: BackgroundVariant; // background pattern drawn behind the chart
   defaultSelectedDataKey?: string | null; // series selected on first render
   onSelectionChange?: (selectedDataKey: string | null) => void; // fires when the selected series changes
-  isLoading?: boolean; // shows the animated loading skeleton
-  loadingPoints?: number; // number of points in the loading skeleton
 };
 
 type EvilRadarChartProps<
@@ -111,8 +103,8 @@ type EvilRadarChartProps<
 > = EvilRadarChartBaseProps<TData, TConfig>;
 
 /**
- * Root of the composible radar chart. Owns the data, the shared context, and the
- * loading skeleton. Everything visual — the polar grid, axes, tooltip, legend, and
+ * Root of the composible radar chart. Owns the data and the shared context.
+ * Everything visual — the polar grid, axes, tooltip, legend, and
  * the radars themselves — is composed as children, so a consumer renders exactly
  * the parts they need.
  */
@@ -128,12 +120,9 @@ export function EvilRadarChart<
   backgroundVariant,
   defaultSelectedDataKey = null,
   onSelectionChange,
-  isLoading = false,
-  loadingPoints,
 }: EvilRadarChartProps<TData, TConfig>) {
   const chartId = useId().replace(/:/g, ""); // colon-free id keeps CSS/SVG selectors valid
   const [selectedDataKey, setSelectedDataKey] = useState<string | null>(defaultSelectedDataKey);
-  const loadingData = useLoadingData(isLoading, loadingPoints);
 
   // Updates selection state and notifies the parent
   const selectDataKey = useCallback(
@@ -147,21 +136,18 @@ export function EvilRadarChart<
   const contextValue = useMemo<RadarChartContextValue>(
     () => ({
       config,
-      isLoading,
       selectedDataKey,
       selectDataKey,
     }),
-    [config, isLoading, selectedDataKey, selectDataKey],
+    [config, selectedDataKey, selectDataKey],
   );
 
   return (
     <RadarChartContext value={contextValue}>
       <ChartContainer className={className} config={config}>
-        <LoadingIndicator isLoading={isLoading} />
-        <RechartsRadarChart id={chartId} data={isLoading ? loadingData : data} {...chartProps}>
+        <RechartsRadarChart id={chartId} data={data} {...chartProps}>
           {backgroundVariant && <ChartBackground variant={backgroundVariant} />}
           {children}
-          {isLoading && <LoadingRadar />}
         </RechartsRadarChart>
       </ChartContainer>
     </RadarChartContext>
@@ -198,12 +184,9 @@ export function Radar({
   children,
   radarProps,
 }: RadarProps) {
-  const { config, isLoading, selectedDataKey, selectDataKey } = useRadarChart();
+  const { config, selectedDataKey, selectDataKey } = useRadarChart();
   const reducedMotion = useReducedMotion();
   const id = useId().replace(/:/g, ""); // unique id scopes this radar's style defs
-
-  // The root renders the skeleton radar while loading, so real radars step aside
-  if (isLoading) return null;
 
   const isSelected = selectedDataKey === null || selectedDataKey === dataKey;
   const opacity = isClickable && !isSelected ? 0.2 : 1;
@@ -289,17 +272,13 @@ type PolarAngleAxisProps = ComponentProps<typeof RechartsPolarAngleAxis>;
 /**
  * The angular category axis — the labels around the chart's perimeter. Ships
  * with the chart's flat default styling and forwards every Recharts
- * PolarAngleAxis prop. Hidden automatically while the chart is loading.
+ * PolarAngleAxis prop.
  */
 export function PolarAngleAxis({
   tick = { fill: "currentColor", fontSize: 12 },
   tickLine = false,
   ...props
 }: PolarAngleAxisProps) {
-  const { isLoading } = useRadarChart();
-
-  if (isLoading) return null;
-
   return <RechartsPolarAngleAxis tick={tick} tickLine={tickLine} {...props} />;
 }
 
@@ -307,8 +286,7 @@ type PolarRadiusAxisProps = ComponentProps<typeof RechartsPolarRadiusAxis>;
 
 /**
  * The radial value axis — the scale running from the center outward. Forwards
- * every Recharts PolarRadiusAxis prop. Hidden automatically while the chart is
- * loading.
+ * every Recharts PolarRadiusAxis prop.
  */
 export function PolarRadiusAxis({
   tick = { fill: "currentColor", fontSize: 10 },
@@ -316,10 +294,6 @@ export function PolarRadiusAxis({
   axisLine = false,
   ...props
 }: PolarRadiusAxisProps) {
-  const { isLoading } = useRadarChart();
-
-  if (isLoading) return null;
-
   return (
     <RechartsPolarRadiusAxis tick={tick} tickLine={tickLine} axisLine={axisLine} {...props} />
   );
@@ -333,12 +307,10 @@ type TooltipProps = {
 
 /**
  * The hover tooltip. Reads the chart's selection from context so its content
- * dims unselected series. Hidden automatically while the chart is loading.
+ * dims unselected series.
  */
 export function Tooltip({ variant, roundness, defaultIndex }: TooltipProps) {
-  const { isLoading, selectedDataKey } = useRadarChart();
-
-  if (isLoading) return null;
+  const { selectedDataKey } = useRadarChart();
 
   return (
     <ChartTooltip
@@ -361,7 +333,6 @@ type LegendProps = {
 /**
  * The series legend. When `isClickable` is set, each entry toggles selection of
  * its series, driving the shared selection state read by every <Radar />.
- * Hidden automatically while the chart is loading.
  */
 export function Legend({
   variant,
@@ -369,9 +340,7 @@ export function Legend({
   verticalAlign = "bottom",
   isClickable = false,
 }: LegendProps) {
-  const { isLoading, selectedDataKey, selectDataKey } = useRadarChart();
-
-  if (isLoading) return null;
+  const { selectedDataKey, selectDataKey } = useRadarChart();
 
   return (
     <ChartLegend
@@ -527,69 +496,5 @@ const GlowFilter = ({ id, dataKey }: Pick<StyleProps, "id" | "dataKey">) => {
         <feMergeNode in="SourceGraphic" />
       </feMerge>
     </filter>
-  );
-};
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Loading skeleton
-// ─────────────────────────────────────────────────────────────────────────────
-
-// Builds a fresh set of randomized loading points for the skeleton radar
-const generateLoadingData = (points: number) => {
-  const categories = ["A", "B", "C", "D", "E", "F"];
-
-  return categories.slice(0, points).map((category) => ({
-    skill: category,
-    [LOADING_RADAR_DATA_KEY]: 30 + Math.random() * 70,
-  }));
-};
-
-/**
- * Hook that regenerates the loading skeleton data on a fixed interval, so the
- * skeleton radar keeps animating between shapes while the chart is loading.
- */
-export function useLoadingData(isLoading: boolean, loadingPoints: number = LOADING_POINTS) {
-  const [refreshKey, setRefreshKey] = useState(0);
-  const reducedMotion = useReducedMotion();
-
-  useEffect(() => {
-    if (!isLoading || reducedMotion) return;
-
-    const interval = setInterval(() => {
-      setRefreshKey((prev) => prev + 1);
-    }, LOADING_ANIMATION_DURATION);
-
-    return () => clearInterval(interval);
-  }, [isLoading, reducedMotion]);
-
-  const loadingData = useMemo(
-    () => generateLoadingData(loadingPoints),
-    // refreshKey toggle triggers re-computation each animation cycle
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [loadingPoints, refreshKey],
-  );
-
-  return loadingData;
-}
-
-/**
- * The skeleton radar shown while the chart is loading. Rendered by the root in
- * place of the real radars, it animates between randomized shapes.
- */
-const LoadingRadar = () => {
-  const reducedMotion = useReducedMotion();
-  return (
-    <RechartsRadar
-      dataKey={LOADING_RADAR_DATA_KEY}
-      stroke="currentColor"
-      strokeOpacity={0.3}
-      strokeWidth={2}
-      fill="currentColor"
-      fillOpacity={0.1}
-      dot={false}
-      isAnimationActive={!reducedMotion}
-      animationDuration={LOADING_ANIMATION_DURATION}
-      animationEasing="ease-in-out"
-    />
   );
 };

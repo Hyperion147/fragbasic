@@ -297,10 +297,6 @@
         letter-spacing: 0;
     }
 
-    .data-shell {
-        @apply bg-background/88;
-    }
-
     .data-scroll-container {
         contain: layout paint;
     }

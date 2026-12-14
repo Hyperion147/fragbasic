@@ -5,7 +5,7 @@ import { createEmptyMousepad } from "../src/features/admin/empty-mousepad";
 const disposable = process.env.E2E_DATABASE === "1" &&
   ["127.0.0.1", "localhost"].includes(new URL(process.env.DATABASE_URL ?? "https://invalid").hostname);
 
-test("catalog lifecycle remains consistent across authenticated API writes", async ({ playwright, baseURL }, testInfo) => {
+test("catalog lifecycle remains consistent across authenticated API writes @http-only", async ({ playwright, baseURL }, testInfo) => {
   test.skip(!disposable, "Mutating integration checks require the local disposable test database");
   expect(["127.0.0.1", "localhost"]).toContain(new URL(baseURL!).hostname);
   const token = await encode({ secret: process.env.AUTH_SECRET!, salt: "authjs.session-token", token: { sub: "admin", email: "ci@fragbasic.test", role: "admin" } });

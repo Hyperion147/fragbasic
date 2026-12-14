@@ -11,7 +11,7 @@ Thanks for helping improve FragBasic. Contributions are welcome for the applicat
 
 ## Development Setup
 
-You need Node.js compatible with the Next.js version in `package.json`, plus npm.
+You need Node.js matching `engines.node` in `package.json`, npm, and a PostgreSQL database (for example a local PostgreSQL instance or Supabase project).
 
 1. Fork the repository and clone your fork.
 2. Install dependencies:
@@ -20,27 +20,39 @@ You need Node.js compatible with the Next.js version in `package.json`, plus npm
    npm ci
    ```
 
-3. Start the local development server:
+3. Copy `.env.example` to `.env` (on Windows PowerShell: `Copy-Item .env.example .env`) and configure `DATABASE_URL` plus any optional auth or upload variables you need. Keep real secrets in your local `.env`, never in commits or pull requests.
+4. Initialize the database and apply migrations:
+   - **Supabase-backed development environments**: Supabase projects already include the required `anon` / `authenticated` roles, `auth.users`, and `auth.uid()`, so run `npm run db:migrate` directly.
+   - **Disposable plain PostgreSQL test environments**: Plain PostgreSQL does not include Supabase's auth roles or `auth` schema. First apply the test-only `Bootstrap disposable PostgreSQL auth prerequisites` step from [`.github/workflows/ci.yml`](.github/workflows/ci.yml) to your disposable local database, then run `npm run db:migrate`.
+
+   ```bash
+   npm run db:migrate
+   ```
+
+5. Start the local development server:
 
    ```bash
    npm run dev
    ```
 
-4. Open `http://localhost:3000`.
+6. Open `http://localhost:3000`.
 
-On Windows PowerShell, copy the environment template when needed:
+The public catalog and editorial guides are backed by PostgreSQL via Drizzle ORM (`src/db/schema.ts`, `src/server/`). Building or serving catalog pages requires a reachable `DATABASE_URL`. CMS admin authentication uses Auth.js credentials (`ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH_B64`, `AUTH_SECRET`); image uploads use Cloudinary (`CLOUDINARY_*`) or Supabase Storage (`SUPABASE_*`); visitor accounts use Supabase Auth (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`).
 
-```powershell
-Copy-Item .env.example .env
+For disposable local E2E testing against a bootstrapped local PostgreSQL instance only, seed synthetic fixtures and verify catalog health with:
+
+```bash
+E2E_DATABASE=1 npm run test:e2e:seed
+npm run db:check
 ```
 
-The public catalog is currently backed by TypeScript data modules. You generally do not need database credentials for public-site UI work. CMS and database work requires a `DATABASE_URL`; image uploads and seed scripts also need Supabase Storage configuration. Admin authentication uses the variables documented in `.env.example`. Keep real secrets in your local `.env`, never in commits or pull requests.
+`scripts/seed-e2e.ts` refuses non-local database hosts.
 
 ## Making Changes
 
 - Follow the existing TypeScript, React, and Tailwind patterns in the area you change.
 - Keep product-specific behavior in the relevant domain module instead of duplicating it across pages.
-- For catalog data, follow the existing domain types and schemas, use unique slugs, and keep ratings and specifications internally consistent.
+- For catalog records and schemas, follow the existing Zod schemas in `src/schemas/`, use unique slugs, and keep ratings, references, and specifications internally consistent. If modifying the database schema, generate a new migration with `npm run db:generate -- --name=<change>` and never edit `drizzle/0000_baseline.sql`.
 - Treat product assessments as sourced editorial data, not laboratory measurements unless they were actually measured. Include useful source or freshness information where the existing model supports it.
 - Only contribute text, images, logos, and other assets that you created or have permission to use. Mention attribution and license details in the pull request. Product trademarks and third-party materials remain subject to their owners' rights and are not relicensed by this repository's MIT license.
 - Add or update focused tests when changing behavior, schemas, filters, or data helpers.
@@ -52,13 +64,13 @@ The public catalog is currently backed by TypeScript data modules. You generally
 Run the checks relevant to your change before opening a pull request:
 
 ```bash
-npx tsc --noEmit
 npm run lint
+npm run typecheck
 npm test
 npm run build
 ```
 
-The project uses Vitest for tests. If a check cannot run because required local services or credentials are unavailable, say which check was skipped and why in the pull request.
+When changing database records, schemas, or SEO behavior, also run `npm run db:check`, `python3 -m unittest discover -s scripts -p "test_*.py"`, and `npm run test:e2e` against a disposable local database. If a check cannot run because required local services or credentials are unavailable, say which check was skipped and why in the pull request.
 
 ## Pull Requests
 

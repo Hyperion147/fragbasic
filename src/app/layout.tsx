@@ -6,7 +6,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { JsonLd } from "@/components/json-ld";
 import { PublicChrome } from "@/components/public-chrome";
-import { QueryProvider } from "@/components/providers/query-provider";
+import { SiteFooter } from "@/components/site-footer";
 import {
     buildOrganizationJsonLd,
     buildWebsiteJsonLd,
@@ -53,11 +53,9 @@ export default function RootLayout({
                     <Analytics />
                     <SpeedInsights />
                 </>}
-                <QueryProvider>
-                    <TooltipProvider>
-                        <PublicChrome>{children}</PublicChrome>
-                    </TooltipProvider>
-                </QueryProvider>
+                <TooltipProvider>
+                    <PublicChrome footer={<SiteFooter />}>{children}</PublicChrome>
+                </TooltipProvider>
             </body>
         </html>
     );

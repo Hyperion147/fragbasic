@@ -9,49 +9,31 @@ type RouteConfig = {
 
 const SHARED_PATHS = ["/", "/sitemap.xml", "/api/search-index"];
 
+const PAD_ROUTES: RouteConfig = {
+  literals: [
+    ...SHARED_PATHS,
+    "/mousepads",
+    "/mousepads/brand",
+    "/api/account/setup-catalog",
+    "/mousepads/finder",
+    "/mousepads/glasspads",
+    "/mousepads/compare",
+    "/mousepads/compare/universal",
+    "/mousepads/guides",
+    "/best",
+  ],
+  dynamic: [
+    { path: "/mousepads/[slug]", type: "page" },
+    { path: "/mousepads/brand/[slug]", type: "page" },
+    { path: "/mousepads/compare/[slug]", type: "page" },
+    { path: "/mousepads/guides/[slug]", type: "page" },
+    { path: "/best/[slug]", type: "page" },
+  ],
+};
+
 const MODULE_ROUTES: Record<CatalogModule, RouteConfig> = {
-  mousepads: {
-    literals: [
-      ...SHARED_PATHS,
-      "/mousepads",
-      "/mousepads/brand",
-      "/api/account/setup-catalog",
-      "/mousepads/finder",
-      "/mousepads/glasspads",
-      "/mousepads/compare",
-      "/mousepads/compare/universal",
-      "/mousepads/guides",
-      "/best",
-    ],
-    dynamic: [
-      { path: "/mousepads/[slug]", type: "page" },
-      { path: "/mousepads/brand/[slug]", type: "page" },
-      { path: "/mousepads/compare/[slug]", type: "page" },
-      { path: "/mousepads/guides/[slug]", type: "page" },
-      { path: "/best/[slug]", type: "page" },
-    ],
-  },
-  glasspads: {
-    literals: [
-      ...SHARED_PATHS,
-      "/mousepads",
-      "/mousepads/brand",
-      "/api/account/setup-catalog",
-      "/mousepads/finder",
-      "/mousepads/glasspads",
-      "/mousepads/compare",
-      "/mousepads/compare/universal",
-      "/mousepads/guides",
-      "/best",
-    ],
-    dynamic: [
-      { path: "/mousepads/[slug]", type: "page" },
-      { path: "/mousepads/brand/[slug]", type: "page" },
-      { path: "/mousepads/compare/[slug]", type: "page" },
-      { path: "/mousepads/guides/[slug]", type: "page" },
-      { path: "/best/[slug]", type: "page" },
-    ],
-  },
+  mousepads: PAD_ROUTES,
+  glasspads: PAD_ROUTES,
   iems: {
     literals: [...SHARED_PATHS, "/api/account/setup-catalog", "/iems", "/iems/compare"],
     dynamic: [{ path: "/iems/[slug]", type: "page" }],

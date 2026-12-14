@@ -13,20 +13,33 @@ async function seed() {
   if (process.env.E2E_DATABASE !== "1" || !["127.0.0.1", "localhost"].includes(url.hostname)) {
     throw new Error("E2E seed requires E2E_DATABASE=1 and a local disposable database. Remote databases are refused.");
   }
-  const communityConsensus = {
-    summary: "Synthetic fixture for browser checks.", commonComparisons: [],
-    strengths: ["Test fixture"], weaknesses: ["Synthetic data"],
+  const baseConsensus = {
+    commonComparisons: [],
+    strengths: ["Test fixture"],
+    weaknesses: ["Synthetic data"],
   };
   for (const [slug, brand, name] of [
     ["test-pad", "Test", "Control Pad"],
     ["test-fast-pad", "Test", "Fast Pad"],
     ["artisan-zero-soft", "Artisan", "Zero Soft"],
   ]) {
+    const communityConsensus = {
+      ...baseConsensus,
+      summary: `Synthetic ${brand} ${name} fixture for browser checks.`,
+    };
     const data = mousepadSchema.parse({ ...createEmptyMousepad(), id: slug, slug, brand, name, communityConsensus });
     await db.insert(mousepads).values({ id: slug, slug, brand, name, data }).onConflictDoNothing();
   }
   const glass = mousepadSchema.parse({
-    ...createEmptyGlasspad(), id: "test-glass", slug: "test-glass", brand: "Test", name: "Glass Pad", communityConsensus,
+    ...createEmptyGlasspad(),
+    id: "test-glass",
+    slug: "test-glass",
+    brand: "Test",
+    name: "Glass Pad",
+    communityConsensus: {
+      ...baseConsensus,
+      summary: "Synthetic Test Glass Pad fixture for browser checks.",
+    },
   });
   await db.insert(glasspads).values({ id: glass.id, slug: glass.slug, brand: glass.brand, name: glass.name, data: glass }).onConflictDoNothing();
   const iem = iemSchema.parse(iemFixture);

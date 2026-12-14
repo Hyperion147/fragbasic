@@ -1,6 +1,6 @@
 import { findPadDependents } from "@/server/catalog/reference-checks";
 import { db } from "@/db";
-import { bestPages, comparisons, glasspads, guides, iems, mousepads } from "@/db/schema";
+import { bestPages, comparisons, glasspads, guides, mousepads } from "@/db/schema";
 
 /**
  * Slugs from both table-backed pad collections. The public catalog treats
@@ -22,26 +22,6 @@ export async function getPadSlugs(publishedOnly = false): Promise<Set<string>> {
 export async function findMissingPadSlugs(slugs: readonly string[], publishedOnly = false) {
   const available = await getPadSlugs(publishedOnly);
   return [...new Set(slugs)].filter((slug) => !available.has(slug));
-}
-
-export async function findMissingMousepadSlugs(slugs: readonly string[]) {
-  const rows = await db.select({ slug: mousepads.slug, status: mousepads.status }).from(mousepads);
-  return findMissing(slugs, rows.map((row) => row.slug));
-}
-
-export async function findMissingGlasspadSlugs(slugs: readonly string[]) {
-  const rows = await db.select({ slug: glasspads.slug, status: glasspads.status }).from(glasspads);
-  return findMissing(slugs, rows.map((row) => row.slug));
-}
-
-export async function findMissingIemSlugs(slugs: readonly string[]) {
-  const rows = await db.select({ slug: iems.slug }).from(iems);
-  return findMissing(slugs, rows.map((row) => row.slug));
-}
-
-function findMissing(slugs: readonly string[], available: readonly string[]) {
-  const known = new Set(available);
-  return [...new Set(slugs)].filter((slug) => !known.has(slug));
 }
 
 export async function getPadDependents(slug: string, publishedOnly = false) {

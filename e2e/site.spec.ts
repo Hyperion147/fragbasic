@@ -41,7 +41,7 @@ test("product details preserve evidence, links and structured data", async ({ pa
   expect(scan.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
 });
 
-test("admin reads and writes reject anonymous requests", async ({ request }) => {
+test("admin reads and writes reject anonymous requests @http-only", async ({ request }) => {
   for (const catalogModule of ["mousepads", "glasspads", "iems", "accessories", "comparisons", "best-pages", "guides"]) {
     const base = `/api/admin/${catalogModule}`;
     expect((await request.get(base)).status()).toBe(401);
@@ -52,7 +52,7 @@ test("admin reads and writes reject anonymous requests", async ({ request }) => 
 });
 
 
-test("canonical host redirect, private indexing and missing pages", async ({ request }) => {
+test("canonical host redirect, private indexing and missing pages @http-only", async ({ request }) => {
   const redirect = await request.get("/mousepads", { headers: { host: "www.fragbasic.fun" }, maxRedirects: 0 });
   expect(redirect.status()).toBe(308);
   expect(redirect.headers().location).toBe("https://fragbasic.fun/mousepads");
