@@ -18,9 +18,10 @@ const setupSelection = {
   gearSource: setupGearModels.source,
 };
 
-function collectSetups(rows: { setup: typeof accountSetups.$inferSelect; position: string | null; gearModelId: string | null; gearBrand: string | null; gearModel: string | null; gearSource: string | null }[]) {
+function collectSetups(rows: { setup: typeof accountSetups.$inferSelect | null; position: string | null; gearModelId: string | null; gearBrand: string | null; gearModel: string | null; gearSource: string | null }[]) {
   const setups = new Map<string, AccountSetup>();
   for (const row of rows) {
+    if (!row.setup) continue;
     const setup = setups.get(row.setup.id) ?? { ...row.setup, selections: {}, gear: {} };
     if (row.position && row.gearModelId) {
       const category = row.position as SetupCategory;
@@ -53,16 +54,15 @@ export async function getAccountWorkspace(userId: string) {
 }
 
 export async function getPublicAccountProfile(username: string) {
-  const profile = await db.query.accountProfiles.findFirst({
-    where: and(eq(accountProfiles.username, username), eq(accountProfiles.visibility, "public")),
-  });
-  if (!profile) return null;
-  const setupRows = await db.select(setupSelection).from(accountSetups)
+  const rows = await db.select({ profile: accountProfiles, ...setupSelection })
+    .from(accountProfiles)
+    .leftJoin(accountSetups, and(eq(accountSetups.userId, accountProfiles.id), eq(accountSetups.visibility, "public")))
     .leftJoin(accountSetupItems, eq(accountSetupItems.setupId, accountSetups.id))
     .leftJoin(setupGearModels, eq(setupGearModels.id, accountSetupItems.gearModelId))
-    .where(and(eq(accountSetups.userId, profile.id), eq(accountSetups.visibility, "public")))
+    .where(and(eq(accountProfiles.username, username), eq(accountProfiles.visibility, "public")))
     .orderBy(asc(accountSetups.createdAt), asc(accountSetupItems.position));
-  return { profile, setups: collectSetups(setupRows) };
+  if (!rows.length) return null;
+  return { profile: rows[0].profile, setups: collectSetups(rows) };
 }
 
 export async function createAccountSetup(userId: string, name: string) {

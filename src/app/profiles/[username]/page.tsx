@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AtSign, UserRound } from "lucide-react";
+import { cache } from "react";
 import { SetupDetails } from "@/app/account/setup-details";
 import { SiteBreadcrumbs } from "@/components/site-breadcrumbs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getPublicAccountProfile } from "@/server/account/setups";
 
-async function publicProfile(username: string) {
+export const dynamic = "force-dynamic";
+
+const publicProfile = cache(async (username: string) => {
   if (!/^[a-z0-9_]{3,30}$/.test(username)) return null;
   return getPublicAccountProfile(username);
-}
+});
 
 export async function generateMetadata({ params }: PageProps<"/profiles/[username]">): Promise<Metadata> {
   const { username } = await params;
