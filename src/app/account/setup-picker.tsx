@@ -9,10 +9,10 @@ import type { SetupCategory, SetupModel } from "@/features/setup-catalog/catalog
 import { SETUP_LABELS, SETUP_SEARCH_PLACEHOLDERS } from "@/features/setup-catalog/fields";
 import { normalizeSearchText } from "@/lib/search";
 
-export function SetupPicker({ category, models, defaultValue }: { category: SetupCategory; models: SetupModel[]; defaultValue?: string }) {
+export function SetupPicker({ category, models, defaultValue, savedGear }: { category: SetupCategory; models: SetupModel[]; defaultValue?: string; savedGear?: SetupModel }) {
   const [selected, setSelected] = useState(defaultValue ?? "");
   const [open, setOpen] = useState(false);
-  const current = models.find((model) => model.id === selected);
+  const current = models.find((model) => model.id === selected) ?? (savedGear?.id === selected ? savedGear : undefined);
   const label = SETUP_LABELS[category];
 
   return <div className="grid gap-2">

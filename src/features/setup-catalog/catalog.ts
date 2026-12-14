@@ -26,6 +26,10 @@ function withPublishedModels(category: "mousepad" | "iem", curated: SetupModel[]
   return items;
 }
 
+export function isReviewDerivedGearId(id: string) {
+  return id.startsWith("mousepad:review:") || id.startsWith("iem:review:");
+}
+
 /** The curated order is for discovery in the setup picker, independent of review scores. */
 export function buildSetupCatalog(
   rows: (SetupModel & { category: SetupCategory })[],
@@ -34,6 +38,7 @@ export function buildSetupCatalog(
 ) {
   const models: Record<SetupCategory, SetupModel[]> = { mouse: [], keyboard: [], monitor: [], mousepad: [], iem: [] };
   for (const { category, id, brand, model, source } of rows) {
+    if (isReviewDerivedGearId(id)) continue;
     models[category].push({ id, brand, model, source });
   }
   return {
