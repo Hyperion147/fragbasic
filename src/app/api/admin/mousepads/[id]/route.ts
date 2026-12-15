@@ -1,6 +1,6 @@
-import { getGlasspadBySlug } from "@/server/glasspads/repo";
+import { getGlasspadById, getGlasspadBySlug } from "@/server/glasspads/repo";
 import { getAlternativeSlugs } from "@/server/catalog/reference-checks";
-import { getPadDependents, findMissingPadSlugs } from "@/server/references";
+import { getPadDependents, findMissingPadSlugs, hasSavedSetupItemsForGearModel } from "@/server/references";
 import { withCatalogWrite } from "@/server/catalog/write";
 import { requireAdmin } from "@/server/auth";
 import { jsonError, jsonOk, zodError } from "@/server/api";
@@ -68,6 +68,9 @@ export const DELETE = withCatalogWrite(async (_req: Request, ctx: Ctx) => {
   if (!existing) return jsonError("Not found", 404);
   const references = await getPadDependents(existing.slug);
   if (references.length) return jsonError("Update referring records before deleting this pad", 409, references);
+  if ((await getGlasspadById(id)) && (await hasSavedSetupItemsForGearModel("mousepad", id))) {
+    return jsonError("Cannot delete a colliding pad id referenced by saved setups; resolve the historical collision first", 409);
+  }
 
   const row = await repo.deleteMousepad(id);
   if (!row) return jsonError("Not found", 404);

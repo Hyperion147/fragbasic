@@ -1,7 +1,21 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
-import { db } from "@/db";
+import { db, withCatalogTransaction } from "@/db";
 import { accountProfiles, accountSetups, accountSetupItems, glasspads, iems, mousepads, setupGearModels } from "@/db/schema";
-import { isReviewDerivedGearId, type SetupCategory, type SetupModel } from "@/features/setup-catalog/catalog";
+import {
+  indexEligibleReviewGear,
+  isReviewDerivedGearId,
+  parseReviewDerivedGearId,
+  resolveSetupReviewGear,
+  type SetupCategory,
+  type SetupModel,
+} from "@/features/setup-catalog/catalog";
+
+export class InvalidSetupSelectionError extends Error {
+  constructor(message = "Selected gear model is unavailable or ambiguous") {
+    super(message);
+    this.name = "InvalidSetupSelectionError";
+  }
+}
 
 export type AccountProfile = typeof accountProfiles.$inferSelect;
 export type AccountSetup = typeof accountSetups.$inferSelect & {
@@ -40,46 +54,52 @@ export async function ensureAccount(userId: string) {
   await db.insert(accountSetups).values({ userId, name: "Main setup" }).onConflictDoNothing();
 }
 
+async function loadReviewCatalogRecords(
+  executor: Pick<typeof db, "select">,
+  padIds: string[],
+  iemIds: string[],
+) {
+  const uniquePadIds = [...new Set(padIds)];
+  const uniqueIemIds = [...new Set(iemIds)];
+  const [cloth, glass, audio] = await Promise.all([
+    uniquePadIds.length
+      ? executor
+          .select({ id: mousepads.id, slug: mousepads.slug, brand: mousepads.brand, name: mousepads.name, status: mousepads.status })
+          .from(mousepads)
+          .where(inArray(mousepads.id, uniquePadIds))
+      : Promise.resolve([]),
+    uniquePadIds.length
+      ? executor
+          .select({ id: glasspads.id, slug: glasspads.slug, brand: glasspads.brand, name: glasspads.name, status: glasspads.status })
+          .from(glasspads)
+          .where(inArray(glasspads.id, uniquePadIds))
+      : Promise.resolve([]),
+    uniqueIemIds.length
+      ? executor
+          .select({ id: iems.id, slug: iems.slug, brand: iems.brand, name: iems.name, status: iems.status })
+          .from(iems)
+          .where(and(inArray(iems.id, uniqueIemIds), eq(iems.status, "published")))
+      : Promise.resolve([]),
+  ]);
+  return { cloth, glass, iems: audio };
+}
+
 async function resolveReviewSources(setups: AccountSetup[]) {
   const padIds: string[] = [];
   const iemIds: string[] = [];
   for (const setup of setups) {
     for (const gear of Object.values(setup.gear)) {
       if (!gear || !isReviewDerivedGearId(gear.id)) continue;
-      if (gear.id.startsWith("mousepad:review:")) padIds.push(gear.id.slice("mousepad:review:".length));
-      else if (gear.id.startsWith("iem:review:")) iemIds.push(gear.id.slice("iem:review:".length));
+      const parsed = parseReviewDerivedGearId(gear.id);
+      if (!parsed) continue;
+      if (parsed.category === "mousepad") padIds.push(parsed.recordId);
+      else iemIds.push(parsed.recordId);
     }
   }
   if (!padIds.length && !iemIds.length) return setups;
 
-  const [publishedPads, publishedGlass, publishedIems] = await Promise.all([
-    padIds.length
-      ? db.select({ id: mousepads.id, slug: mousepads.slug }).from(mousepads).where(and(inArray(mousepads.id, padIds), eq(mousepads.status, "published")))
-      : Promise.resolve([]),
-    padIds.length
-      ? db.select({ id: glasspads.id, slug: glasspads.slug }).from(glasspads).where(and(inArray(glasspads.id, padIds), eq(glasspads.status, "published")))
-      : Promise.resolve([]),
-    iemIds.length
-      ? db.select({ id: iems.id, slug: iems.slug }).from(iems).where(and(inArray(iems.id, iemIds), eq(iems.status, "published")))
-      : Promise.resolve([]),
-  ]);
-
-  const padSlugs = new Map([...publishedPads, ...publishedGlass].map((row) => [row.id, row.slug]));
-  const iemSlugs = new Map(publishedIems.map((row) => [row.id, row.slug]));
-
-  for (const setup of setups) {
-    for (const gear of Object.values(setup.gear)) {
-      if (!gear || !isReviewDerivedGearId(gear.id)) continue;
-      if (gear.id.startsWith("mousepad:review:")) {
-        const slug = padSlugs.get(gear.id.slice("mousepad:review:".length));
-        gear.source = slug ? `/mousepads/${encodeURIComponent(slug)}` : "";
-      } else if (gear.id.startsWith("iem:review:")) {
-        const slug = iemSlugs.get(gear.id.slice("iem:review:".length));
-        gear.source = slug ? `/iems/${encodeURIComponent(slug)}` : "";
-      }
-    }
-  }
-  return setups;
+  const catalog = await loadReviewCatalogRecords(db, padIds, iemIds);
+  return resolveSetupReviewGear(setups, catalog);
 }
 
 export async function getAccountWorkspace(userId: string) {
@@ -128,34 +148,127 @@ export async function updateAccountProfile(userId: string, values: { username: s
   await db.update(accountProfiles).set({ ...values, updatedAt: new Date() }).where(eq(accountProfiles.id, userId));
 }
 
-export async function replaceAccountSetup({ userId, setupId, name, visibility, selections, models }: {
+export async function replaceAccountSetup({ userId, setupId, name, visibility, selections }: {
   userId: string;
   setupId: string;
   name: string;
   visibility: "private" | "unlisted" | "public";
   selections: Partial<Record<SetupCategory, string>>;
-  models: (SetupModel & { category: SetupCategory })[];
 }) {
-  const owned = await db.query.accountSetups.findFirst({
-    columns: { id: true },
-    where: and(eq(accountSetups.id, setupId), eq(accountSetups.userId, userId)),
-  });
-  if (!owned) return false;
-  await db.transaction(async (transaction) => {
-    if (models.length) await transaction.insert(setupGearModels).values(models.map(({ category, ...model }, position) => ({
-      ...model,
-      category,
-      position: 10000 + position,
-    }))).onConflictDoNothing();
-    await transaction.update(accountSetups).set({ name, visibility, updatedAt: new Date() })
+  // Participate in the shared catalog advisory-lock transaction so setup
+  // eligibility validation and gear_models upserts serialize with concurrent
+  // catalog deletions and creations without introducing a second lock.
+  return withCatalogTransaction(async () => {
+    const [owned] = await db
+      .select({ id: accountSetups.id })
+      .from(accountSetups)
+      .where(and(eq(accountSetups.id, setupId), eq(accountSetups.userId, userId)))
+      .limit(1);
+    if (!owned) return false;
+
+    const padIds: string[] = [];
+    const iemIds: string[] = [];
+    const curatedIds: string[] = [];
+
+    for (const [position, gearModelId] of Object.entries(selections)) {
+      if (!gearModelId) continue;
+      const parsed = parseReviewDerivedGearId(gearModelId);
+      if (!parsed) {
+        curatedIds.push(gearModelId);
+        continue;
+      }
+      if (parsed.category !== position) throw new InvalidSetupSelectionError();
+      if (parsed.category === "mousepad") padIds.push(parsed.recordId);
+      else iemIds.push(parsed.recordId);
+    }
+
+    const [catalogRecords, existingRows, curatedRows] = await Promise.all([
+      padIds.length || iemIds.length
+        ? loadReviewCatalogRecords(db, padIds, iemIds)
+        : Promise.resolve({ cloth: [], glass: [], iems: [] }),
+      db
+        .select({ position: accountSetupItems.position, gearModelId: accountSetupItems.gearModelId })
+        .from(accountSetupItems)
+        .where(eq(accountSetupItems.setupId, setupId)),
+      curatedIds.length
+        ? db
+            .select({ id: setupGearModels.id, category: setupGearModels.category })
+            .from(setupGearModels)
+            .where(inArray(setupGearModels.id, curatedIds))
+        : Promise.resolve([]),
+    ]);
+
+    const existingByPosition = new Map<string, string>(
+      existingRows.map((row) => [row.position, row.gearModelId]),
+    );
+    const curatedById = new Map<string, string>(
+      curatedRows.map((row) => [row.id, row.category]),
+    );
+    const resolvedReviewGear = indexEligibleReviewGear(catalogRecords);
+
+    const reviewUpserts: {
+      id: string;
+      category: "mousepad" | "iem";
+      brand: string;
+      model: string;
+      source: string;
+      position: number;
+    }[] = [];
+
+    for (const [position, gearModelId] of Object.entries(selections)) {
+      if (!gearModelId) continue;
+      const parsed = parseReviewDerivedGearId(gearModelId);
+      if (!parsed) {
+        if (curatedById.get(gearModelId) !== position) {
+          throw new InvalidSetupSelectionError();
+        }
+        continue;
+      }
+
+      const authoritative = resolvedReviewGear.get(gearModelId);
+      if (authoritative) {
+        reviewUpserts.push({
+          id: gearModelId,
+          category: authoritative.category,
+          brand: authoritative.brand,
+          model: authoritative.model,
+          source: authoritative.source,
+          position: 10000 + reviewUpserts.length,
+        });
+        continue;
+      }
+
+      if (existingByPosition.get(position) !== gearModelId) {
+        throw new InvalidSetupSelectionError();
+      }
+    }
+
+    for (const model of reviewUpserts) {
+      await db
+        .insert(setupGearModels)
+        .values(model)
+        .onConflictDoUpdate({
+          target: setupGearModels.id,
+          set: {
+            brand: model.brand,
+            model: model.model,
+            source: model.source,
+          },
+          setWhere: eq(setupGearModels.category, model.category),
+        });
+    }
+
+    await db.update(accountSetups).set({ name, visibility, updatedAt: new Date() })
       .where(and(eq(accountSetups.id, setupId), eq(accountSetups.userId, userId)));
-    await transaction.delete(accountSetupItems).where(eq(accountSetupItems.setupId, setupId));
-    const items = Object.entries(selections).map(([position, gearModelId]) => ({
-      setupId,
-      gearModelId,
-      position: position as SetupCategory,
-    }));
-    if (items.length) await transaction.insert(accountSetupItems).values(items);
+    await db.delete(accountSetupItems).where(eq(accountSetupItems.setupId, setupId));
+    const items = Object.entries(selections)
+      .filter((entry): entry is [string, string] => Boolean(entry[1]))
+      .map(([position, gearModelId]) => ({
+        setupId,
+        gearModelId,
+        position: position as SetupCategory,
+      }));
+    if (items.length) await db.insert(accountSetupItems).values(items);
+    return true;
   });
-  return true;
 }

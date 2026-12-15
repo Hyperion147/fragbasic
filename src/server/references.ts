@@ -1,6 +1,8 @@
+import { eq } from "drizzle-orm";
+import { reviewDerivedGearId } from "@/features/setup-catalog/catalog";
 import { findPadDependents } from "@/server/catalog/reference-checks";
 import { db } from "@/db";
-import { bestPages, comparisons, glasspads, guides, mousepads } from "@/db/schema";
+import { accountSetupItems, bestPages, comparisons, glasspads, guides, mousepads, setupGearModels } from "@/db/schema";
 
 /**
  * Slugs from both table-backed pad collections. The public catalog treats
@@ -30,4 +32,24 @@ export async function getPadDependents(slug: string, publishedOnly = false) {
     db.select().from(comparisons), db.select().from(bestPages), db.select().from(guides),
   ]);
   return findPadDependents({ pads: [...soft, ...glass], comparisons: comparisonRows, bestPages: bestPageRows, guides: guideRows }, slug, publishedOnly);
+}
+
+/** Prevents reusing a historical review-derived gear ID that already exists in gear_models. */
+export async function hasPersistedReviewGearModel(category: "mousepad" | "iem", id: string) {
+  const rows = await db
+    .select({ id: setupGearModels.id })
+    .from(setupGearModels)
+    .where(eq(setupGearModels.id, reviewDerivedGearId(category, id)))
+    .limit(1);
+  return rows.length > 0;
+}
+
+/** Detects whether any user setup currently references a review-derived gear ID. */
+export async function hasSavedSetupItemsForGearModel(category: "mousepad" | "iem", id: string) {
+  const rows = await db
+    .select({ id: accountSetupItems.id })
+    .from(accountSetupItems)
+    .where(eq(accountSetupItems.gearModelId, reviewDerivedGearId(category, id)))
+    .limit(1);
+  return rows.length > 0;
 }
