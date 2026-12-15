@@ -23,7 +23,7 @@ You need Node.js matching `engines.node` in `package.json`, npm, and a PostgreSQ
 3. Copy `.env.example` to `.env` (on Windows PowerShell: `Copy-Item .env.example .env`) and configure `DATABASE_URL` plus any optional auth or upload variables you need. Keep real secrets in your local `.env`, never in commits or pull requests.
 4. Initialize the database and apply migrations:
    - **Supabase-backed development environments**: Supabase projects already include the required `anon` / `authenticated` roles, `auth.users`, and `auth.uid()`, so run `npm run db:migrate` directly.
-   - **Disposable plain PostgreSQL test environments**: Plain PostgreSQL does not include Supabase's auth roles or `auth` schema. First apply the test-only `Bootstrap disposable PostgreSQL auth prerequisites` step from [`.github/workflows/ci.yml`](.github/workflows/ci.yml) to your disposable local database, then run `npm run db:migrate`.
+   - **Disposable plain PostgreSQL test environments**: Plain PostgreSQL does not include Supabase's auth roles or `auth` schema. Start the loopback-only PostgreSQL 17 container (`docker compose -f docker-compose.test.yml up -d --wait`), apply `scripts/test-db-bootstrap.sql` (also consumed by [`.github/workflows/ci.yml`](.github/workflows/ci.yml)), and then run `npm run db:migrate`.
 
    ```bash
    npm run db:migrate
@@ -39,14 +39,29 @@ You need Node.js matching `engines.node` in `package.json`, npm, and a PostgreSQ
 
 The public catalog and editorial guides are backed by PostgreSQL via Drizzle ORM (`src/db/schema.ts`, `src/server/`). Building or serving catalog pages requires a reachable `DATABASE_URL`. CMS admin authentication uses Auth.js credentials (`ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH_B64`, `AUTH_SECRET`); image uploads use Cloudinary (`CLOUDINARY_*`) or Supabase Storage (`SUPABASE_*`); visitor accounts use Supabase Auth (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`).
 
-For disposable local E2E testing against a bootstrapped local PostgreSQL instance only, seed synthetic fixtures and verify catalog health with:
+For disposable local RLS, catalog, and E2E testing against `docker-compose.test.yml` only, override `DATABASE_URL` and clear external service variables so `.env` production or remote credentials cannot be loaded:
 
 ```bash
-E2E_DATABASE=1 npm run test:e2e:seed
-npm run db:check
+docker compose -f docker-compose.test.yml up -d --wait
+TEST_DB_URL="postgres://fragbasic:local-test-only-password@127.0.0.1:55432/fragbasic_test"
+psql "$TEST_DB_URL" -v ON_ERROR_STOP=1 -f scripts/test-db-bootstrap.sql
+env DATABASE_URL="$TEST_DB_URL" E2E_DATABASE=1 \
+  CLOUDINARY_CLOUD_NAME="" CLOUDINARY_API_KEY="" CLOUDINARY_API_SECRET="" \
+  SUPABASE_URL="" SUPABASE_SERVICE_ROLE_KEY="" SUPABASE_PUBLISHABLE_KEY="" \
+  NEXT_PUBLIC_SUPABASE_URL="" NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="" ACCOUNT_SITE_URL="" \
+  sh -c 'npm run db:migrate && npm run test:e2e:seed && npm run db:check && ACCOUNT_RLS_TEST_DATABASE_URL="$DATABASE_URL" npm test'
+docker compose -f docker-compose.test.yml down -v
 ```
 
-`scripts/seed-e2e.ts` refuses non-local database hosts.
+`scripts/seed-e2e.ts` and `src/db/account-visibility.test.ts` both refuse non-local database hosts.
+
+### Agent Skills (Optional)
+
+Workspace agent skills are pinned in `skills-lock.json` and installed locally into the gitignored `.agents/skills/` directory. Restore them with:
+
+```bash
+npx skills install --frozen-lockfile
+```
 
 ## Making Changes
 
