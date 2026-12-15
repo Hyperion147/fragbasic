@@ -1,4 +1,4 @@
-import { getGlasspadBySlug } from "@/server/glasspads/repo";
+import { getGlasspadById, getGlasspadBySlug } from "@/server/glasspads/repo";
 import { getAlternativeSlugs } from "@/server/catalog/reference-checks";
 import { findMissingPadSlugs } from "@/server/references";
 import { withCatalogWrite } from "@/server/catalog/write";
@@ -24,6 +24,7 @@ export const POST = withCatalogWrite(async (req: Request) => {
   const { status, data } = parsed.data;
 
   if (await getGlasspadBySlug(data.slug)) return jsonError("Slug already exists in the other pad catalog", 409);
+  if (await getGlasspadById(data.id)) return jsonError("Id already exists in the other pad catalog", 409);
   const alternativeSlugs = getAlternativeSlugs(data).filter((slug) => slug !== data.slug);
   const missingAlternatives = await findMissingPadSlugs(alternativeSlugs, status === "published");
   if (missingAlternatives.length) return jsonError(`Missing or unpublished alternatives: ${missingAlternatives.join(", ")}`, 400);

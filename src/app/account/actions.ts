@@ -44,16 +44,13 @@ export async function saveSetup(form: FormData) {
   if (!setupId.success || !name.success || !visibility.success) redirect("/account?notice=invalid");
   const catalog = await getSetupCatalog();
   const selections: Record<string, string> = {};
-  const selectedModels = [];
   let existingSelections: Partial<Record<keyof typeof catalog, string>> | null = null;
   for (const [category, models] of Object.entries(catalog)) {
     const id = form.get(category);
     if (id === "") continue;
     if (typeof id !== "string") redirect("/account?notice=invalid");
-    const model = models.find(candidate => candidate.id === id);
-    if (model) {
+    if (models.some(candidate => candidate.id === id)) {
       selections[category] = id;
-      selectedModels.push({ ...model, category: category as keyof typeof catalog });
       continue;
     }
     existingSelections ??= await getAccountSetupSelections(user.id, setupId.data);
@@ -61,8 +58,20 @@ export async function saveSetup(form: FormData) {
     selections[category] = id;
   }
   let saved = false;
-  try { saved = await replaceAccountSetup({ userId: user.id, setupId: setupId.data, name: name.data, visibility: visibility.data, selections, models: selectedModels }); }
-  catch { redirect("/account?notice=retry"); }
+  try {
+    saved = await replaceAccountSetup({
+      userId: user.id,
+      setupId: setupId.data,
+      name: name.data,
+      visibility: visibility.data,
+      selections,
+    });
+  } catch (error) {
+    if (error instanceof Error && error.name === "InvalidSetupSelectionError") {
+      redirect("/account?notice=invalid");
+    }
+    redirect("/account?notice=retry");
+  }
   redirect(saved ? `/account?setup=${setupId.data}&notice=saved` : "/account?notice=session");
 }
 

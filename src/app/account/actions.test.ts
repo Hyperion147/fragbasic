@@ -64,4 +64,11 @@ describe("private setup writes", () => {
     await expect(saveSetup(newlySelected)).rejects.toThrow("notice=invalid");
     expect(replaceAccountSetup).not.toHaveBeenCalled();
   });
+  it("redirects with notice=invalid when transactional selection validation rejects an unavailable or ambiguous model", async () => {
+    const error = new Error("Selected gear model is unavailable or ambiguous");
+    error.name = "InvalidSetupSelectionError";
+    vi.mocked(replaceAccountSetup).mockRejectedValue(error);
+
+    await expect(saveSetup(selections("mouse:example"))).rejects.toThrow("notice=invalid");
+  });
 });

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { findPadDependents, getAlternativeSlugs, type ReferenceCatalog } from "./reference-checks";
+import {
+  findCrossCatalogPadIdCollisions,
+  findPadDependents,
+  getAlternativeSlugs,
+  type ReferenceCatalog,
+} from "./reference-checks";
 
 const catalog: ReferenceCatalog = {
   pads: [{ slug: "related", status: "published", data: { relatedAlternatives: { similarFeeling: ["target"], moreControl: [], moreSpeed: [] } } }],
@@ -21,5 +26,28 @@ describe("pad lifecycle dependencies", () => {
 describe("health checks on malformed stored alternatives", () => {
   it.each([null, { relatedAlternatives: { similarFeeling: "not-an-array" } }, { relatedAlternatives: { notes: "target" } }])("does not crash or treat free text as a reference: %j", (data) => {
     expect(getAlternativeSlugs(data)).toEqual([]);
+  });
+});
+
+describe("cross-catalog pad ID collision checks", () => {
+  it("reports collisions across published and draft states without flagging unique IDs", () => {
+    const mousepads = [
+      { id: "shared-pub", slug: "cloth-pub", status: "published" },
+      { id: "shared-mixed", slug: "cloth-live", status: "published" },
+      { id: "shared-draft", slug: "cloth-draft", status: "draft" },
+      { id: "cloth-only", slug: "cloth-only", status: "published" },
+    ];
+    const glasspads = [
+      { id: "shared-pub", slug: "glass-pub", status: "published" },
+      { id: "shared-mixed", slug: "glass-draft", status: "draft" },
+      { id: "shared-draft", slug: "glass-draft-2", status: "draft" },
+      { id: "glass-only", slug: "glass-only", status: "published" },
+    ];
+
+    expect(findCrossCatalogPadIdCollisions(mousepads, glasspads)).toEqual([
+      { id: "shared-pub", mousepadSlug: "cloth-pub", glasspadSlug: "glass-pub" },
+      { id: "shared-mixed", mousepadSlug: "cloth-live", glasspadSlug: "glass-draft" },
+      { id: "shared-draft", mousepadSlug: "cloth-draft", glasspadSlug: "glass-draft-2" },
+    ]);
   });
 });
