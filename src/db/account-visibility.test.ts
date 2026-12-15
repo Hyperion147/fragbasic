@@ -98,6 +98,28 @@ export function resolveRlsTestDatabaseTarget(
   };
 }
 
+export type ConnectedRlsDatabase = {
+  db: string;
+  addr: string | null;
+  disposableBootstrap: boolean;
+};
+
+export function assertConnectedRlsTestDatabase(
+  connected: ConnectedRlsDatabase | undefined,
+  expectedDatabase: string,
+) {
+  const isDirectLocalSocket =
+    connected?.addr === null ||
+    (connected?.addr !== undefined && ALLOWED_LOCAL_HOSTS.has(connected.addr));
+
+  if (
+    connected?.db !== expectedDatabase ||
+    (!isDirectLocalSocket && !connected.disposableBootstrap)
+  ) {
+    throw new Error("Refusing RLS test against an unexpected connected database.");
+  }
+}
+
 const isRlsTestConfigured =
   process.env.E2E_DATABASE === "1" ||
   process.env.ACCOUNT_RLS_TEST_DATABASE_URL !== undefined;
@@ -202,6 +224,41 @@ describe("RLS test database connection guard", () => {
       expect(message).not.toContain("my_test_prod");
     }
   });
+
+  it("verifies connected database identity for both direct loopback and bootstrapped container networks", () => {
+    expect(() =>
+      assertConnectedRlsTestDatabase(
+        { db: "fragbasic_test", addr: "127.0.0.1", disposableBootstrap: false },
+        "fragbasic_test",
+      ),
+    ).not.toThrow();
+
+    expect(() =>
+      assertConnectedRlsTestDatabase(
+        { db: "fragbasic_test", addr: null, disposableBootstrap: false },
+        "fragbasic_test",
+      ),
+    ).not.toThrow();
+
+    expect(() =>
+      assertConnectedRlsTestDatabase(
+        { db: "fragbasic_test", addr: "172.18.0.2", disposableBootstrap: true },
+        "fragbasic_test",
+      ),
+    ).not.toThrow();
+
+    for (const candidate of [
+      undefined,
+      { db: "other_db", addr: "127.0.0.1", disposableBootstrap: true },
+      { db: "fragbasic_test", addr: "172.18.0.2", disposableBootstrap: false },
+      { db: "fragbasic_test", addr: "10.0.0.5", disposableBootstrap: false },
+      { db: "fragbasic_test", addr: "54.1.2.3", disposableBootstrap: false },
+    ]) {
+      expect(() =>
+        assertConnectedRlsTestDatabase(candidate, "fragbasic_test"),
+      ).toThrow("Refusing RLS test against an unexpected connected database.");
+    }
+  });
 });
 
 test.skipIf(!isRlsTestConfigured)("account visibility gates setups and items under the Supabase roles", async () => {
@@ -210,15 +267,13 @@ test.skipIf(!isRlsTestConfigured)("account visibility gates setups and items und
   const rollback = new Error("Roll back synthetic account fixtures");
 
   try {
-    const [connected] = await client<{ db: string; addr: string | null }[]>`
-      select current_database() as db, host(inet_server_addr()) as addr
+    const [connected] = await client<ConnectedRlsDatabase[]>`
+      select
+        current_database() as db,
+        host(inet_server_addr()) as addr,
+        to_regclass('auth.disposable_test_database') is not null as "disposableBootstrap"
     `;
-    if (
-      connected?.db !== target.database ||
-      (connected.addr !== null && !ALLOWED_LOCAL_HOSTS.has(connected.addr))
-    ) {
-      throw new Error("Refusing RLS test against an unexpected connected database.");
-    }
+    assertConnectedRlsTestDatabase(connected, target.database);
 
     await expect(client.begin(async (sql) => {
       const owner = randomUUID();

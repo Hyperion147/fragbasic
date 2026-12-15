@@ -20,6 +20,10 @@ CREATE TABLE IF NOT EXISTS auth.users (
   raw_user_meta_data jsonb
 );
 
+CREATE TABLE IF NOT EXISTS auth.disposable_test_database (
+  bootstrapped_at timestamptz NOT NULL DEFAULT now()
+);
+
 CREATE OR REPLACE FUNCTION auth.uid()
 RETURNS uuid
 LANGUAGE sql
