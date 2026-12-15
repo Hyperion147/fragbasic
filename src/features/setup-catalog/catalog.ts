@@ -26,6 +26,10 @@ export function findCollidingPadIds(
   return collisions;
 }
 
+export function reviewDerivedGearId(category: "mousepad" | "iem", recordId: string) {
+  return `${category}:review:${recordId}`;
+}
+
 export function parseReviewDerivedGearId(id: string): { category: "mousepad" | "iem"; recordId: string } | null {
   if (id.startsWith("mousepad:review:")) {
     return { category: "mousepad", recordId: id.slice("mousepad:review:".length) };
@@ -51,7 +55,7 @@ function withPublishedModels(category: "mousepad" | "iem", curated: SetupModel[]
     seen.add(key);
     const section = category === "iem" ? "iems" : "mousepads";
     items.push({
-      id: `${category}:review:${row.id}`,
+      id: reviewDerivedGearId(category, row.id),
       brand: row.brand,
       model: row.name,
       source: `/${section}/${encodeURIComponent(row.slug)}`,
@@ -90,7 +94,7 @@ export function indexEligibleReviewGear({
 
   for (const row of [...cloth, ...glass]) {
     if (collidingPadIds.has(row.id) || (row.status ?? "published") !== "published") continue;
-    resolved.set(`mousepad:review:${row.id}`, {
+    resolved.set(reviewDerivedGearId("mousepad", row.id), {
       category: "mousepad",
       brand: row.brand,
       model: row.name,
@@ -100,7 +104,7 @@ export function indexEligibleReviewGear({
 
   for (const row of iems) {
     if ((row.status ?? "published") !== "published") continue;
-    resolved.set(`iem:review:${row.id}`, {
+    resolved.set(reviewDerivedGearId("iem", row.id), {
       category: "iem",
       brand: row.brand,
       model: row.name,

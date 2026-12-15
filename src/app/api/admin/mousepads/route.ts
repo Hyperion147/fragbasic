@@ -1,6 +1,6 @@
 import { getGlasspadById, getGlasspadBySlug } from "@/server/glasspads/repo";
 import { getAlternativeSlugs } from "@/server/catalog/reference-checks";
-import { findMissingPadSlugs } from "@/server/references";
+import { findMissingPadSlugs, hasPersistedReviewGearModel } from "@/server/references";
 import { withCatalogWrite } from "@/server/catalog/write";
 import { requireAdmin } from "@/server/auth";
 import { jsonError, jsonOk, zodError } from "@/server/api";
@@ -35,6 +35,10 @@ export const POST = withCatalogWrite(async (req: Request) => {
 
   const byId = await repo.getMousepadById(data.id);
   if (byId) return jsonError("Id already exists", 409);
+
+  if (await hasPersistedReviewGearModel("mousepad", data.id)) {
+    return jsonError("Id is already used by a saved setup gear record; choose a new id", 409);
+  }
 
   const row = await repo.insertMousepad({
     id: data.id,

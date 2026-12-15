@@ -1,5 +1,5 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
-import { db } from "@/db";
+import { db, withCatalogTransaction } from "@/db";
 import { accountProfiles, accountSetups, accountSetupItems, glasspads, iems, mousepads, setupGearModels } from "@/db/schema";
 import {
   indexEligibleReviewGear,
@@ -155,8 +155,11 @@ export async function replaceAccountSetup({ userId, setupId, name, visibility, s
   visibility: "private" | "unlisted" | "public";
   selections: Partial<Record<SetupCategory, string>>;
 }) {
-  return db.transaction(async (transaction) => {
-    const [owned] = await transaction
+  // Participate in the shared catalog advisory-lock transaction so setup
+  // eligibility validation and gear_models upserts serialize with concurrent
+  // catalog deletions and creations without introducing a second lock.
+  return withCatalogTransaction(async () => {
+    const [owned] = await db
       .select({ id: accountSetups.id })
       .from(accountSetups)
       .where(and(eq(accountSetups.id, setupId), eq(accountSetups.userId, userId)))
@@ -181,14 +184,14 @@ export async function replaceAccountSetup({ userId, setupId, name, visibility, s
 
     const [catalogRecords, existingRows, curatedRows] = await Promise.all([
       padIds.length || iemIds.length
-        ? loadReviewCatalogRecords(transaction, padIds, iemIds)
+        ? loadReviewCatalogRecords(db, padIds, iemIds)
         : Promise.resolve({ cloth: [], glass: [], iems: [] }),
-      transaction
+      db
         .select({ position: accountSetupItems.position, gearModelId: accountSetupItems.gearModelId })
         .from(accountSetupItems)
         .where(eq(accountSetupItems.setupId, setupId)),
       curatedIds.length
-        ? transaction
+        ? db
             .select({ id: setupGearModels.id, category: setupGearModels.category })
             .from(setupGearModels)
             .where(inArray(setupGearModels.id, curatedIds))
@@ -241,7 +244,7 @@ export async function replaceAccountSetup({ userId, setupId, name, visibility, s
     }
 
     for (const model of reviewUpserts) {
-      await transaction
+      await db
         .insert(setupGearModels)
         .values(model)
         .onConflictDoUpdate({
@@ -255,9 +258,9 @@ export async function replaceAccountSetup({ userId, setupId, name, visibility, s
         });
     }
 
-    await transaction.update(accountSetups).set({ name, visibility, updatedAt: new Date() })
+    await db.update(accountSetups).set({ name, visibility, updatedAt: new Date() })
       .where(and(eq(accountSetups.id, setupId), eq(accountSetups.userId, userId)));
-    await transaction.delete(accountSetupItems).where(eq(accountSetupItems.setupId, setupId));
+    await db.delete(accountSetupItems).where(eq(accountSetupItems.setupId, setupId));
     const items = Object.entries(selections)
       .filter((entry): entry is [string, string] => Boolean(entry[1]))
       .map(([position, gearModelId]) => ({
@@ -265,7 +268,7 @@ export async function replaceAccountSetup({ userId, setupId, name, visibility, s
         gearModelId,
         position: position as SetupCategory,
       }));
-    if (items.length) await transaction.insert(accountSetupItems).values(items);
+    if (items.length) await db.insert(accountSetupItems).values(items);
     return true;
   });
 }
