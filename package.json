@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "tsx scripts/check-env.ts --deployment-gate && next build",
     "start": "next start",
     "test": "vitest run",
     "lint": "eslint",

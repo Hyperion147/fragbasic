@@ -58,6 +58,14 @@ test("canonical host redirect, private indexing and missing pages @http-only", a
   expect(redirect.headers().location).toBe("https://fragbasic.fun/mousepads");
   const cms = await (await request.get("/cms67")).text();
   expect(cms).toContain('content="noindex, nofollow"');
+  expect(cms).not.toContain('rel="canonical"');
+  const accountResponse = await request.get("/account");
+  expect(accountResponse.status()).toBe(200);
+  expect(accountResponse.headers()["cache-control"]).toContain("private");
+  expect(accountResponse.headers()["cache-control"]).toContain("no-store");
+  const accountHtml = await accountResponse.text();
+  expect(accountHtml).toContain('content="noindex, nofollow"');
+  expect(accountHtml).not.toContain('rel="canonical"');
   for (const path of ["/mousepads/nonexistent-audit-product", "/iems/nonexistent-audit-product", "/best/nonexistent-audit-guide"]) {
     expect((await request.get(path)).status()).toBe(404);
   }
