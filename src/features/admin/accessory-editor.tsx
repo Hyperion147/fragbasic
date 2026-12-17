@@ -6,6 +6,9 @@ import { StructuredRecordEditor } from "./structured-record-editor";
 type Props = {
   initialData: Record<string, unknown>;
   initialStatus: MouseSkateWriteInput["status"];
+  imageUploadId?: string;
+  uploadEndpoint?: string;
+  uploadFieldName?: string;
   submitLabel: string;
   pending?: boolean;
   error?: string | null;
@@ -16,6 +19,9 @@ type Props = {
 export function AccessoryEditor({
   initialData,
   initialStatus,
+  imageUploadId,
+  uploadEndpoint = "/api/admin/uploads/mouse-skates",
+  uploadFieldName = "accessoryId",
   submitLabel,
   pending = false,
   error,
@@ -31,6 +37,15 @@ export function AccessoryEditor({
       cancelHref={cancelHref}
       pending={pending}
       error={error}
+      imageUpload={
+        imageUploadId
+          ? {
+              id: imageUploadId,
+              endpoint: uploadEndpoint,
+              field: uploadFieldName,
+            }
+          : undefined
+      }
       onSubmit={(payload) => onSubmit(payload as MouseSkateWriteInput)}
     />
   );

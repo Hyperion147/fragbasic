@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 
 type JsonSchema = {
   type?: string | string[];
+  anyOf?: JsonSchema[];
   properties?: Record<string, JsonSchema>;
   required?: string[];
   items?: JsonSchema;
@@ -80,11 +81,31 @@ function singular(label: string) {
   return label;
 }
 
-function typeOf(schema: JsonSchema) {
+function unwrapNullable(schema: JsonSchema): { schema: JsonSchema; nullable: boolean } {
+  if (Array.isArray(schema.anyOf) && schema.anyOf.length > 0) {
+    const hasNull = schema.anyOf.some((branch) => branch.type === "null");
+    const nonNull = schema.anyOf.find((branch) => branch.type !== "null");
+    if (hasNull && nonNull) {
+      return { schema: nonNull, nullable: true };
+    }
+  }
+  if (Array.isArray(schema.type) && schema.type.includes("null")) {
+    const nonNullTypes = schema.type.filter((item) => item !== "null");
+    return {
+      schema: { ...schema, type: nonNullTypes.length === 1 ? nonNullTypes[0] : nonNullTypes },
+      nullable: true,
+    };
+  }
+  return { schema, nullable: false };
+}
+
+function typeOf(rawSchema: JsonSchema) {
+  const { schema } = unwrapNullable(rawSchema);
   return Array.isArray(schema.type) ? schema.type[0] : schema.type;
 }
 
-function defaultValue(schema: JsonSchema, key = ""): unknown {
+function defaultValue(rawSchema: JsonSchema, key = ""): unknown {
+  const { schema } = unwrapNullable(rawSchema);
   if (schema.enum?.length) return schema.enum[0];
 
   switch (typeOf(schema)) {
@@ -359,8 +380,8 @@ export function StructuredRecordEditor({
 
 function SchemaField({
   name,
-  schema,
-  required,
+  schema: rawSchema,
+  required: rawRequired,
   value,
   depth,
   onChange,
@@ -372,6 +393,8 @@ function SchemaField({
   depth: number;
   onChange: (value: unknown) => void;
 }) {
+  const { schema, nullable } = unwrapNullable(rawSchema);
+  const required = rawRequired && !nullable;
   const type = typeOf(schema);
   const label = humanize(name);
 
@@ -385,7 +408,10 @@ function SchemaField({
         <select
           className="h-10 w-full rounded-md bg-background/88 px-3 text-sm"
           value={typeof value === "string" ? value : ""}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={(event) => {
+            const next = event.target.value;
+            onChange(next === "" && !required ? undefined : next);
+          }}
         >
           {!required ? <option value="">Not set</option> : null}
           {schema.enum.map((option) => (

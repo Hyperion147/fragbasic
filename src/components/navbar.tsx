@@ -92,20 +92,14 @@ const accessoryMenuLinks: Array<{
 }> = [
     {
         title: "Mouse Skates",
-        body: "Fast-to-slow skate spectrum and material guide",
+        body: "Browse by brand, material, shape, and mousepad surface",
         href: "/accessories/mouse-skates",
         icon: Sparkles,
-        badge: "New",
-    },
-    {
-        title: "Browse Skates",
-        body: "Filter by company, material, fastest, and slowest",
-        href: "/accessories/mouse-skates/browse",
-        icon: Grid2x2,
+        badge: "Catalog",
     },
     {
         title: "Compare Skates",
-        body: "Pick 2-3 skates for a skate-specific matchup",
+        body: "Compare up to 3 mouse skates side by side",
         href: "/accessories/mouse-skates/compare",
         icon: Gauge,
     },
@@ -115,10 +109,14 @@ export function SiteNavbar() {
     const pathname = usePathname();
     const compareHref = pathname.startsWith("/iems")
         ? "/iems/compare"
-        : "/mousepads/compare/universal";
+        : pathname.startsWith("/accessories/mouse-skates")
+            ? "/accessories/mouse-skates/compare"
+            : "/mousepads/compare/universal";
     const compareLabel = pathname.startsWith("/iems")
         ? "IEM Compare"
-        : "Universal Compare";
+        : pathname.startsWith("/accessories/mouse-skates")
+            ? "Compare Skates"
+            : "Universal Compare";
 
     return (
         <header className="sticky top-0 z-40 shadow-[inset_0_-1px_0_color-mix(in_srgb,var(--foreground)_6%,transparent)] backdrop-blur-xl">
@@ -327,10 +325,14 @@ function MobileNavigation() {
     const pathname = usePathname();
     const compareHref = pathname.startsWith("/iems")
         ? "/iems/compare"
-        : "/mousepads/compare/universal";
+        : pathname.startsWith("/accessories/mouse-skates")
+            ? "/accessories/mouse-skates/compare"
+            : "/mousepads/compare/universal";
     const compareLabel = pathname.startsWith("/iems")
         ? "Compare IEMs"
-        : "Universal Compare";
+        : pathname.startsWith("/accessories/mouse-skates")
+            ? "Compare Skates"
+            : "Universal Compare";
     const mobileSections = [
         {
             title: "Mousepads",
@@ -368,7 +370,6 @@ function MobileNavigation() {
             icon: Sparkles,
             items: [
                 { label: "Mouse Skates", href: "/accessories/mouse-skates" },
-                { label: "Browse Skates", href: "/accessories/mouse-skates/browse" },
                 { label: "Compare Skates", href: "/accessories/mouse-skates/compare" },
             ],
         },

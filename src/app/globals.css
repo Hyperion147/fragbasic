@@ -61,6 +61,65 @@
     
     --chart-left: oklch(0.74 0.16 145); /* green */
     --chart-right: oklch(0.72 0.04 255); /* slate */
+
+    --fit-excellent-bg: rgba(16, 185, 129, 0.12);
+    --fit-excellent-border: rgba(52, 211, 153, 0.34);
+    --fit-excellent-fg: #6ee7b7;
+    --fit-good-bg: rgba(56, 189, 248, 0.12);
+    --fit-good-border: rgba(125, 211, 252, 0.32);
+    --fit-good-fg: #7dd3fc;
+    --fit-usable-bg: rgba(245, 158, 11, 0.12);
+    --fit-usable-border: rgba(251, 191, 36, 0.34);
+    --fit-usable-fg: #fcd34d;
+    --fit-avoid-bg: rgba(244, 63, 94, 0.12);
+    --fit-avoid-border: rgba(251, 113, 133, 0.34);
+    --fit-avoid-fg: #fda4af;
+}
+
+.light,
+[data-theme="light"] {
+    --brand: #7c3aed;
+    --brand-hover: #6d28d9;
+    --brand-glow: #8b5cf6;
+    --background: #fafafa;
+    --foreground: #09090b;
+    --card: #ffffff;
+    --card-foreground: #09090b;
+    --popover: #ffffff;
+    --popover-foreground: #09090b;
+    --primary: var(--brand);
+    --primary-foreground: #ffffff;
+    --secondary: #f4f4f5;
+    --secondary-foreground: #18181b;
+    --muted: #f4f4f5;
+    --muted-foreground: #52525b;
+    --accent: #f4f4f5;
+    --accent-foreground: #18181b;
+    --mist: color-mix(in srgb, var(--brand) 8%, transparent);
+    --destructive: #dc2626;
+    --border: oklch(0 0 0 / 10%);
+    --input: oklch(0 0 0 / 15%);
+    --ring: var(--brand);
+
+    --fit-excellent-bg: rgba(5, 150, 105, 0.09);
+    --fit-excellent-border: rgba(5, 150, 105, 0.28);
+    --fit-excellent-fg: #065f46;
+    --fit-good-bg: rgba(2, 132, 199, 0.09);
+    --fit-good-border: rgba(2, 132, 199, 0.26);
+    --fit-good-fg: #075985;
+    --fit-usable-bg: rgba(217, 119, 6, 0.09);
+    --fit-usable-border: rgba(217, 119, 6, 0.28);
+    --fit-usable-fg: #92400e;
+    --fit-avoid-bg: rgba(225, 29, 72, 0.08);
+    --fit-avoid-border: rgba(225, 29, 72, 0.26);
+    --fit-avoid-fg: #9f1239;
+}
+
+.light header img[alt="Fragbasic"],
+[data-theme="light"] header img[alt="Fragbasic"] {
+    background: #18181b;
+    border-radius: 9999px;
+    padding: 4px;
 }
 
 @theme inline {

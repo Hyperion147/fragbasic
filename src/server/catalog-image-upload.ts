@@ -1,7 +1,6 @@
 import crypto from "node:crypto";
 import { storageIdSchema } from "@/lib/validation/catalog";
-
-import sharp from "sharp";
+import { optimizeImageBuffer } from "@/lib/image-optimize";
 
 import { isCloudinaryConfigured, uploadImageToCloudinary } from "@/lib/cloudinary";
 import { jsonError, jsonOk } from "@/server/api";
@@ -16,24 +15,13 @@ const allowedTypes = new Set([
   "image/avif",
 ]);
 
-type CatalogFolder = "mousepads" | "glasspads" | "iems";
+type CatalogFolder = "mousepads" | "glasspads" | "iems" | "mouse-skates";
 
-/**
- * Normalizes uploads before they hit storage: auto-orient, cap the long edge
- * at 2000px, and convert to WebP. This keeps Cloudinary masters small while
- * still leaving room for retina delivery.
- */
+export { optimizeImageBuffer };
+
 export async function optimizeImage(file: File) {
   const input = Buffer.from(await file.arrayBuffer());
-  const image = sharp(input, { limitInputPixels: 40_000_000, failOn: "error" });
-  const metadata = await image.metadata();
-  if (!metadata.format || !["jpeg", "png", "webp", "heif"].includes(metadata.format)) {
-    throw new Error("Unsupported image contents");
-  }
-  const buffer = await image.rotate()
-    .resize({ width: 2000, height: 2000, fit: "inside", withoutEnlargement: true })
-    .webp({ quality: 84 }).toBuffer();
-  return { buffer, mimeType: "image/webp", extension: "webp" };
+  return optimizeImageBuffer(input);
 }
 
 /** Bound the body while streaming, before formData allocates/parses it. */

@@ -1,30 +1,38 @@
-import { EditorialNote } from "@/components/editorial-note";
-import { safeExternalUrl } from "@/lib/validation/catalog";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
+  AlertTriangle,
   ArrowLeftRight,
-  ArrowRight,
+  ArrowUpRight,
   Check,
-  CircleOff,
-  Gauge,
-  Info,
+  ExternalLink,
+  FileText,
   Layers,
-  Sparkles,
+  MessageSquareText,
+  ShieldAlert,
+  Wrench,
 } from "lucide-react";
 
-import { MouseSkateDot } from "@/components/accessories/mouse-skates/mouse-skate-dot";
+import { MouseSkateDetailWorkspace } from "@/components/accessories/mouse-skates/mouse-skate-detail-workspace";
+import { MouseSkateMedia } from "@/components/accessories/mouse-skates/mouse-skate-media";
 import { JsonLd } from "@/components/json-ld";
-import { AiDefinition, AiFaq, AiSpecTable } from "@/components/seo/ai-blocks";
 import { SiteBreadcrumbs } from "@/components/site-breadcrumbs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
+  buildMouseSkateCompareHref,
+  formatMouseSkateEdgeProfile,
   formatMouseSkateMaterial,
-  formatMouseSkateRating,
+  formatMouseSkateShape,
+  formatMouseSkateSourceType,
+  getApprovedMouseSkateImage,
+  getMouseSkateDimensionsSummary,
+  getMouseSkateEffectiveSurfaceFit,
+  getMouseSkateEvidenceSummary,
   getMouseSkateFullName,
-  getMouseSkateSurfaceFitClass,
+  getMouseSkateSourceGroup,
+  getRelatedMouseSkates,
 } from "@/lib/accessories/mouse-skates";
 import {
   buildFaqJsonLd,
@@ -32,18 +40,40 @@ import {
   buildProductJsonLd,
   seoKeywords,
 } from "@/lib/seo";
+import { safeExternalUrl } from "@/lib/validation/catalog";
 import {
   getPublicMouseSkateBySlug,
   getPublicMouseSkateSlugs,
   getPublicMouseSkates,
 } from "@/server/catalog/accessories";
-import type { MouseSkate } from "@/types/accessory";
+import type {
+  MouseSkate,
+  MouseSkatePerformanceProfile,
+  MouseSkateSource,
+} from "@/types/accessory";
+import { cn } from "@/lib/utils";
 
 export const revalidate = 300;
 
 type Props = {
   params: Promise<{ slug: string }>;
 };
+
+const PERFORMANCE_TRAITS: ReadonlyArray<{
+  key: keyof Omit<MouseSkatePerformanceProfile, "evidenceBasis">;
+  label: string;
+}> = [
+  { key: "glide", label: "Glide character" },
+  { key: "initialFriction", label: "Initial friction" },
+  { key: "dynamicFriction", label: "Dynamic friction" },
+  { key: "stoppingControl", label: "Stopping control" },
+  { key: "smoothness", label: "Smoothness" },
+  { key: "breakIn", label: "Break-in behavior" },
+  { key: "durability", label: "Durability" },
+  { key: "noise", label: "Noise" },
+  { key: "clothSuitability", label: "Cloth pad suitability" },
+  { key: "glassSuitability", label: "Glass pad suitability" },
+];
 
 export async function generateStaticParams() {
   return (await getPublicMouseSkateSlugs()).map((slug) => ({
@@ -60,29 +90,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const fullName = getMouseSkateFullName(skate);
+  const approvedImage = getApprovedMouseSkateImage(skate);
+  const metaDescription =
+    skate.description ||
+    skate.communitySummary ||
+    skate.notes ||
+    `${fullName} mouse skate specifications, material construction, surface compatibility, and side-by-side comparison.`;
 
   return buildMetadata({
-    title: `${fullName} Review & Specs`,
-    description: skate.communitySummary || skate.notes,
+    title: `${fullName} Specs & Comparison`,
+    description: metaDescription,
     path: `/accessories/mouse-skates/${skate.slug}`,
+    image: approvedImage?.src,
     keywords: [
       ...seoKeywords.skates,
       fullName,
-      `${fullName} review`,
       `${fullName} specs`,
       `${fullName} skates`,
-      `${skate.name} review`,
-      `${skate.name} skates`,
+      `${fullName} comparison`,
       `${skate.name} mouse skates`,
-      `${skate.brand} skates`,
       `${skate.brand} mouse skates`,
       `are ${skate.name} good for glass`,
-      `${skate.name} for glass mousepad`,
       `${skate.name} vs`,
-      `${formatMouseSkateMaterial(skate.material)} mouse skates`,
-      `${skate.shape} mouse skates`,
-      "mouse skate review",
-      "glasspad mouse skates",
+      ...(skate.material ? [`${formatMouseSkateMaterial(skate.material)} mouse skates`] : []),
+      ...(skate.shape ? [`${skate.shape} mouse skates`] : []),
     ],
   });
 }
@@ -99,412 +130,721 @@ export default async function MouseSkatePage({ params }: Props) {
   }
 
   const fullName = getMouseSkateFullName(skate);
-  const material = formatMouseSkateMaterial(skate.material);
-  const faqs = getSkateFaqs(skate);
-  const relatedSkates = allSkates
-    .filter((entry) => entry.slug !== skate.slug)
-    .sort((left, right) => {
-      const leftScore =
-        (left.material === skate.material ? 2 : 0) +
-        (left.brand === skate.brand ? 1 : 0);
-      const rightScore =
-        (right.material === skate.material ? 2 : 0) +
-        (right.brand === skate.brand ? 1 : 0);
+  const approvedImage = getApprovedMouseSkateImage(skate);
+  const evidence = getMouseSkateEvidenceSummary(skate);
+  const relatedSkates = getRelatedMouseSkates(skate, allSkates, 4);
+  const faqs = buildSkateFaqs(skate);
 
-      return rightScore - leftScore;
-    })
-    .slice(0, 4);
+  const profile = skate.performanceProfile ?? null;
+  const hasAnyProfileTrait = PERFORMANCE_TRAITS.some(({ key }) =>
+    Boolean(profile?.[key]?.trim()),
+  );
+
+  const constructionRows = buildConstructionRows(skate);
+  const reviewAndCommunitySources = (skate.sources ?? []).filter(
+    (source) => source.type === "review" || source.type === "reddit",
+  );
+  const manufacturerSources = (skate.sources ?? []).filter(
+    (source) => source.type === "official" || source.type === "store",
+  );
+
+  const officialManufacturerUrl = safeExternalUrl(skate.specs?.manufacturerUrl);
+  const summaryForSchema =
+    skate.description || skate.communitySummary || skate.notes || `${fullName} mouse skates`;
+
+  const updatedDate =
+    skate.updatedAt && !Number.isNaN(Date.parse(skate.updatedAt))
+      ? new Intl.DateTimeFormat("en-US", {
+          dateStyle: "medium",
+          timeZone: "UTC",
+        }).format(new Date(skate.updatedAt))
+      : null;
 
   return (
     <main className="min-h-screen bg-background text-foreground">
       <JsonLd
         data={buildProductJsonLd({
           name: fullName,
-          description: skate.communitySummary || skate.notes,
+          description: summaryForSchema,
           path: `/accessories/mouse-skates/${skate.slug}`,
+          image: approvedImage?.src,
           brand: skate.brand,
+          price: skate.availability?.priceInr ?? undefined,
           category: "Mouse Skates",
           review: {
-            name: `${fullName} review`,
-            body: skate.communitySummary || skate.notes,
+            name: `${fullName} overview`,
+            body: summaryForSchema,
             author: "FragBasic",
             authorUrl: "https://fragbasic.fun/editorial-policy#who",
-            positiveNotes: skate.bestFor,
-            negativeNotes: skate.avoidIf,
+            positiveNotes: skate.bestFor ?? [],
+            negativeNotes: skate.avoidIf ?? [],
           },
         })}
       />
       <JsonLd data={buildFaqJsonLd(faqs)} />
 
+      {/* Above-the-fold product summary, variants, key specs & compare action */}
       <section className="border-b border-border bg-background">
-        <div className="page-hero">
-          <div className="mx-auto grid max-w-7xl gap-8 md:grid-cols-[1.05fr_0.95fr]">
-            <div className="space-y-6">
-              <SiteBreadcrumbs
-                items={[
-                  { label: "Home", href: "/" },
-                  {
-                    label: "Mouse skates",
-                    href: "/accessories/mouse-skates",
-                  },
-                  { label: fullName },
-                ]}
-              />
+        <div className="mx-auto max-w-7xl px-4 py-5 md:px-6 md:py-7 lg:px-8">
+          <SiteBreadcrumbs
+            items={[
+              { label: "Home", href: "/" },
+              { label: "Mouse Skates", href: "/accessories/mouse-skates" },
+              { label: fullName },
+            ]}
+          />
 
-              <div className="flex flex-wrap gap-2">
-                <Badge>{skate.brand}</Badge>
-                <Badge variant="outline">{material}</Badge>
-                <Badge variant="outline">{skate.shape}</Badge>
-                <Badge variant="outline">{skate.series}</Badge>
-                <Badge variant="outline">
-                  {skate.sources.length} sources
+          <div className="mt-4">
+            <MouseSkateDetailWorkspace skate={skate} />
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-7xl space-y-8 px-4 py-7 md:px-6 md:py-9 lg:px-8">
+        {/* Section 1: Performance Characteristics & Evidence */}
+        <section aria-labelledby="performance-evidence-heading" className="space-y-4">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2
+                id="performance-evidence-heading"
+                className="font-heading text-lg font-semibold text-foreground sm:text-xl"
+              >
+                Performance characteristics &amp; evidence
+              </h2>
+              <p className="mt-1 max-w-3xl text-xs leading-5 text-muted-foreground sm:text-sm">
+                {evidence.disclosure}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-muted-foreground">
+              <span className="rounded border border-border bg-card/70 px-2 py-1">
+                {manufacturerSources.length} spec/retailer
+              </span>
+              <span className="rounded border border-border bg-card/70 px-2 py-1">
+                {evidence.counts.review} review{evidence.counts.review === 1 ? "" : "s"}
+              </span>
+              <span className="rounded border border-border bg-card/70 px-2 py-1">
+                {evidence.counts.reddit} community
+              </span>
+            </div>
+          </div>
+
+          {hasAnyProfileTrait ? (
+            <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-2">
+              {PERFORMANCE_TRAITS.map(({ key, label }) => {
+                const value = profile?.[key]?.trim() ?? null;
+                return (
+                  <div key={key} className="bg-card/75 px-4 py-3.5">
+                    <dt className="text-xs font-medium text-muted-foreground">
+                      {label}
+                    </dt>
+                    <dd
+                      className={cn(
+                        "mt-1 text-sm leading-6",
+                        value ? "text-foreground" : "text-muted-foreground italic",
+                      )}
+                    >
+                      {value ?? "Not yet verified"}
+                    </dd>
+                  </div>
+                );
+              })}
+            </dl>
+          ) : (
+            <div className="rounded-xl border border-dashed border-border bg-card/50 p-5 text-sm text-muted-foreground">
+              Qualitative glide, friction, break-in, noise, and durability characteristics
+              have not been verified from published sources for {fullName} yet.
+            </div>
+          )}
+
+          {/* Construction details vs Community & Review observations */}
+          <div className="grid gap-4 lg:grid-cols-2">
+            {/* Manufacturer & Construction specs */}
+            <div className="rounded-xl border border-border bg-card/65 p-4 sm:p-5">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="flex items-center gap-2 font-heading text-sm font-semibold text-foreground">
+                  <Wrench className="size-4 text-muted-foreground" aria-hidden="true" />
+                  Construction &amp; manufacturer specs
+                </h3>
+                <Badge variant="outline" className="text-[11px] text-muted-foreground">
+                  Spec-sourced
                 </Badge>
               </div>
 
-              <div>
-                <p className="compact-label">Mouse skate review</p>
-                <h1 className="page-title mt-3 max-w-4xl">{fullName}</h1>
-<EditorialNote createdAt={skate.createdAt} updatedAt={skate.updatedAt} confidence={skate.ratings.ratingConfidence} />
-                <p className="body-copy mt-4 max-w-2xl">
-                  {skate.communitySummary}
+              {constructionRows.length > 0 ? (
+                <dl className="mt-3.5 divide-y divide-border/70 text-sm">
+                  {constructionRows.map((row) => (
+                    <div
+                      key={row.label}
+                      className="grid gap-1 py-2.5 first:pt-0 last:pb-0 sm:grid-cols-[145px_minmax(0,1fr)] sm:gap-3"
+                    >
+                      <dt className="text-xs font-medium text-muted-foreground sm:pt-0.5">
+                        {row.label}
+                      </dt>
+                      <dd className="text-sm leading-5 text-foreground">
+                        {row.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : (
+                <p className="mt-3 text-sm text-muted-foreground">
+                  Detailed construction layers and packaging specifications have not been
+                  verified yet.
                 </p>
-              </div>
+              )}
 
-              <div className="grid gap-3 sm:grid-cols-4">
-                <HeroStat
-                  label="Speed"
-                  value={formatMouseSkateRating(skate.ratings.speed)}
-                />
-                <HeroStat
-                  label="Control"
-                  value={formatMouseSkateRating(skate.ratings.control)}
-                />
-                <HeroStat
-                  label="Stopping"
-                  value={formatMouseSkateRating(skate.ratings.stoppingPower)}
-                />
-                <HeroStat
-                  label="Durability"
-                  value={formatMouseSkateRating(skate.ratings.durability)}
-                />
-              </div>
-
-              <div className="flex flex-wrap gap-3">
-                <Button asChild>
-                  <Link
-                    href={`/accessories/mouse-skates/compare?left=${skate.slug}`}
+              {officialManufacturerUrl ? (
+                <div className="mt-4 border-t border-border/70 pt-3">
+                  <a
+                    href={officialManufacturerUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-hover transition-colors hover:text-foreground"
                   >
-                    Compare this skate
-                    <ArrowLeftRight className="size-4" />
-                  </Link>
-                </Button>
-                <Button variant="outline" asChild>
-                  <Link href="/accessories/mouse-skates/browse">
-                    Browse all skates
-                    <ArrowRight className="size-4" />
-                  </Link>
-                </Button>
-                <Button variant="outline" asChild>
-                  <Link href="/mousepads/glasspads">Glass mousepads</Link>
-                </Button>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-center rounded-2xl border border-border bg-card/60 p-8">
-              <MouseSkateDot skate={skate} size="lg" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="page-section">
-        <div className="mx-auto max-w-7xl space-y-6">
-          <AiDefinition
-            heading={`What are ${fullName}?`}
-            definition={`${fullName} are ${material.toLowerCase()} ${skate.shape.replace(
-              "-",
-              " ",
-            )} mouse skates from ${skate.brand}. ${skate.notes}`}
-            bottomLine={
-              skate.bestFor.length > 0
-                ? `Best for ${skate.bestFor.join(", ")}.`
-                : skate.communitySummary
-            }
-          />
-          <AiSpecTable
-            heading={`${fullName} specs at a glance`}
-            rows={getSpecRows(skate)}
-          />
-          <AiFaq items={faqs} />
-        </div>
-      </div>
-
-      <section className="page-section soft-divider-top">
-        <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[1fr_0.9fr]">
-          <div className="soft-panel p-5">
-            <h2 className="section-title">Full rating profile</h2>
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <RatingRow label="Speed" value={skate.ratings.speed} />
-              <RatingRow label="Control" value={skate.ratings.control} />
-              <RatingRow
-                label="Stopping power"
-                value={skate.ratings.stoppingPower}
-              />
-              <RatingRow label="Smoothness" value={skate.ratings.smoothness} />
-              <RatingRow
-                label="Noise control"
-                value={skate.ratings.noiseControl}
-              />
-              <RatingRow label="Durability" value={skate.ratings.durability} />
-              <RatingRow
-                label="Glass compatibility"
-                value={skate.ratings.glassCompatibility}
-              />
-            </div>
-            <p className="mt-4 text-xs leading-5 text-muted-foreground">
-              Rating confidence: {skate.ratings.ratingConfidence}. Ratings are
-              editorial summaries from official specs, community reports, and
-              review patterns, not lab measurements.
-            </p>
-          </div>
-
-          <div className="soft-panel p-5">
-            <h2 className="section-title">Surface fit</h2>
-            <div className="mt-5 space-y-3">
-              {Object.entries(skate.surfaceFit).map(([surface, fit]) => (
-                <div
-                  key={surface}
-                  className="flex items-center justify-between gap-4 border-b border-border/60 pb-3 last:border-0 last:pb-0"
-                >
-                  <span className="text-sm capitalize text-muted-foreground">
-                    {surface} pads
-                  </span>
-                  <span
-                    className={`inline-flex border px-2.5 py-1 text-xs capitalize ${getMouseSkateSurfaceFitClass(
-                      fit,
-                    )}`}
-                  >
-                    {fit}
-                  </span>
+                    Official manufacturer product page
+                    <ExternalLink className="size-3.5" aria-hidden="true" />
+                  </a>
                 </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="page-section">
-        <div className="mx-auto grid max-w-7xl gap-6 md:grid-cols-2">
-          <div className="soft-panel p-5">
-            <h2 className="section-title flex items-center gap-2">
-              <Sparkles className="size-5 text-brand-hover" />
-              Best for
-            </h2>
-            <ul className="mt-4 space-y-3">
-              {skate.bestFor.map((item) => (
-                <li
-                  key={item}
-                  className="flex items-start gap-3 text-sm leading-6 text-muted-foreground"
-                >
-                  <Check className="mt-1 size-4 shrink-0 text-emerald-300" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="soft-panel p-5">
-            <h2 className="section-title flex items-center gap-2">
-              <CircleOff className="size-5 text-rose-300" />
-              Avoid if
-            </h2>
-            <ul className="mt-4 space-y-3">
-              {skate.avoidIf.map((item) => (
-                <li
-                  key={item}
-                  className="flex items-start gap-3 text-sm leading-6 text-muted-foreground"
-                >
-                  <CircleOff className="mt-1 size-4 shrink-0 text-rose-300" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section className="page-section soft-divider-top">
-        <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[1fr_0.8fr]">
-          <div className="space-y-6">
-            <div className="soft-panel p-5">
-              <h2 className="section-title flex items-center gap-2">
-                <Info className="size-5 text-brand-hover" />
-                Buying notes
-              </h2>
-              <p className="body-copy mt-3">{skate.notes}</p>
-              <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                {skate.communitySummary}
-              </p>
+              ) : null}
             </div>
 
-            <div className="soft-panel p-5">
-              <h2 className="section-title">Sources</h2>
-              <ul className="mt-4 space-y-3">
-                {skate.sources.map((source) => (
+            {/* Independent reviews, community observations & caveats */}
+            <div className="flex flex-col gap-4 rounded-xl border border-border bg-card/65 p-4 sm:p-5">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="flex items-center gap-2 font-heading text-sm font-semibold text-foreground">
+                  <MessageSquareText
+                    className="size-4 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  Reviews, community &amp; caveats
+                </h3>
+                <Badge
+                  variant="outline"
+                  className={cn(
+                    "text-[11px]",
+                    evidence.needsIndependentReview
+                      ? "border-[var(--fit-usable-border)] bg-[var(--fit-usable-bg)] text-[var(--fit-usable-fg)]"
+                      : "text-muted-foreground",
+                  )}
+                >
+                  {evidence.needsIndependentReview
+                    ? "Independent review needed"
+                    : "Community & reviews"}
+                </Badge>
+              </div>
+
+              {skate.communitySummary ? (
+                <div className="space-y-1.5">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Community &amp; reviewer observations
+                  </p>
+                  <p className="text-sm leading-6 text-foreground">
+                    {skate.communitySummary}
+                  </p>
+                </div>
+              ) : (
+                <div className="rounded-lg border border-border/80 bg-muted/30 p-3 text-xs leading-5 text-muted-foreground">
+                  No independent comparative reviews or community consensus summary have
+                  been verified yet. Treat performance notes above as manufacturer or
+                  retailer claims until external testing is recorded.
+                </div>
+              )}
+
+              {reviewAndCommunitySources.some(
+                (source) => Boolean(source.note || source.testingConditions),
+              ) ? (
+                <div className="space-y-2 border-t border-border/70 pt-3">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Source-specific observations &amp; test context
+                  </p>
+                  <ul className="space-y-2">
+                    {reviewAndCommunitySources
+                      .filter((source) => Boolean(source.note || source.testingConditions))
+                      .map((source) => (
+                        <li
+                          key={`${source.label}-${source.url ?? "no-url"}`}
+                          className="rounded-lg border border-border/70 bg-background/60 p-2.5 text-xs leading-5"
+                        >
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-medium text-foreground">
+                              {source.label}
+                            </span>
+                            <span className="rounded border border-border px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                              {formatMouseSkateSourceType(source.type)}
+                            </span>
+                          </div>
+                          {source.note ? (
+                            <p className="mt-1 text-muted-foreground">{source.note}</p>
+                          ) : null}
+                          {source.testingConditions ? (
+                            <TestingConditionsRow
+                              conditions={source.testingConditions}
+                            />
+                          ) : null}
+                        </li>
+                      ))}
+                  </ul>
+                </div>
+              ) : null}
+
+              {skate.notes ? (
+                <div className="mt-auto rounded-lg border border-[var(--fit-usable-border)] bg-[var(--fit-usable-bg)] p-3 text-xs leading-5 text-[var(--fit-usable-fg)]">
+                  <p className="flex items-center gap-1.5 font-semibold">
+                    <AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" />
+                    Research &amp; data caveat
+                  </p>
+                  <p className="mt-1">{skate.notes}</p>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </section>
+
+        {/* Section 2: Advantages & Limitations */}
+        <section
+          aria-label="Advantages and limitations"
+          className="grid gap-4 md:grid-cols-2"
+        >
+          <div className="rounded-xl border border-border bg-card/65 p-4 sm:p-5">
+            <h2 className="flex items-center gap-2 font-heading text-base font-semibold text-foreground">
+              <Check
+                className="size-4 text-[var(--fit-excellent-fg)]"
+                aria-hidden="true"
+              />
+              Where it makes sense
+            </h2>
+            {(skate.bestFor ?? []).length > 0 ? (
+              <ul className="mt-3 space-y-2.5">
+                {skate.bestFor.map((item) => (
                   <li
-                    key={`${source.label}-${source.url ?? "no-url"}`}
-                    className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
+                    key={item}
+                    className="flex items-start gap-2.5 text-sm leading-6 text-muted-foreground"
                   >
-                    <Badge variant="outline" className="capitalize">
-                      {source.type}
-                    </Badge>
-                    {safeExternalUrl(source.url) ? (
-                      <a
-                        href={safeExternalUrl(source.url) ?? "#sources"}
-                        className="underline underline-offset-4 transition-colors hover:text-foreground"
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {source.label}
-                      </a>
-                    ) : (
-                      <span>{source.label}</span>
-                    )}
+                    <Check
+                      className="mt-1 size-4 shrink-0 text-[var(--fit-excellent-fg)]"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
                   </li>
                 ))}
               </ul>
+            ) : (
+              <p className="mt-3 text-sm text-muted-foreground">
+                No specific use-case strengths have been verified yet.
+              </p>
+            )}
+          </div>
+
+          <div className="rounded-xl border border-border bg-card/65 p-4 sm:p-5">
+            <h2 className="flex items-center gap-2 font-heading text-base font-semibold text-foreground">
+              <ShieldAlert
+                className="size-4 text-[var(--fit-avoid-fg)]"
+                aria-hidden="true"
+              />
+              Limitations &amp; trade-offs
+            </h2>
+            {(skate.avoidIf ?? []).length > 0 ? (
+              <ul className="mt-3 space-y-2.5">
+                {skate.avoidIf.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2.5 text-sm leading-6 text-muted-foreground"
+                  >
+                    <ShieldAlert
+                      className="mt-1 size-4 shrink-0 text-[var(--fit-avoid-fg)]"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-3 text-sm text-muted-foreground">
+                No specific trade-offs or incompatibilities have been recorded yet.
+              </p>
+            )}
+          </div>
+        </section>
+
+        {/* Section 3: Product Sources & Availability */}
+        <section
+          aria-labelledby="sources-heading"
+          className="rounded-xl border border-border bg-card/65 p-4 sm:p-5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2
+              id="sources-heading"
+              className="flex items-center gap-2 font-heading text-base font-semibold text-foreground"
+            >
+              <FileText className="size-4 text-muted-foreground" aria-hidden="true" />
+              Sources ({(skate.sources ?? []).length})
+            </h2>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+              {updatedDate ? <span>Catalog updated {updatedDate}</span> : null}
+              <Link
+                href="/editorial-policy"
+                className="underline underline-offset-4 transition-colors hover:text-foreground"
+              >
+                Editorial policy &amp; disclosures
+              </Link>
             </div>
           </div>
 
-          <div className="soft-panel p-5">
-            <h2 className="section-title flex items-center gap-2">
-              <Layers className="size-5 text-brand-hover" />
-              Related mouse skates
-            </h2>
-            <div className="mt-4 space-y-3">
-              {relatedSkates.map((entry) => (
-                <Link
-                  key={entry.slug}
-                  href={`/accessories/mouse-skates/${entry.slug}`}
-                  className="flex items-center justify-between gap-4 border-b border-border/60 pb-3 text-sm transition-colors last:border-0 last:pb-0 hover:text-brand-hover"
-                >
-                  <span>{getMouseSkateFullName(entry)}</span>
-                  <span className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <Gauge className="size-3.5" />
-                    {formatMouseSkateMaterial(entry.material)}
-                  </span>
-                </Link>
+          {(skate.sources ?? []).length > 0 ? (
+            <ul className="mt-4 divide-y divide-border/70">
+              {skate.sources.map((source) => (
+                <SourceListItem
+                  key={`${source.label}-${source.url ?? "no-url"}`}
+                  source={source}
+                />
               ))}
+            </ul>
+          ) : (
+            <p className="mt-3 text-sm text-muted-foreground">
+              No external sources have been attached to this catalog record yet.
+            </p>
+          )}
+
+          {(skate.availability?.retailers ?? []).length > 0 ? (
+            <div className="mt-4 border-t border-border/70 pt-3.5">
+              <p className="text-xs font-medium text-muted-foreground">
+                Observed regional listings
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {skate.availability!.retailers!.map((retailer) => {
+                  const href = safeExternalUrl(retailer.url);
+                  const label = `${retailer.name} (${retailer.region.toUpperCase()})`;
+                  return href ? (
+                    <a
+                      key={`${retailer.name}-${retailer.url}`}
+                      href={href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 rounded-md border border-border bg-background/80 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-foreground/30 hover:text-brand-hover"
+                    >
+                      {label}
+                      <ArrowUpRight className="size-3" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <span
+                      key={retailer.name}
+                      className="inline-flex items-center rounded-md border border-border bg-background/80 px-2.5 py-1 text-xs text-muted-foreground"
+                    >
+                      {label}
+                    </span>
+                  );
+                })}
+              </div>
             </div>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <Link
-                href="/accessories/mouse-skates/browse"
-                className="text-sm font-semibold text-brand-hover hover:text-foreground"
-              >
-                Browse all mouse skates
-              </Link>
-              <span className="text-muted-foreground">·</span>
-              <Link
-                href="/accessories/mouse-skates/compare"
-                className="text-sm font-semibold text-brand-hover hover:text-foreground"
-              >
-                Compare skates
-              </Link>
+          ) : null}
+        </section>
+
+        {/* Section 4: Related Mouse Skates */}
+        {relatedSkates.length > 0 ? (
+          <section aria-labelledby="related-skates-heading" className="space-y-4">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2
+                  id="related-skates-heading"
+                  className="flex items-center gap-2 font-heading text-lg font-semibold text-foreground sm:text-xl"
+                >
+                  <Layers className="size-4 text-brand-hover" aria-hidden="true" />
+                  Related mouse skates
+                </h2>
+                <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
+                  Matched by verified product family, alternative form factor, contact
+                  material, or pad surface compatibility.
+                </p>
+              </div>
+              <Button variant="outline" size="sm" asChild>
+                <Link href="/accessories/mouse-skates">Browse full catalog</Link>
+              </Button>
             </div>
+
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+              {relatedSkates.map(({ skate: entry, reason }) => {
+                const entryFullName = getMouseSkateFullName(entry);
+                const dims = getMouseSkateDimensionsSummary(entry);
+                const directCompareHref = buildMouseSkateCompareHref([
+                  skate.slug,
+                  entry.slug,
+                ]);
+
+                return (
+                  <article
+                    key={entry.slug}
+                    className="group/skate-card flex h-full flex-col rounded-xl border border-border bg-card/70 p-3.5 transition-colors hover:border-foreground/20 hover:bg-card"
+                  >
+                    <div className="flex items-start gap-3">
+                      <Link
+                        href={`/accessories/mouse-skates/${entry.slug}`}
+                        className="shrink-0"
+                        aria-label={`View ${entryFullName}`}
+                      >
+                        <MouseSkateMedia skate={entry} size="sm" />
+                      </Link>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[11px] font-medium text-muted-foreground">
+                          {entry.brand}
+                        </p>
+                        <h3 className="mt-0.5 line-clamp-2 font-heading text-sm font-semibold leading-snug text-foreground">
+                          <Link
+                            href={`/accessories/mouse-skates/${entry.slug}`}
+                            className="transition-colors hover:text-brand-hover"
+                          >
+                            {entry.name}
+                          </Link>
+                        </h3>
+                      </div>
+                    </div>
+
+                    <p className="mt-2.5 rounded-md border border-border/70 bg-background/70 px-2.5 py-1.5 text-xs leading-4 text-muted-foreground">
+                      {reason}
+                    </p>
+
+                    <p className="mt-2.5 font-mono text-[11px] text-muted-foreground">
+                      {[
+                        formatMouseSkateMaterial(entry.material),
+                        formatMouseSkateShape(entry.shape),
+                        dims.thickness,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+
+                    <div className="mt-auto flex items-center justify-between gap-2 border-t border-border/70 pt-3">
+                      <Link
+                        href={directCompareHref}
+                        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-background/80 px-2.5 text-xs font-medium text-foreground transition-colors hover:border-brand/50 hover:text-brand-hover"
+                      >
+                        <ArrowLeftRight className="size-3" aria-hidden="true" />
+                        Compare
+                      </Link>
+                      <Link
+                        href={`/accessories/mouse-skates/${entry.slug}`}
+                        className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        Specs →
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        ) : null}
+
+        {/* Section 5: Grounded FAQ */}
+        <section
+          aria-labelledby="skate-faq-heading"
+          className="rounded-xl border border-border bg-card/55 p-4 sm:p-5"
+        >
+          <h2
+            id="skate-faq-heading"
+            className="font-heading text-base font-semibold text-foreground"
+          >
+            Common questions about {fullName}
+          </h2>
+          <div className="mt-3.5 grid gap-4 md:grid-cols-2">
+            {faqs.map((item) => (
+              <div key={item.q} className="space-y-1">
+                <h3 className="text-sm font-semibold leading-5 text-foreground">
+                  {item.q}
+                </h3>
+                <p className="text-xs leading-5 text-muted-foreground sm:text-sm sm:leading-6">
+                  {item.a}
+                </p>
+              </div>
+            ))}
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </main>
   );
 }
 
-function HeroStat({ label, value }: { label: string; value: string }) {
+function SourceListItem({ source }: { source: MouseSkateSource }) {
+  const safeUrl = safeExternalUrl(source.url);
+  const group = getMouseSkateSourceGroup(source.type);
+  const badgeClass =
+    group === "review"
+      ? "border-[var(--fit-good-border)] bg-[var(--fit-good-bg)] text-[var(--fit-good-fg)]"
+      : group === "community"
+        ? "border-brand/35 bg-[color:color-mix(in_srgb,var(--brand)_10%,transparent)] text-foreground"
+        : "border-border bg-muted/40 text-muted-foreground";
+
   return (
-    <div className="rounded-md border border-border bg-card/60 px-3 py-3">
-      <p className="compact-label">{label}</p>
-      <p className="mt-1 text-xl font-semibold">{value}</p>
+    <li className="py-3 first:pt-0 last:pb-0">
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span
+          className={cn(
+            "inline-flex rounded border px-1.5 py-0.5 text-[11px] font-medium leading-none",
+            badgeClass,
+          )}
+        >
+          {formatMouseSkateSourceType(source.type)}
+        </span>
+        {safeUrl ? (
+          <a
+            href={safeUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-brand-hover hover:text-brand-hover"
+          >
+            <span>{source.label}</span>
+            <ExternalLink className="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
+          </a>
+        ) : (
+          <span className="font-medium text-foreground">{source.label}</span>
+        )}
+        {source.accessedAt ? (
+          <span className="ml-auto font-mono text-[11px] text-muted-foreground">
+            Checked {source.accessedAt}
+          </span>
+        ) : null}
+      </div>
+      {source.note ? (
+        <p className="mt-1 text-xs leading-5 text-muted-foreground">{source.note}</p>
+      ) : null}
+      {source.testingConditions ? (
+        <TestingConditionsRow conditions={source.testingConditions} />
+      ) : null}
+    </li>
+  );
+}
+
+function TestingConditionsRow({
+  conditions,
+}: {
+  conditions: NonNullable<MouseSkateSource["testingConditions"]>;
+}) {
+  const chips = [
+    conditions.pad ? `Pad: ${conditions.pad}` : null,
+    conditions.surfaceType ? `Surface: ${conditions.surfaceType}` : null,
+    conditions.mouse ? `Mouse: ${conditions.mouse}` : null,
+    typeof conditions.dotCount === "number" ? `${conditions.dotCount} dots` : null,
+    conditions.duration ? `Duration: ${conditions.duration}` : null,
+    conditions.disclosure ? `Disclosure: ${conditions.disclosure}` : null,
+  ].filter((item): item is string => Boolean(item));
+
+  if (chips.length === 0) return null;
+
+  return (
+    <div className="mt-1.5 flex flex-wrap gap-1.5">
+      {chips.map((chip) => (
+        <span
+          key={chip}
+          className="rounded border border-border/80 bg-muted/40 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
+        >
+          {chip}
+        </span>
+      ))}
     </div>
   );
 }
 
-function RatingRow({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="flex items-center justify-between gap-4 rounded-md border border-border/60 px-3 py-2">
-      <span className="text-sm text-muted-foreground">{label}</span>
-      <span className="font-mono text-sm font-semibold">
-        {formatMouseSkateRating(value)}/10
-      </span>
-    </div>
-  );
+function buildConstructionRows(skate: MouseSkate): Array<{ label: string; value: string }> {
+  const rows: Array<{ label: string; value: string }> = [];
+  const edge = formatMouseSkateEdgeProfile(skate.construction?.edgeProfile);
+
+  if (skate.materialDetail) {
+    rows.push({ label: "Material detail", value: skate.materialDetail });
+  }
+  if (edge) {
+    rows.push({ label: "Edge profile", value: edge });
+  }
+  if (skate.construction?.dampingLayer) {
+    rows.push({ label: "Damping layer", value: skate.construction.dampingLayer });
+  }
+  if (skate.construction?.coreReinforcement) {
+    rows.push({
+      label: "Core reinforcement",
+      value: skate.construction.coreReinforcement,
+    });
+  }
+  if (skate.construction?.surfaceFinish) {
+    const finish = skate.construction.surfaceFinish.trim();
+    rows.push({
+      label: "Surface finish",
+      value: finish.charAt(0).toUpperCase() + finish.slice(1),
+    });
+  }
+  if (typeof skate.construction?.layers === "number") {
+    rows.push({ label: "Layer count", value: `${skate.construction.layers} layers` });
+  }
+  if (typeof skate.construction?.protectiveFilm === "boolean") {
+    rows.push({
+      label: "Protective film",
+      value: skate.construction.protectiveFilm ? "Yes (remove before use)" : "No",
+    });
+  }
+  if (skate.construction?.notes) {
+    rows.push({ label: "Construction notes", value: skate.construction.notes });
+  }
+  if (skate.specs?.packagingNotes) {
+    rows.push({ label: "Packaging", value: skate.specs.packagingNotes });
+  }
+  if (skate.specs?.officialDescription) {
+    rows.push({ label: "Official summary", value: skate.specs.officialDescription });
+  }
+
+  return rows;
 }
 
-function getSpecRows(skate: MouseSkate) {
-  return [
-    { feature: "Brand", value: skate.brand },
-    { feature: "Series", value: skate.series },
-    { feature: "Material", value: formatMouseSkateMaterial(skate.material) },
-    { feature: "Shape", value: skate.shape.replace("-", " ") },
-    {
-      feature: "Thickness",
-      value: skate.thicknessMm ? `${skate.thicknessMm} mm` : "Not listed",
-    },
-    {
-      feature: "Diameter",
-      value: skate.diameterMm ? `${skate.diameterMm} mm` : "Not listed",
-    },
-    {
-      feature: "Quantity",
-      value: skate.quantity ?? "Not listed",
-    },
-    {
-      feature: "Glass compatibility",
-      value: `${formatMouseSkateRating(skate.ratings.glassCompatibility)}/10`,
-    },
-    {
-      feature: "Rating confidence",
-      value: skate.ratings.ratingConfidence,
-    },
-  ];
-}
-
-function getSkateFaqs(skate: MouseSkate) {
+function buildSkateFaqs(skate: MouseSkate) {
   const fullName = getMouseSkateFullName(skate);
   const material = formatMouseSkateMaterial(skate.material);
+  const glassFit = getMouseSkateEffectiveSurfaceFit(skate, "glass");
+  const clothFit = getMouseSkateEffectiveSurfaceFit(skate, "cloth");
+  const dims = getMouseSkateDimensionsSummary(skate);
 
   return [
     {
-      q: `Are ${fullName} good for glass mousepads?`,
-      a: `${fullName} are rated ${skate.surfaceFit.glass} for glass mousepads, with a ${formatMouseSkateRating(
-        skate.ratings.glassCompatibility,
-      )}/10 glass-compatibility score. ${
-        skate.surfaceFit.glass === "avoid"
-          ? "They are not the right pairing for a glass surface."
-          : "Check the surface-fit table above and pair them with a clean glasspad."
-      }`,
+      q: `Are ${fullName} suitable for glass mousepads?`,
+      a: skate.performanceProfile?.glassSuitability
+        ? `${skate.performanceProfile.glassSuitability}${
+            glassFit ? ` (Glass fit: ${glassFit}.)` : ""
+          }`
+        : glassFit
+          ? `${fullName} are listed as ${glassFit} for glass mousepads based on verified specifications.`
+          : `Glass mousepad suitability for ${fullName} has not been verified yet.`,
     },
     {
-      q: `What material are ${fullName}?`,
-      a: `${fullName} use ${material} in a ${skate.shape.replace(
-        "-",
-        " ",
-      )} shape. ${skate.notes}`,
+      q: `What material and shape are ${fullName}?`,
+      a: skate.material
+        ? `${fullName} use ${material}${
+            skate.materialDetail ? ` (${skate.materialDetail})` : ""
+          }${skate.shape ? ` in a ${formatMouseSkateShape(skate.shape).toLowerCase()} format` : ""}${
+            dims.compact ? ` (${dims.compact})` : ""
+          }.`
+        : `The exact contact material for ${fullName} has not been disclosed or verified yet.${
+            skate.notes ? ` ${skate.notes}` : ""
+          }`,
     },
     {
-      q: `Do ${fullName} add speed or control?`,
-      a: `${fullName} are rated ${formatMouseSkateRating(
-        skate.ratings.speed,
-      )}/10 for speed and ${formatMouseSkateRating(
-        skate.ratings.control,
-      )}/10 for control, with ${formatMouseSkateRating(
-        skate.ratings.stoppingPower,
-      )}/10 stopping power. ${skate.communitySummary}`,
+      q: `How do ${fullName} perform on cloth pads?`,
+      a: skate.performanceProfile?.clothSuitability
+        ? `${skate.performanceProfile.clothSuitability}${
+            clothFit ? ` (Cloth fit: ${clothFit}.)` : ""
+          }`
+        : clothFit
+          ? `${fullName} are listed as ${clothFit} for cloth mousepads.`
+          : `Cloth pad behavior for ${fullName} has not been verified yet.`,
     },
     {
-      q: `Are ${fullName} worth buying?`,
-      a: `Buy them if you need ${skate.bestFor.join(
-        ", ",
-      )}. Avoid them if ${skate.avoidIf.join(
-        "; ",
-      )}. Compare them with similar skates before deciding.`,
+      q: `Who should consider ${fullName}?`,
+      a:
+        (skate.bestFor ?? []).length > 0 || (skate.avoidIf ?? []).length > 0
+          ? `${
+              (skate.bestFor ?? []).length > 0
+                ? `Best suited for: ${(skate.bestFor ?? []).join("; ")}. `
+                : ""
+            }${
+              (skate.avoidIf ?? []).length > 0
+                ? `Watch out for: ${(skate.avoidIf ?? []).join("; ")}.`
+                : ""
+            }`.trim()
+          : `Compare ${fullName} side by side with verified alternatives before deciding.`,
     },
   ];
 }
