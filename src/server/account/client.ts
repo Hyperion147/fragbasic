@@ -1,13 +1,13 @@
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
-import { accountOrigin, getAccountConfig } from "./config";
+import { getAccountConfig } from "./config";
 
 export async function accountClient(writable = false) {
   const config = getAccountConfig();
   if (!config) return null;
   const jar = await cookies();
   return createServerClient(config.url, config.key, {
-    cookieOptions: { httpOnly: true, sameSite: "lax", secure: accountOrigin().startsWith("https://") },
+    cookieOptions: { httpOnly: true, sameSite: "lax", secure: config.origin.startsWith("https://") },
     cookies: {
       getAll: () => jar.getAll(),
       setAll(updates) {

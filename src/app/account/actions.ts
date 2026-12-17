@@ -20,11 +20,12 @@ async function authenticatedUser() {
 export async function sendLoginLink(form: FormData) {
   const email = z.email().safeParse(String(form.get("email") ?? "").trim());
   if (!email.success) redirect("/account?notice=email");
+  const origin = accountOrigin();
   const client = await accountClient(true);
-  if (!client) redirect("/account?notice=unavailable");
+  if (!client || !origin) redirect("/account?notice=unavailable");
   const { error } = await client.auth.signInWithOtp({
     email: email.data,
-    options: { emailRedirectTo: accountOrigin() + "/account/confirm" },
+    options: { emailRedirectTo: origin + "/account/confirm" },
   });
   if (error?.status === 429) redirect("/account?notice=rate");
   redirect(error ? "/account?notice=delivery" : "/account?notice=sent");

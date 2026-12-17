@@ -17,7 +17,11 @@ import { SetupPicker } from "./setup-picker";
 import { SetupDetails } from "./setup-details";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "My account", robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: "My account",
+  robots: { index: false, follow: false },
+  alternates: { canonical: null },
+};
 
 const notices: Record<string, string> = {
   email: "Enter a valid email address.",

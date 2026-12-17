@@ -25,7 +25,7 @@ export const mousepads = pgTable("mousepads", {
     updatedAt: timestamp("updated_at", { withTimezone: true })
         .notNull()
         .defaultNow(),
-});
+}).enableRLS();
 
 export const glasspadStatusEnum = pgEnum("glasspad_status", ["draft", "published"]);
 export const glasspads = pgTable("glasspads", {
@@ -37,7 +37,7 @@ export const glasspads = pgTable("glasspads", {
     data: jsonb("data").$type<MousepadInput>().notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}).enableRLS();
 
 export const iemStatusEnum = pgEnum("iem_status", ["draft", "published"]);
 export const iems = pgTable("iems", {
@@ -49,7 +49,7 @@ export const iems = pgTable("iems", {
     data: jsonb("data").$type<IemInput>().notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}).enableRLS();
 
 export const accessoryStatusEnum = pgEnum("accessory_status", ["draft", "published"]);
 export const mouseSkates = pgTable("mouse_skates", {
@@ -61,7 +61,7 @@ export const mouseSkates = pgTable("mouse_skates", {
     data: jsonb("data").$type<MouseSkateInput>().notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}).enableRLS();
 
 export type MousepadRow = typeof mousepads.$inferSelect;
 export type NewMousepadRow = typeof mousepads.$inferInsert;
@@ -87,7 +87,7 @@ export const comparisons = pgTable("comparisons", {
     data: jsonb("data").$type<ComparisonDataInput>().notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}).enableRLS();
 
 export const bestPageStatusEnum = pgEnum("best_page_status", [
     "draft",
@@ -102,7 +102,7 @@ export const bestPages = pgTable("best_pages", {
     data: jsonb("data").$type<BestPageDataInput>().notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}).enableRLS();
 
 export const guideStatusEnum = pgEnum("guide_status", ["draft", "published"]);
 
@@ -114,7 +114,7 @@ export const guides = pgTable("guides", {
     data: jsonb("data").$type<GuideDataInput>().notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}).enableRLS();
 
 export type ComparisonRow = typeof comparisons.$inferSelect;
 export type NewComparisonRow = typeof comparisons.$inferInsert;

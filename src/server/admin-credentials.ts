@@ -10,16 +10,18 @@
  * Generate:
  *   npx tsx -e "import bcrypt from 'bcryptjs'; const h=bcrypt.hashSync('YOUR_PASSWORD',12); console.log(h); console.log(Buffer.from(h).toString('base64'))"
  */
-export function getAdminCredentials():
+export function getAdminCredentials(
+  env: Record<string, string | undefined> = process.env,
+):
   | { ok: true; email: string; hash: string }
   | { ok: false; message: string } {
-  const email = (process.env.ADMIN_EMAIL ?? "").trim().replace(/^['"]|['"]$/g, "");
+  const email = (env.ADMIN_EMAIL ?? "").trim().replace(/^['"]|['"]$/g, "");
 
   if (!email) {
     return { ok: false, message: "Admin is not configured (missing ADMIN_EMAIL)" };
   }
 
-  const b64 = (process.env.ADMIN_PASSWORD_HASH_B64 ?? "").trim().replace(/^['"]|['"]$/g, "");
+  const b64 = (env.ADMIN_PASSWORD_HASH_B64 ?? "").trim().replace(/^['"]|['"]$/g, "");
   if (b64) {
     try {
       const hash = Buffer.from(b64, "base64").toString("utf8").trim();
@@ -37,7 +39,7 @@ export function getAdminCredentials():
   }
 
   // Legacy fallback (often broken under Next.js)
-  let hash = (process.env.ADMIN_PASSWORD_HASH ?? "").trim().replace(/^['"]|['"]$/g, "");
+  let hash = (env.ADMIN_PASSWORD_HASH ?? "").trim().replace(/^['"]|['"]$/g, "");
   let prev = "";
   while (hash.includes("$$") && hash !== prev) {
     prev = hash;
