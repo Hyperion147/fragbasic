@@ -72,4 +72,25 @@ describe("catalog sitemap", () => {
     ]));
     expect(entries.every((entry) => entry.lastModified === updatedAt)).toBe(true);
   });
+  it("includes approved skate images in sitemap and ignores unverified candidate images", async () => {
+    rows(listMouseSkates, [
+      {
+        slug: "approved-skate",
+        status: "published",
+        updatedAt,
+        data: { brand: "Xraypad", name: "Jade", images: { main: "https://res.cloudinary.com/demo/image/upload/v1/jade.webp", rights: "original" } },
+      },
+      {
+        slug: "candidate-only-skate",
+        status: "published",
+        updatedAt,
+        data: { brand: "PMM", name: "Smoothies", images: { main: null, candidate: { assetUrl: "https://pmm.gg/smoothies.png", rights: "unverified" } } },
+      },
+    ]);
+    const entries = await getCatalogSitemap();
+    expect(entries.find((entry) => entry.url.endsWith("/approved-skate"))?.images).toEqual([
+      "https://res.cloudinary.com/demo/image/upload/v1/jade.webp",
+    ]);
+    expect(entries.find((entry) => entry.url.endsWith("/candidate-only-skate"))?.images).toBeUndefined();
+  });
 });

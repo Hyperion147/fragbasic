@@ -1,4 +1,7 @@
-import { formatMouseSkateMaterial } from "@/lib/accessories/mouse-skates";
+import {
+  formatMouseSkateMaterial,
+  formatMouseSkateShape,
+} from "@/lib/accessories/mouse-skates";
 import { formatIemSoundSignature, getIemFullName } from "@/lib/iems/format";
 import { formatMousepadValue } from "@/lib/utils/format";
 import type { MousepadComparison } from "@/types/comparison";
@@ -86,14 +89,29 @@ export function padSearchItems(pads: readonly Mousepad[]): SearchItem[] {
 }
 
 export function skateSearchItems(skates: readonly MouseSkate[]): SearchItem[] {
-  return skates.map((skate) => ({
-    id: `skate-${skate.slug}`,
-    kind: "skate" as const,
-    title: `${skate.brand} ${skate.name}`,
-    subtitle: `${formatMouseSkateMaterial(skate.material)} · ${skate.shape}`,
-    href: "/accessories/mouse-skates/browse",
-    keywords: [skate.brand, skate.name, skate.series, skate.slug, skate.material, skate.shape],
-  }));
+  return skates.map((skate) => {
+    const subtitleParts = [
+      skate.material ? formatMouseSkateMaterial(skate.material) : null,
+      skate.shape ? formatMouseSkateShape(skate.shape) : null,
+    ].filter((part): part is string => Boolean(part));
+
+    return {
+      id: `skate-${skate.slug}`,
+      kind: "skate" as const,
+      title: `${skate.brand} ${skate.name}`,
+      subtitle: subtitleParts.join(" · ") || "Mouse skate",
+      href: `/accessories/mouse-skates/${skate.slug}`,
+      keywords: [
+        skate.brand,
+        skate.name,
+        skate.series,
+        ...(skate.aliases ?? []),
+        skate.slug,
+        skate.material,
+        skate.shape,
+      ].filter((value): value is string => Boolean(value)),
+    };
+  });
 }
 
 export function bestPageSearchItems(

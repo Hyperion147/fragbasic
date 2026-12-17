@@ -123,7 +123,7 @@ describe("search index fixture", () => {
     expect(index.length).toBe(7);
   });
 
-  it("routes glasspads to mousepad detail pages and skates to the browser", () => {
+  it("routes glasspads and skates to their detail pages", () => {
     const index = buildFixtureIndex();
     const glass = index.filter((item) => item.kind === "glasspad");
     const cloth = index.filter((item) => item.kind === "mousepad");
@@ -132,7 +132,7 @@ describe("search index fixture", () => {
     expect(glass.length).toBeGreaterThan(0);
     expect(cloth.length).toBeGreaterThan(0);
     expect(glass.every((item) => item.href.startsWith("/mousepads/"))).toBe(true);
-    expect(skates.every((item) => item.href === "/accessories/mouse-skates/browse")).toBe(
+    expect(skates.every((item) => item.href === "/accessories/mouse-skates/xraypad-jade")).toBe(
       true,
     );
   });
@@ -190,6 +190,21 @@ describe("searchItems", () => {
 
   it("returns nothing for gibberish", () => {
     expect(searchItems(buildFixtureIndex(), "zzzqqqxk")).toEqual([]);
+  });
+
+  it("indexes mouse skate aliases and handles unknown material or shape cleanly", () => {
+    const skateItems = skateSearchItems([
+      {
+        slug: "ultraglide-silencer",
+        brand: "Ultraglide",
+        name: "Silencer",
+        aliases: ["UG Silencer"],
+        material: null,
+        shape: null,
+      } as unknown as MouseSkate,
+    ]);
+    expect(skateItems[0]?.subtitle).toBe("Mouse skate");
+    expect(searchItems(skateItems, "ug silencer")).toHaveLength(1);
   });
 
   it("returns the same results from a prepared index", () => {

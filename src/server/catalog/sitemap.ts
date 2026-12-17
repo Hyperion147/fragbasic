@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { getApprovedMouseSkateImage } from "@/lib/accessories/mouse-skates";
 import { getBrandSlug } from "@/lib/brands";
 import { getAbsoluteUrl } from "@/lib/seo";
 import * as mousepads from "@/server/mousepads/repo";
@@ -14,8 +15,7 @@ const PUBLIC_ROUTES = [
   "/", "/editorial-policy", "/mousepads", "/mousepads/brand",
   "/mousepads/finder", "/mousepads/glasspads", "/mousepads/guides", "/mousepads/compare",
   "/mousepads/compare/universal", "/iems", "/iems/compare",
-  "/accessories/mouse-skates", "/accessories/mouse-skates/browse",
-  "/accessories/mouse-skates/compare", "/best",
+  "/accessories/mouse-skates", "/accessories/mouse-skates/compare", "/best",
 ] as const;
 
 /** Only public pages belong here; API, CMS, search/filter URLs are excluded. */
@@ -56,8 +56,15 @@ export async function getCatalogSitemap(): Promise<MetadataRoute.Sitemap> {
       images: [getAbsoluteUrl(row.data.images.main)],
     });
   }
+  for (const row of skates.filter((row) => row.status === "published")) {
+    const approvedImage = getApprovedMouseSkateImage(row.data);
+    entries.push({
+      url: getAbsoluteUrl(`/accessories/mouse-skates/${row.slug}`),
+      lastModified: row.updatedAt,
+      ...(approvedImage ? { images: [getAbsoluteUrl(approvedImage.src)] } : {}),
+    });
+  }
   const groups = [
-    { prefix: "/accessories/mouse-skates", rows: skates },
     { prefix: "/mousepads/compare", rows: matchups.filter((row) =>
       publicSlugs.has(row.data.leftSlug) && publicSlugs.has(row.data.rightSlug)) },
     { prefix: "/best", rows: best },

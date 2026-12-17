@@ -216,7 +216,6 @@ export const seoKeywords = {
     "hardened ptfe mouse skates",
     "uhmwpe mouse skates",
     "glass mouse skates",
-    "titanium mouse skates",
     "dot mouse skates",
     "mouse skates dots",
     "mouse skates india",
