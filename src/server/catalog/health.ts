@@ -232,7 +232,63 @@ export async function getCatalogHealth(): Promise<CatalogHealthReport> {
     }),
   );
 
-  modules.push(inspectRows("accessories", skateRows, mouseSkateSchema, issues));
+  modules.push(
+    inspectRows("accessories", skateRows, mouseSkateSchema, issues, {
+      validate: (row, data) => {
+        const skate = data as {
+          material?: string | null;
+          images?: {
+            main?: string | null;
+            rights?: string | null;
+            candidate?: { assetUrl?: string | null; rights?: string | null } | null;
+          } | null;
+        };
+        if (skate.material === "titanium") {
+          issues.push({
+            level: "warning",
+            module: "accessories",
+            slug: row.slug,
+            message:
+              'Legacy "titanium" material classification detected; verify product-specific evidence and migrate to actual material (e.g. "uhmwpe").',
+          });
+        }
+        const main = skate.images?.main;
+        if (main) {
+          if (!isPublicUrl(main)) {
+            issues.push({
+              level: "error",
+              module: "accessories",
+              slug: row.slug,
+              message: "images.main must be a safe local path or HTTP/HTTPS URL",
+            });
+          }
+          if (
+            skate.images?.rights === "unverified" ||
+            skate.images?.rights === "restricted"
+          ) {
+            issues.push({
+              level: "warning",
+              module: "accessories",
+              slug: row.slug,
+              message: `images.main is set while image rights are "${skate.images.rights}"`,
+            });
+          }
+          if (
+            skate.images?.candidate?.assetUrl &&
+            main === skate.images.candidate.assetUrl &&
+            skate.images.candidate.rights === "unverified"
+          ) {
+            issues.push({
+              level: "warning",
+              module: "accessories",
+              slug: row.slug,
+              message: "images.main matches an unverified candidate assetUrl",
+            });
+          }
+        }
+      },
+    }),
+  );
 
   modules.push(
     inspectRows("comparisons", comparisonRows, comparisonDataSchema, issues, {
