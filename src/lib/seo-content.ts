@@ -247,8 +247,8 @@ export const mouseSkateFaqs = [
     a: "Look for hardened PTFE, UHMWPE, or dot skates rated for hard surfaces. Pure PTFE wears faster on glass, and glass skates should not be used on a glass pad. The right pick depends on whether you want more speed, more stopping power, or quieter glide.",
   },
   {
-    q: "What is the difference between PTFE, hardened PTFE, UHMWPE, glass, and titanium skates?",
-    a: "PTFE is the fast, common baseline. Hardened PTFE trades some speed for durability and control. UHMWPE is durable and damped, often used for control on glass. Glass skates are very smooth but surface-sensitive. Titanium is a specialized durability option. Match the material to your pad instead of assuming faster is better.",
+    q: "What is the difference between PTFE, hardened PTFE, UHMWPE, and glass skates?",
+    a: "PTFE is the fast, common baseline. Hardened PTFE trades some speed for durability and control. UHMWPE (U-PE)—used on skates like Xraypad Obsidian Pro Air and Titanium U9—is durable and often damped for control on glass. Glass skates are very smooth on cloth but should not be used on glass pads. Match the material to your pad instead of assuming faster is better.",
   },
   {
     q: "How long do mouse skates last?",
@@ -266,12 +266,12 @@ export const mouseSkateFaqs = [
 
 export const mouseSkateLinkGroups = [
   {
-    title: "Best skates by surface",
+    title: "Browse skates by surface & shape",
     links: [
-      { label: "Best mouse skates for glass pads", href: "/accessories/mouse-skates" },
-      { label: "Best mouse skates for cloth pads", href: "/accessories/mouse-skates" },
-      { label: "Fastest mouse skates", href: "/accessories/mouse-skates/browse" },
-      { label: "Slowest mouse skates", href: "/accessories/mouse-skates/browse" },
+      { label: "Mouse skates for glass pads", href: "/accessories/mouse-skates?surface=glass" },
+      { label: "Mouse skates for cloth pads", href: "/accessories/mouse-skates?surface=cloth" },
+      { label: "Universal dot skates", href: "/accessories/mouse-skates?shape=dots" },
+      { label: "Mouse-specific full skates", href: "/accessories/mouse-skates?fit=mouse-specific" },
     ],
   },
   {
@@ -288,7 +288,7 @@ export const mouseSkateLinkGroups = [
     title: "Compare and learn",
     links: [
       { label: "Compare mouse skates side by side", href: "/accessories/mouse-skates/compare" },
-      { label: "Browse all mouse skates", href: "/accessories/mouse-skates/browse" },
+      { label: "All mouse skates", href: "/accessories/mouse-skates" },
       { label: "Glass mousepad database", href: "/mousepads/glasspads" },
       { label: "Best glasspads for FPS", href: "/best/glasspads" },
     ],
@@ -336,18 +336,18 @@ export const iemCompareFaqs = [
 export const mouseSkateCompareFaqs = [
   {
     q: "How do I compare mouse skates?",
-    a: "Compare speed, control, stopping power, smoothness, noise, durability, and surface fit together. A skate that is faster on cloth may feel uncontrolled on glass, so match the ratings to the pad you actually use.",
+    a: "Compare contact material, form factor, damping layers, surface compatibility, and observed glide, friction, noise, and durability behavior together. A skate that feels fast on cloth can behave very differently on glass, so match the characteristics to your pad.",
   },
   {
-    q: "What does glass compatibility mean?",
-    a: "Glass compatibility estimates how well a skate suits a glass mousepad. It accounts for material, wear behavior, noise, and control. Pure PTFE usually wears faster on glass, while hardened PTFE and UHMWPE are often better matched to hard surfaces.",
+    q: "What determines glass mousepad suitability?",
+    a: "Glass suitability depends on contact polymer hardness, wear behavior, edge profile, and acoustic damping. Pure virgin PTFE wears quickly on glass, while hardened PTFE, UHMWPE, and POM skates generally last longer and offer more controllable feedback on hard surfaces. Glass skates should not be used on glass pads.",
   },
   {
-    q: "Should I pick the fastest mouse skate?",
-    a: "Not unless you want the least friction possible. Faster skates reduce the force needed to start moving, but they also reduce stopping feedback. For tactical FPS, a skate with more control is often easier to aim with than the fastest option in the table.",
+    q: "Should I pick the lowest-friction mouse skate?",
+    a: "Not necessarily. Lower initial and dynamic friction makes tracking and micro-adjustments feel effortless, but it reduces stopping feedback. Tactical FPS players often prefer hardened PTFE, damped dots, or full-size feet for predictable braking.",
   },
   {
     q: "Can I compare skates for cloth and glass pads?",
-    a: "Yes. Each skate has separate surface-fit ratings for cloth, hybrid, glass, plastic, and coated pads. Check the glass column if you use a glasspad, and the cloth or hybrid column if you use a soft pad.",
+    a: "Yes. Each comparison shows separate cloth, hybrid, glass, plastic, and coated compatibility alongside qualitative suitability notes and source evidence so you can evaluate trade-offs for your exact surface.",
   },
 ];
