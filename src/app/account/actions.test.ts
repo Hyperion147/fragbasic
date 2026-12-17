@@ -3,13 +3,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/server/account/client", () => ({ accountClient: vi.fn() }));
 vi.mock("@/server/catalog/setup", () => ({ getSetupCatalog: vi.fn() }));
 vi.mock("@/server/account/setups", () => ({
-  createAccountSetup: vi.fn(), replaceAccountSetup: vi.fn(), updateAccountProfile: vi.fn(),
+  createAccountSetup: vi.fn(), getAccountSetupSelections: vi.fn(), replaceAccountSetup: vi.fn(), updateAccountProfile: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({ redirect: (url: string) => { throw new Error(url); } }));
 
 import { accountClient } from "@/server/account/client";
 import { getSetupCatalog } from "@/server/catalog/setup";
-import { replaceAccountSetup } from "@/server/account/setups";
+import { getAccountSetupSelections, replaceAccountSetup } from "@/server/account/setups";
 import { saveSetup } from "./actions";
 
 describe("private setup writes", () => {
@@ -23,6 +23,7 @@ describe("private setup writes", () => {
       mouse: [{ id: "mouse:example", brand: "Example", model: "Mouse", source: "/mouse" }],
       keyboard: [], monitor: [], mousepad: [], iem: [],
     });
+    vi.mocked(getAccountSetupSelections).mockResolvedValue({});
   });
   function selections(mouse: string) {
     const form = new FormData();
@@ -45,5 +46,29 @@ describe("private setup writes", () => {
     expect(replaceAccountSetup).toHaveBeenCalledWith(expect.objectContaining({
       userId: "owner", setupId, selections: { mouse: "mouse:example" },
     }));
+  });
+  it("retains previously saved unavailable gear on edit while rejecting new unavailable selections", async () => {
+    vi.mocked(getAccountSetupSelections).mockResolvedValue({ mousepad: "mousepad:review:unpublished" });
+    vi.mocked(replaceAccountSetup).mockResolvedValue(true);
+
+    const retained = selections("mouse:example");
+    retained.set("mousepad", "mousepad:review:unpublished");
+    await expect(saveSetup(retained)).rejects.toThrow("notice=saved");
+    expect(replaceAccountSetup).toHaveBeenCalledWith(expect.objectContaining({
+      selections: { mouse: "mouse:example", mousepad: "mousepad:review:unpublished" },
+    }));
+
+    vi.mocked(replaceAccountSetup).mockClear();
+    const newlySelected = selections("mouse:example");
+    newlySelected.set("iem", "iem:review:unpublished");
+    await expect(saveSetup(newlySelected)).rejects.toThrow("notice=invalid");
+    expect(replaceAccountSetup).not.toHaveBeenCalled();
+  });
+  it("redirects with notice=invalid when transactional selection validation rejects an unavailable or ambiguous model", async () => {
+    const error = new Error("Selected gear model is unavailable or ambiguous");
+    error.name = "InvalidSetupSelectionError";
+    vi.mocked(replaceAccountSetup).mockRejectedValue(error);
+
+    await expect(saveSetup(selections("mouse:example"))).rejects.toThrow("notice=invalid");
   });
 });

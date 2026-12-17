@@ -15,6 +15,13 @@
       "when": 1797222727134,
       "tag": "0001_account_visibility_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797360893222,
+      "tag": "0002_lockdown_catalog_tables",
+      "breakpoints": true
     }
   ]
 }

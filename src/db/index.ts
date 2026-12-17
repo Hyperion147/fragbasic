@@ -30,9 +30,11 @@ export const db = new Proxy(database, {
   },
 });
 
+export const CATALOG_WRITE_ADVISORY_LOCK_KEY = 781230401;
+
 export async function withCatalogTransaction<T>(operation: () => Promise<T>): Promise<T> {
   return database.transaction(async (transaction) => {
-    await transaction.execute(sql`select pg_advisory_xact_lock(781230401)`);
+    await transaction.execute(sql`select pg_advisory_xact_lock(${sql.raw(String(CATALOG_WRITE_ADVISORY_LOCK_KEY))})`);
     return catalogTransactions.run(transaction, operation);
   });
 }

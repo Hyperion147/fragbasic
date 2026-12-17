@@ -1,13 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { accountOrigin, getAccountConfig } from "@/server/account/config";
+import { getAccountConfig } from "@/server/account/config";
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
   const config = getAccountConfig();
   if (config) {
     const supabase = createServerClient(config.url, config.key, {
-      cookieOptions: { httpOnly: true, sameSite: "lax", secure: accountOrigin().startsWith("https://") },
+      cookieOptions: { httpOnly: true, sameSite: "lax", secure: config.origin.startsWith("https://") },
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll(updates, headers) {

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { accountClient } from "@/server/account/client";
 import { accountOrigin } from "@/server/account/config";
 import { getSetupCatalog } from "@/server/catalog/setup";
-import { createAccountSetup, replaceAccountSetup, updateAccountProfile } from "@/server/account/setups";
+import { createAccountSetup, getAccountSetupSelections, replaceAccountSetup, updateAccountProfile } from "@/server/account/setups";
 
 const setupName = z.string().trim().min(1).max(60);
 
@@ -20,11 +20,12 @@ async function authenticatedUser() {
 export async function sendLoginLink(form: FormData) {
   const email = z.email().safeParse(String(form.get("email") ?? "").trim());
   if (!email.success) redirect("/account?notice=email");
+  const origin = accountOrigin();
   const client = await accountClient(true);
-  if (!client) redirect("/account?notice=unavailable");
+  if (!client || !origin) redirect("/account?notice=unavailable");
   const { error } = await client.auth.signInWithOtp({
     email: email.data,
-    options: { emailRedirectTo: accountOrigin() + "/account/confirm" },
+    options: { emailRedirectTo: origin + "/account/confirm" },
   });
   if (error?.status === 429) redirect("/account?notice=rate");
   redirect(error ? "/account?notice=delivery" : "/account?notice=sent");
@@ -44,18 +45,34 @@ export async function saveSetup(form: FormData) {
   if (!setupId.success || !name.success || !visibility.success) redirect("/account?notice=invalid");
   const catalog = await getSetupCatalog();
   const selections: Record<string, string> = {};
-  const selectedModels = [];
+  let existingSelections: Partial<Record<keyof typeof catalog, string>> | null = null;
   for (const [category, models] of Object.entries(catalog)) {
     const id = form.get(category);
     if (id === "") continue;
-    const model = typeof id === "string" ? models.find(candidate => candidate.id === id) : null;
-    if (!model) redirect("/account?notice=invalid");
-    selections[category] = id as string;
-    selectedModels.push({ ...model, category: category as keyof typeof catalog });
+    if (typeof id !== "string") redirect("/account?notice=invalid");
+    if (models.some(candidate => candidate.id === id)) {
+      selections[category] = id;
+      continue;
+    }
+    existingSelections ??= await getAccountSetupSelections(user.id, setupId.data);
+    if (existingSelections[category as keyof typeof catalog] !== id) redirect("/account?notice=invalid");
+    selections[category] = id;
   }
   let saved = false;
-  try { saved = await replaceAccountSetup({ userId: user.id, setupId: setupId.data, name: name.data, visibility: visibility.data, selections, models: selectedModels }); }
-  catch { redirect("/account?notice=retry"); }
+  try {
+    saved = await replaceAccountSetup({
+      userId: user.id,
+      setupId: setupId.data,
+      name: name.data,
+      visibility: visibility.data,
+      selections,
+    });
+  } catch (error) {
+    if (error instanceof Error && error.name === "InvalidSetupSelectionError") {
+      redirect("/account?notice=invalid");
+    }
+    redirect("/account?notice=retry");
+  }
   redirect(saved ? `/account?setup=${setupId.data}&notice=saved` : "/account?notice=session");
 }
 

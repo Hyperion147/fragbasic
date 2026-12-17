@@ -1,4 +1,5 @@
 import { withCatalogWrite } from "@/server/catalog/write";
+import { hasPersistedReviewGearModel } from "@/server/references";
 import { iemWriteSchema } from "@/schemas/iem";
 import { jsonError, jsonOk, zodError } from "@/server/api";
 import { requireAdmin } from "@/server/auth";
@@ -16,6 +17,9 @@ export const POST = withCatalogWrite(async (request: Request) => {
   const { status, data } = parsed.data;
   if (await repo.getIemBySlug(data.slug)) return jsonError("Slug already exists", 409);
   if (await repo.getIemById(data.id)) return jsonError("Id already exists", 409);
+  if (await hasPersistedReviewGearModel("iem", data.id)) {
+    return jsonError("Id is already used by a saved setup gear record; choose a new id", 409);
+  }
   const iem = await repo.insertIem({ id: data.id, slug: data.slug, brand: data.brand, name: data.name, status, data });
   revalidateCatalog("iems");
   return jsonOk({ iem }, 201);

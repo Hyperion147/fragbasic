@@ -1,36 +1,83 @@
 import { loadEnvConfig } from "@next/env";
-import { getAdminCredentials } from "../src/server/admin-credentials";
+import {
+  validateEnvironment,
+  type EnvValidationMode,
+} from "../src/server/env-validation";
 
-// Use the same parsing and precedence rules as Next, including $ expansion.
+const VALID_MODES = new Set<EnvValidationMode>([
+  "local",
+  "ci",
+  "preview",
+  "production",
+]);
+
+function parseArgs(argv: readonly string[]) {
+  let deploymentGate = false;
+  let explicitMode: EnvValidationMode | undefined;
+
+  for (const arg of argv) {
+    if (arg === "--deployment-gate") {
+      deploymentGate = true;
+      continue;
+    }
+
+    if (arg.startsWith("--mode=")) {
+      const value = arg.slice("--mode=".length).trim() as EnvValidationMode;
+      if (!VALID_MODES.has(value)) {
+        throw new Error(
+          `Invalid --mode value "${value}". Expected one of: local, ci, preview, production.`,
+        );
+      }
+      explicitMode = value;
+      continue;
+    }
+
+    throw new Error(`Unknown argument: ${arg}`);
+  }
+
+  return { deploymentGate, explicitMode };
+}
+
+const { deploymentGate, explicitMode } = parseArgs(process.argv.slice(2));
+
+if (deploymentGate) {
+  const shouldEnforce =
+    process.env.VERCEL_ENV === "production" ||
+    process.env.VERCEL_ENV === "preview" ||
+    process.env.FRAGBASIC_DEPLOY_ENV_CHECK === "1";
+
+  if (!shouldEnforce) {
+    console.log(
+      "Deployment environment gate skipped (local or disposable CI build).",
+    );
+    process.exit(0);
+  }
+}
+
+// Use the same parsing and precedence rules as Next, including $ expansion,
+// outside hosted CI/Vercel builds where env vars come directly from the platform.
+if (process.env.VERCEL !== "1" && process.env.CI !== "true") {
+  loadEnvConfig(process.cwd(), process.env.NODE_ENV === "development");
+}
+
+const effectiveMode =
+  explicitMode ??
+  (deploymentGate && process.env.FRAGBASIC_DEPLOY_ENV_CHECK === "1" && !process.env.VERCEL_ENV
+    ? "production"
+    : undefined);
+
 // The checker reports status only, never connection strings or credential parts.
-loadEnvConfig(process.cwd(), process.env.NODE_ENV === "development");
+const report = validateEnvironment(process.env, effectiveMode);
 
-let errors = 0;
-function check(label: string, valid: boolean) {
-  console.log(`${valid ? "OK" : "MISSING/INVALID"}: ${label}`);
-  if (!valid) errors += 1;
+console.log(`Environment validation mode: ${report.mode}`);
+for (const entry of report.checks) {
+  const suffix = entry.detail ? ` (${entry.detail})` : "";
+  console.log(`${entry.status}: ${entry.label}${suffix}`);
 }
 
-let databaseValid = false;
-try {
-  databaseValid = ["postgres:", "postgresql:"].includes(new URL(process.env.DATABASE_URL ?? "").protocol);
-} catch { /* Report configuration status without logging the connection URL. */ }
-check("PostgreSQL connection configuration", databaseValid);
-const secret = process.env.AUTH_SECRET ?? "";
-check("Auth.js secret (at least 32 characters)", secret.length >= 32 && !/replace[_ -]?with|change[_ -]?me/i.test(secret));
-check("Admin email and bcrypt password configuration", getAdminCredentials().ok);
-
-let authUrlValid = true;
-if (process.env.AUTH_URL) {
-  try {
-    const url = new URL(process.env.AUTH_URL);
-    authUrlValid = ["http:", "https:"].includes(url.protocol) && !url.username && !url.password;
-    if (process.env.NODE_ENV === "production") authUrlValid = authUrlValid && url.protocol === "https:";
-  } catch { authUrlValid = false; }
-}
-check("Auth URL (or automatic hosting URL detection)", authUrlValid);
-const cloudinary = Boolean(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET);
-const supabase = Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
-console.log(`${cloudinary || supabase ? "OK" : "OPTIONAL/UNCONFIGURED"}: Catalog image upload storage`);
-console.log(errors ? `${errors} configuration check(s) failed.` : "Environment checks passed. No credential values were printed.");
-process.exitCode = errors ? 1 : 0;
+console.log(
+  report.errors
+    ? `${report.errors} configuration check(s) failed.`
+    : "Environment checks passed. No credential values were printed.",
+);
+process.exitCode = report.errors ? 1 : 0;

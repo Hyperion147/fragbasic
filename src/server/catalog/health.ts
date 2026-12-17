@@ -1,4 +1,4 @@
-import { getAlternativeSlugs } from "./reference-checks";
+import { findCrossCatalogPadIdCollisions, getAlternativeSlugs } from "./reference-checks";
 import { imagePathSchema } from "@/lib/validation/catalog";
 import type { ZodType } from "zod";
 
@@ -169,6 +169,20 @@ export async function getCatalogHealth(): Promise<CatalogHealthReport> {
   for (const row of [...mousepadRows, ...glasspadRows]) {
     if (seenPadSlugs.has(row.slug)) issues.push({ level: "error", module: "mousepads", slug: row.slug, message: "Duplicate slug across the pad catalogs" });
     seenPadSlugs.add(row.slug);
+  }
+  for (const collision of findCrossCatalogPadIdCollisions(mousepadRows, glasspadRows)) {
+    issues.push({
+      level: "error",
+      module: "mousepads",
+      slug: collision.mousepadSlug,
+      message: `Duplicate pad id "${collision.id}" collides with glasspad "${collision.glasspadSlug}"`,
+    });
+    issues.push({
+      level: "error",
+      module: "glasspads",
+      slug: collision.glasspadSlug,
+      message: `Duplicate pad id "${collision.id}" collides with mousepad "${collision.mousepadSlug}"`,
+    });
   }
   for (const row of [...mousepadRows, ...glasspadRows]) {
     for (const target of getAlternativeSlugs(row.data)) {

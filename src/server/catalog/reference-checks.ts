@@ -26,3 +26,25 @@ export function findPadDependents(catalog: ReferenceCatalog, slug: string, publi
     ...catalog.pads.filter((row) => visible(row) && row.slug !== slug && getAlternativeSlugs(row.data).includes(slug)).map((row) => `pad:${row.slug}`),
   ];
 }
+
+export type PadIdCollision = {
+  id: string;
+  mousepadSlug: string;
+  glasspadSlug: string;
+};
+
+/** Detects mousepad/glasspad ID collisions across all publication statuses. */
+export function findCrossCatalogPadIdCollisions(
+  mousepads: ReadonlyArray<{ id: string; slug: string }>,
+  glasspads: ReadonlyArray<{ id: string; slug: string }>,
+): PadIdCollision[] {
+  const mousepadById = new Map(mousepads.map((row) => [row.id, row.slug]));
+  const collisions: PadIdCollision[] = [];
+  for (const row of glasspads) {
+    const mousepadSlug = mousepadById.get(row.id);
+    if (mousepadSlug !== undefined) {
+      collisions.push({ id: row.id, mousepadSlug, glasspadSlug: row.slug });
+    }
+  }
+  return collisions;
+}

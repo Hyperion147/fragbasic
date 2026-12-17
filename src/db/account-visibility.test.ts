@@ -1,101 +1,21 @@
 import { randomUUID } from "node:crypto";
 import postgres, { type TransactionSql } from "postgres";
 import { describe, expect, it, test } from "vitest";
+import {
+  assertConnectedDisposableDatabase,
+  resolveDisposableDatabaseTarget,
+  type DisposableDatabaseTarget,
+} from "./disposable-test-db";
 
-const ALLOWED_LOCAL_HOSTS = new Set(["127.0.0.1", "localhost"]);
-const ALLOWED_PROTOCOLS = new Set(["postgres:", "postgresql:"]);
-const DISPOSABLE_DB_NAME_PATTERN = /^fragbasic(?:_[a-z0-9]+)*_(?:test|e2e|rls)$/;
-
-export type RlsTestConnectionOptions = {
-  host: string;
-  port: number;
-  database: string;
-  username: string;
-  password: string;
-};
+export type RlsTestConnectionOptions = DisposableDatabaseTarget;
 
 export function resolveRlsTestDatabaseTarget(
   env: Record<string, string | undefined>,
 ): RlsTestConnectionOptions {
-  if (env.E2E_DATABASE !== "1") {
-    throw new Error("RLS test requires E2E_DATABASE=1 to target a disposable database.");
-  }
-
-  const rawUrl = env.ACCOUNT_RLS_TEST_DATABASE_URL?.trim();
-  if (!rawUrl) {
-    throw new Error("ACCOUNT_RLS_TEST_DATABASE_URL must be set when E2E_DATABASE=1.");
-  }
-
-  let parsed: URL;
-  try {
-    parsed = new URL(rawUrl);
-  } catch {
-    throw new Error("ACCOUNT_RLS_TEST_DATABASE_URL must be a valid PostgreSQL URL.");
-  }
-
-  if (!ALLOWED_PROTOCOLS.has(parsed.protocol)) {
-    throw new Error("ACCOUNT_RLS_TEST_DATABASE_URL must use a postgres:// or postgresql:// scheme.");
-  }
-
-  const host = parsed.hostname.toLowerCase();
-  if (!ALLOWED_LOCAL_HOSTS.has(host)) {
-    throw new Error("Refusing RLS test against a non-local or unsupported database host.");
-  }
-
-  if (parsed.hash) {
-    throw new Error("ACCOUNT_RLS_TEST_DATABASE_URL must not contain a URL fragment.");
-  }
-
-  if (parsed.search) {
-    throw new Error("ACCOUNT_RLS_TEST_DATABASE_URL must not contain query parameters.");
-  }
-
-  if (!parsed.pathname.startsWith("/") || parsed.pathname.includes("/", 1)) {
-    throw new Error("ACCOUNT_RLS_TEST_DATABASE_URL must specify a single database path segment.");
-  }
-
-  const database = parsed.pathname.slice(1);
-  if (!database || !DISPOSABLE_DB_NAME_PATTERN.test(database)) {
-    throw new Error("Refusing RLS test against an unapproved database name.");
-  }
-
-  let port = 5432;
-  if (parsed.port) {
-    const parsedPort = Number(parsed.port);
-    if (!Number.isInteger(parsedPort) || parsedPort < 1 || parsedPort > 65535) {
-      throw new Error("ACCOUNT_RLS_TEST_DATABASE_URL must specify a valid TCP port.");
-    }
-    port = parsedPort;
-  }
-
-  if (!parsed.username || !parsed.password) {
-    throw new Error("ACCOUNT_RLS_TEST_DATABASE_URL must include an explicit username and password.");
-  }
-
-  let username: string;
-  let password: string;
-  try {
-    username = decodeURIComponent(parsed.username);
-    password = decodeURIComponent(parsed.password);
-  } catch {
-    throw new Error("ACCOUNT_RLS_TEST_DATABASE_URL contains invalid credential encoding.");
-  }
-
-  if (!username || !password) {
-    throw new Error("ACCOUNT_RLS_TEST_DATABASE_URL must include an explicit username and password.");
-  }
-
-  if (username.includes("\0") || password.includes("\0")) {
-    throw new Error("ACCOUNT_RLS_TEST_DATABASE_URL must not contain NUL bytes in credentials.");
-  }
-
-  return {
-    host,
-    port,
-    database,
-    username,
-    password,
-  };
+  return resolveDisposableDatabaseTarget(env, {
+    urlEnvVar: "ACCOUNT_RLS_TEST_DATABASE_URL",
+    testLabel: "RLS",
+  });
 }
 
 export type ConnectedRlsDatabase = {
@@ -225,37 +145,41 @@ describe("RLS test database connection guard", () => {
     }
   });
 
-  it("verifies connected database identity for both direct loopback and bootstrapped container networks", () => {
+  it("verifies connected database identity for direct loopback and bootstrapped container networks", () => {
     expect(() =>
-      assertConnectedRlsTestDatabase(
-        { db: "fragbasic_test", addr: "127.0.0.1", disposableBootstrap: false },
+      assertConnectedDisposableDatabase(
+        { db: "fragbasic_test", addr: "127.0.0.1", disposableMarker: false },
         "fragbasic_test",
+        "RLS",
       ),
     ).not.toThrow();
 
     expect(() =>
-      assertConnectedRlsTestDatabase(
-        { db: "fragbasic_test", addr: null, disposableBootstrap: false },
+      assertConnectedDisposableDatabase(
+        { db: "fragbasic_test", addr: null, disposableMarker: false },
         "fragbasic_test",
+        "RLS",
       ),
     ).not.toThrow();
 
     expect(() =>
-      assertConnectedRlsTestDatabase(
-        { db: "fragbasic_test", addr: "172.18.0.2", disposableBootstrap: true },
+      assertConnectedDisposableDatabase(
+        { db: "fragbasic_test", addr: "172.18.0.2", disposableMarker: true },
         "fragbasic_test",
+        "RLS",
       ),
     ).not.toThrow();
 
     for (const candidate of [
       undefined,
-      { db: "other_db", addr: "127.0.0.1", disposableBootstrap: true },
-      { db: "fragbasic_test", addr: "172.18.0.2", disposableBootstrap: false },
-      { db: "fragbasic_test", addr: "10.0.0.5", disposableBootstrap: false },
-      { db: "fragbasic_test", addr: "54.1.2.3", disposableBootstrap: false },
+      { db: "other_db", addr: "127.0.0.1", disposableMarker: true },
+      { db: "fragbasic_test", addr: "172.18.0.2", disposableMarker: false },
+      { db: "fragbasic_test", addr: "172.18.0.2", disposableMarker: null },
+      { db: "fragbasic_test", addr: "10.0.0.5", disposableMarker: false },
+      { db: "fragbasic_test", addr: "54.1.2.3", disposableMarker: false },
     ]) {
       expect(() =>
-        assertConnectedRlsTestDatabase(candidate, "fragbasic_test"),
+        assertConnectedDisposableDatabase(candidate, "fragbasic_test", "RLS"),
       ).toThrow("Refusing RLS test against an unexpected connected database.");
     }
   });
@@ -267,13 +191,13 @@ test.skipIf(!isRlsTestConfigured)("account visibility gates setups and items und
   const rollback = new Error("Roll back synthetic account fixtures");
 
   try {
-    const [connected] = await client<ConnectedRlsDatabase[]>`
+    const [connected] = await client<{ db: string; addr: string | null; disposableMarker: boolean }[]>`
       select
         current_database() as db,
         host(inet_server_addr()) as addr,
-        to_regclass('auth.disposable_test_database') is not null as "disposableBootstrap"
+        to_regclass('auth.disposable_test_database') is not null as "disposableMarker"
     `;
-    assertConnectedRlsTestDatabase(connected, target.database);
+    assertConnectedDisposableDatabase(connected, target.database, "RLS");
 
     await expect(client.begin(async (sql) => {
       const owner = randomUUID();
