@@ -12,7 +12,7 @@ import {
     Zap,
 } from "lucide-react";
 
-import { MouseSkateDot } from "@/components/accessories/mouse-skates/mouse-skate-dot";
+import { MouseSkateMedia } from "@/components/accessories/mouse-skates/mouse-skate-media";
 import { Badge } from "@/components/ui/badge";
 import { IconTooltip } from "@/components/ui/tooltip";
 import {
@@ -170,15 +170,14 @@ function SpectrumSkateCard({
                     {spectrumLabel}
                 </Badge>
                 <span className="text-xs font-semibold text-violet-100">
-                    {formatMouseSkateRating(skate.ratings.speed)}
+                    {formatMouseSkateRating(skate.ratings?.speed)}
                 </span>
             </div>
 
-            <div className="relative mx-auto my-5 h-24">
-                <MouseSkateDot
+            <div className="relative mx-auto my-5 flex h-24 items-center justify-center">
+                <MouseSkateMedia
                     skate={skate}
-                    size="lg"
-                    className="absolute left-1/2 top-0 -translate-x-1/2"
+                    size="md"
                 />
             </div>
 
@@ -199,25 +198,25 @@ function SpectrumSkateCard({
             <div className="mt-5 space-y-3">
                 <SegmentRow
                     icon={Zap}
-                    value={skate.ratings.speed}
+                    value={skate.ratings?.speed}
                     tone={tone}
                     label="Speed"
                 />
                 <SegmentRow
                     icon={Crosshair}
-                    value={skate.ratings.control}
+                    value={skate.ratings?.control}
                     tone={tone}
                     label="Control"
                 />
                 <SegmentRow
                     icon={Shield}
-                    value={skate.ratings.stoppingPower}
+                    value={skate.ratings?.stoppingPower}
                     tone={tone}
                     label="Stopping"
                 />
                 <SegmentRow
                     icon={Cog}
-                    value={skate.ratings.durability}
+                    value={skate.ratings?.durability}
                     tone={tone}
                     label="Durability"
                 />
@@ -255,14 +254,15 @@ function SegmentRow({
     label,
 }: {
     icon: ComponentType<{ className?: string }>;
-    value: number;
+    value?: number | null;
     tone: SpectrumTone;
     label: string;
 }) {
-    const activeSegments = Math.max(1, Math.round(value / 2.5));
+    const hasScore = typeof value === "number" && Number.isFinite(value);
+    const activeSegments = hasScore ? Math.max(1, Math.round(value / 2.5)) : 0;
 
     return (
-        <IconTooltip label={`${label}: ${value}/10`}>
+        <IconTooltip label={hasScore ? `${label}: ${value}/10` : `${label}: Unrated`}>
             <div className="flex items-center gap-3" tabIndex={0}>
                 <Icon className="size-5 shrink-0 text-violet-200" />
                 <div className="grid flex-1 grid-cols-4 gap-1.5">
