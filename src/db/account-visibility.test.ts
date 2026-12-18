@@ -18,28 +18,6 @@ export function resolveRlsTestDatabaseTarget(
   });
 }
 
-export type ConnectedRlsDatabase = {
-  db: string;
-  addr: string | null;
-  disposableBootstrap: boolean;
-};
-
-export function assertConnectedRlsTestDatabase(
-  connected: ConnectedRlsDatabase | undefined,
-  expectedDatabase: string,
-) {
-  const isDirectLocalSocket =
-    connected?.addr === null ||
-    (connected?.addr !== undefined && ALLOWED_LOCAL_HOSTS.has(connected.addr));
-
-  if (
-    connected?.db !== expectedDatabase ||
-    (!isDirectLocalSocket && !connected.disposableBootstrap)
-  ) {
-    throw new Error("Refusing RLS test against an unexpected connected database.");
-  }
-}
-
 const isRlsTestConfigured =
   process.env.E2E_DATABASE === "1" ||
   process.env.ACCOUNT_RLS_TEST_DATABASE_URL !== undefined;
