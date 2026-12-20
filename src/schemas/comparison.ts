@@ -12,10 +12,6 @@ export const comparisonDataSchema = z.object({
   tags: z.array(z.string()),
 });
 
-export const comparisonSchema = comparisonDataSchema.extend({
-  status: comparisonStatusSchema,
-});
-
 export const comparisonWriteSchema = z.object({
   status: comparisonStatusSchema.default("published"),
   data: comparisonDataSchema,

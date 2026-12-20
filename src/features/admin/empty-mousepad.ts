@@ -90,11 +90,3 @@ export function createEmptyMousepad(): MousepadInput {
         ],
     };
 }
-
-export function slugifyPad(brand: string, name: string) {
-    return `${brand} ${name}`
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "");
-}

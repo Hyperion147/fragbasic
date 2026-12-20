@@ -76,4 +76,23 @@ function IconTooltip({
   );
 }
 
+export function TableHeadLabel({
+  icon,
+  label,
+  tooltip,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  tooltip: string;
+}) {
+  return (
+    <IconTooltip label={tooltip}>
+      <span className="inline-flex w-fit items-center gap-1.5">
+        {icon}
+        {label}
+      </span>
+    </IconTooltip>
+  );
+}
+
 export { IconTooltip, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger };

@@ -115,7 +115,6 @@ export const mouseSkateResearchManifestSchema = z.object({
 });
 
 export type ManifestVariant = z.infer<typeof manifestVariantSchema>;
-export type ManifestSource = z.infer<typeof manifestSourceSchema>;
 export type ManifestRecord = z.infer<typeof manifestRecordSchema>;
 export type MouseSkateResearchManifest = z.infer<
   typeof mouseSkateResearchManifestSchema

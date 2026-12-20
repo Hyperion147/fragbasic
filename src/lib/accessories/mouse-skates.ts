@@ -218,15 +218,6 @@ export function getMouseSkateSurfaceFitClass(
   return "border-[var(--fit-avoid-border)] bg-[var(--fit-avoid-bg)] text-[var(--fit-avoid-fg)]";
 }
 
-export function getMouseSkateVisual(skate: Pick<MouseSkate, "visual">) {
-  return {
-    colorName: skate.visual?.colorName ?? "Skate color",
-    primaryHex: skate.visual?.primaryHex ?? "#8b5cf6",
-    secondaryHex: skate.visual?.secondaryHex ?? "#c4b5fd",
-    textHex: skate.visual?.textHex ?? "#0f172a",
-  };
-}
-
 export function getMouseSkateIllustrationVisual(
   skate: Pick<MouseSkate, "visual" | "colors" | "variants">,
   preferredColor?: string | null,
@@ -416,39 +407,6 @@ export function getMouseSkateThicknessValues(
   }
 
   return [];
-}
-
-export function getMouseSkateThicknessLabel(
-  skate: Pick<MouseSkate, "thicknessMm" | "variants">,
-) {
-  const values = getMouseSkateThicknessValues(skate);
-  if (values.length > 0) {
-    return `${values.join(" / ")} mm`;
-  }
-
-  return "Not listed";
-}
-
-export function getMouseSkateDiameterLabel(
-  skate: Pick<MouseSkate, "diameterMm" | "variants">,
-) {
-  const variantValues = Array.from(
-    new Set(
-      (skate.variants ?? [])
-        .map((variant) => variant.diameterMm)
-        .filter((value): value is number => typeof value === "number" && Number.isFinite(value)),
-    ),
-  ).sort((a, b) => a - b);
-
-  if (variantValues.length > 0) {
-    return `${variantValues.join(" / ")} mm`;
-  }
-
-  if (typeof skate.diameterMm === "number" && Number.isFinite(skate.diameterMm)) {
-    return `${skate.diameterMm} mm`;
-  }
-
-  return "Not listed";
 }
 
 export function getMouseSkateQuantityLabel(

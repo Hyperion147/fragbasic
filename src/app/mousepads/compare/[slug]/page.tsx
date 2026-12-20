@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ChevronDown } from "lucide-react";
+import { Disclosure } from "@/components/data-display";
 
 import { BuyRecommendation } from "@/components/compare/buy-recommendation";
 import { JsonLd } from "@/components/json-ld";import { CompareFeelRadar } from "@/components/compare/compare-feel-radar";
@@ -98,27 +98,27 @@ export default async function ComparePage({ params }: PageProps) {
       <CompareHero left={left} right={right} comparisonSlug={comparison.slug} />
 
       <div className="page-section space-y-6">
-        <CompareDisclosure title="Product faceoff" defaultOpen>
+        <Disclosure title="Product faceoff" defaultOpen>
           <ProductFaceoff left={left} right={right} />
-        </CompareDisclosure>
-        <CompareDisclosure title="Feel radar" defaultOpen>
+        </Disclosure>
+        <Disclosure title="Feel radar" defaultOpen>
           <CompareFeelRadar left={left} right={right} />
-        </CompareDisclosure>
-        <CompareDisclosure title="Speed and control position">
+        </Disclosure>
+        <Disclosure title="Speed and control position">
           <SpeedControlPosition left={left} right={right} />
-        </CompareDisclosure>
-        <CompareDisclosure title="Feel map">
+        </Disclosure>
+        <Disclosure title="Feel map">
           <FeelMap left={left} right={right} />
-        </CompareDisclosure>
-        <CompareDisclosure title="Specifications">
+        </Disclosure>
+        <Disclosure title="Specifications">
           <SpecRows left={left} right={right} />
-        </CompareDisclosure>
-        <CompareDisclosure title="Buying recommendation">
+        </Disclosure>
+        <Disclosure title="Buying recommendation">
           <BuyRecommendation left={left} right={right} />
-        </CompareDisclosure>
-        <CompareDisclosure title="Verdict">
+        </Disclosure>
+        <Disclosure title="Verdict">
           <VerdictPanel left={left} right={right} />
-        </CompareDisclosure>
+        </Disclosure>
       </div>
 
       <div className="page-section border-t border-border">
@@ -165,27 +165,4 @@ function getCompareFaqs(left: Mousepad, right: Mousepad, excerpt: string) {
       a: `${getMousepadFullName(faster)} is the more natural tracking pick because its lower friction makes small adjustments and wide target switches easier. ${getMousepadFullName(moreControl)} still works if you prefer a more controlled glide and do not mind adding a little hand speed.`,
     },
   ];
-}
-
-function CompareDisclosure({
-  title,
-  children,
-  defaultOpen = false,
-}: {
-  title: string;
-  children: React.ReactNode;
-  defaultOpen?: boolean;
-}) {
-  return (
-    <details
-      open={defaultOpen}
-      className="group data-panel"
-    >
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-sm font-semibold text-foreground sm:px-5">
-        {title}
-        <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
-      </summary>
-      <div className="p-3 shadow-[inset_0_1px_0_color-mix(in_srgb,var(--foreground)_5%,transparent)] sm:p-4">{children}</div>
-    </details>
-  );
 }

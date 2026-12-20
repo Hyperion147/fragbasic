@@ -5,6 +5,14 @@ export {
   getIemFullName,
 } from "@/lib/iems/format";
 
+export function formatIemScoreLabel(value: number) {
+  if (value >= 9) return "Excellent";
+  if (value >= 8.25) return "Very strong";
+  if (value >= 7.25) return "Good";
+  if (value >= 6.25) return "Fair";
+  return "Limited";
+}
+
 export function formatIemRating(value: number) {
   return value.toFixed(1);
 }

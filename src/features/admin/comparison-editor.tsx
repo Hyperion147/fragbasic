@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { ComparisonWriteInput } from "@/schemas/comparison";
 import { usePadSlugOptions } from "./editorial-hooks";
+import { text } from "./editor-fields";
 
 type Props = {
   initialData: Record<string, unknown>;
@@ -16,10 +17,6 @@ type Props = {
   error?: string | null;
   onSubmit: (payload: ComparisonWriteInput) => void;
 };
-
-function text(value: unknown) {
-  return typeof value === "string" ? value : "";
-}
 
 export function ComparisonEditor({
   initialData,

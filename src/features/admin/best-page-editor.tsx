@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { BestPageWriteInput } from "@/schemas/best-page";
 import { usePadSlugOptions } from "./editorial-hooks";
+import { lines, text } from "./editor-fields";
 
 type Pick = { slug: string; label: string; reason: string; bestFor: string };
 
@@ -18,14 +19,6 @@ type Props = {
   error?: string | null;
   onSubmit: (payload: BestPageWriteInput) => void;
 };
-
-function text(value: unknown) {
-  return typeof value === "string" ? value : "";
-}
-
-function lines(value: unknown) {
-  return Array.isArray(value) ? value.map(String).join("\n") : "";
-}
 
 function list(value: unknown) {
   return Array.isArray(value) ? value.map(String).join(", ") : "";

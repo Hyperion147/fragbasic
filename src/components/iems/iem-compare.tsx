@@ -7,7 +7,6 @@ import { usePathname } from "next/navigation";
 import { CatalogQuerySync, replaceCatalogUrl } from "@/components/catalog-query-sync";
 import {
   Activity,
-  ChevronDown,
   CheckCircle2,
   CircleDollarSign,
   CircleOff,
@@ -19,6 +18,7 @@ import {
   XCircle,
 } from "lucide-react";
 
+import { Disclosure, InfoRow } from "@/components/data-display";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import {
@@ -34,10 +34,12 @@ import {
   formatIemGame,
   formatIemPrice,
   formatIemRating,
+  formatIemScoreLabel,
   formatIemSoundSignature,
   getIemFullName,
   getIemScoreTone,
 } from "@/lib/iems";
+import { buildFrequencyPath, formatFrequencyTick, frequencyX, frequencyY } from "@/lib/iems/frequency-chart";
 import type { Iem, IemFrequencyPoint } from "@/types/iem";
 
 type Props = {
@@ -123,61 +125,61 @@ export function IemCompare({ iems }: Props) {
         <CompareProductCard iem={right} color={rightColor} />
       </section>
 
-      <CompareDisclosure title="Quick verdict" defaultOpen>
+      <Disclosure soft title="Quick verdict" defaultOpen>
         <CompareVerdict left={left} right={right} />
-      </CompareDisclosure>
+      </Disclosure>
 
-      <CompareDisclosure title="Overlapping frequency response" defaultOpen>
+      <Disclosure soft title="Overlapping frequency response" defaultOpen>
         <OverlayFrequencyGraph left={left} right={right} />
-      </CompareDisclosure>
+      </Disclosure>
 
       <section className="grid gap-6 lg:grid-cols-2">
-        <CompareDisclosure title={`${left.shortName} score breakdown`}>
+        <Disclosure soft title={`${left.shortName} score breakdown`}>
           <RatingBreakdown iem={left} color={leftColor} />
-        </CompareDisclosure>
-        <CompareDisclosure title={`${right.shortName} score breakdown`}>
+        </Disclosure>
+        <Disclosure soft title={`${right.shortName} score breakdown`}>
           <RatingBreakdown iem={right} color={rightColor} />
-        </CompareDisclosure>
+        </Disclosure>
       </section>
 
-      <CompareDisclosure title="Comparison matrix">
+      <Disclosure soft title="Comparison matrix">
         <ComparisonMatrix left={left} right={right} />
-      </CompareDisclosure>
+      </Disclosure>
 
       <section className="grid gap-6 lg:grid-cols-2">
-        <CompareDisclosure title={`${left.shortName} review summary`}>
+        <Disclosure soft title={`${left.shortName} review summary`}>
           <ReviewCard iem={left} />
-        </CompareDisclosure>
-        <CompareDisclosure title={`${right.shortName} review summary`}>
+        </Disclosure>
+        <Disclosure soft title={`${right.shortName} review summary`}>
           <ReviewCard iem={right} />
-        </CompareDisclosure>
+        </Disclosure>
       </section>
 
       <section className="grid gap-6 lg:grid-cols-2">
-        <CompareDisclosure title={`${left.shortName} specifications`}>
+        <Disclosure soft title={`${left.shortName} specifications`}>
           <SpecsCard iem={left} />
-        </CompareDisclosure>
-        <CompareDisclosure title={`${right.shortName} specifications`}>
+        </Disclosure>
+        <Disclosure soft title={`${right.shortName} specifications`}>
           <SpecsCard iem={right} />
-        </CompareDisclosure>
+        </Disclosure>
       </section>
 
       <section className="grid gap-6 lg:grid-cols-2">
-        <CompareDisclosure title={`${left.shortName} buying info`}>
+        <Disclosure soft title={`${left.shortName} buying info`}>
           <BuyingCard iem={left} />
-        </CompareDisclosure>
-        <CompareDisclosure title={`${right.shortName} buying info`}>
+        </Disclosure>
+        <Disclosure soft title={`${right.shortName} buying info`}>
           <BuyingCard iem={right} />
-        </CompareDisclosure>
+        </Disclosure>
       </section>
 
       <section className="grid gap-6 lg:grid-cols-2">
-        <CompareDisclosure title={`${left.shortName} fit guide`}>
+        <Disclosure soft title={`${left.shortName} fit guide`}>
           <FinalFitCard iem={left} />
-        </CompareDisclosure>
-        <CompareDisclosure title={`${right.shortName} fit guide`}>
+        </Disclosure>
+        <Disclosure soft title={`${right.shortName} fit guide`}>
           <FinalFitCard iem={right} />
-        </CompareDisclosure>
+        </Disclosure>
       </section>
     </div>
   );
@@ -212,29 +214,6 @@ function IemSelect({
         </SelectContent>
       </Select>
     </div>
-  );
-}
-
-function CompareDisclosure({
-  title,
-  children,
-  defaultOpen = false,
-}: {
-  title: string;
-  children: React.ReactNode;
-  defaultOpen?: boolean;
-}) {
-  return (
-    <details
-      open={defaultOpen}
-      className="group rounded-xl soft-panel"
-    >
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-sm font-semibold text-foreground sm:px-5">
-        {title}
-        <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
-      </summary>
-      <div className="p-3 shadow-[inset_0_1px_0_color-mix(in_srgb,var(--foreground)_5%,transparent)] sm:p-4">{children}</div>
-    </details>
   );
 }
 
@@ -667,15 +646,6 @@ function SectionKicker({ icon: Icon, label }: { icon: typeof ShieldCheck; label:
   );
 }
 
-function InfoRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="grid grid-cols-[130px_1fr] gap-4 text-sm">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="text-foreground">{value}</span>
-    </div>
-  );
-}
-
 function LegendSwatch({
   color,
   label,
@@ -695,17 +665,6 @@ function LegendSwatch({
     </span>
   );
 }
-
-type FrequencyChartScale = {
-  minHz: number;
-  maxHz: number;
-  minDb: number;
-  maxDb: number;
-  chartWidth: number;
-  chartHeight: number;
-  left: number;
-  top: number;
-};
 
 type CompareFrequencyBandSummary = {
   label: string;
@@ -787,72 +746,6 @@ function formatFrequencyBandTone(value: number) {
 
 function formatSignedDb(value: number) {
   return `${value > 0 ? "+" : ""}${value.toFixed(1)} dB`;
-}
-
-function buildFrequencyPath(points: IemFrequencyPoint[], scale: FrequencyChartScale) {
-  const coordinates = points.map((point) => ({
-    x: frequencyX(point.hz, scale),
-    y: frequencyY(point.db, scale),
-  }));
-
-  if (!coordinates.length) {
-    return "";
-  }
-
-  if (coordinates.length === 1) {
-    return `M ${coordinates[0].x.toFixed(1)} ${coordinates[0].y.toFixed(1)}`;
-  }
-
-  return coordinates.reduce((path, point, index) => {
-    if (index === 0) {
-      return `M ${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
-    }
-
-    const previous = coordinates[index - 1];
-    const previousControl = coordinates[Math.max(0, index - 2)];
-    const next = coordinates[Math.min(coordinates.length - 1, index + 1)];
-    const smoothing = 0.18;
-    const controlOne = {
-      x: previous.x + (point.x - previousControl.x) * smoothing,
-      y: previous.y + (point.y - previousControl.y) * smoothing,
-    };
-    const controlTwo = {
-      x: point.x - (next.x - previous.x) * smoothing,
-      y: point.y - (next.y - previous.y) * smoothing,
-    };
-
-    return `${path} C ${controlOne.x.toFixed(1)} ${controlOne.y.toFixed(1)}, ${controlTwo.x.toFixed(1)} ${controlTwo.y.toFixed(1)}, ${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
-  }, "");
-}
-
-function frequencyX(hz: number, scale: Pick<FrequencyChartScale, "minHz" | "maxHz" | "chartWidth" | "left">) {
-  const min = Math.log10(scale.minHz);
-  const max = Math.log10(scale.maxHz);
-  const value = Math.log10(Math.max(scale.minHz, Math.min(scale.maxHz, hz)));
-
-  return scale.left + ((value - min) / (max - min)) * scale.chartWidth;
-}
-
-function frequencyY(db: number, scale: Pick<FrequencyChartScale, "minDb" | "maxDb" | "chartHeight" | "top">) {
-  const normalized = (Math.max(scale.minDb, Math.min(scale.maxDb, db)) - scale.minDb) / (scale.maxDb - scale.minDb);
-
-  return scale.top + scale.chartHeight - normalized * scale.chartHeight;
-}
-
-function formatFrequencyTick(hz: number) {
-  if (hz >= 1000) {
-    return `${hz / 1000}k`;
-  }
-
-  return hz.toString();
-}
-
-function formatIemScoreLabel(value: number) {
-  if (value >= 9) return "Excellent";
-  if (value >= 8.25) return "Very strong";
-  if (value >= 7.25) return "Good";
-  if (value >= 6.25) return "Fair";
-  return "Limited";
 }
 
 function getValidSlug(slug: string | null, iems: Iem[]) {
