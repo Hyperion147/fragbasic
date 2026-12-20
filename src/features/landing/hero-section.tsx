@@ -10,6 +10,7 @@ export function HeroSection() {
             <div className="absolute inset-0 z-0 hidden lg:block">
                 <Image
                     src="/hero-bg.webp"
+                    loading="eager"
                     alt=""
                     fill
                     sizes="100vw"

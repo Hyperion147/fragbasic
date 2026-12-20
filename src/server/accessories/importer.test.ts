@@ -233,6 +233,15 @@ describe("mouse skate import planner", () => {
       expect(insert.status).toBe("draft");
       expect(insert.data.ratings).toBeNull();
       expect(insert.data.images?.main).toBeNull();
+      const source = manifest.records.find((record) => record.proposedSlug === insert.slug);
+      expect(source).toBeDefined();
+      expect(insert.data.images?.candidate).toMatchObject({
+        sourcePage: source!.image.sourcePage,
+        assetUrl: source!.image.assetUrl,
+        rights: source!.image.rights,
+        status: source!.image.status,
+      });
+      expect(insert.data.images?.candidate?.attribution).toBe(source!.image.attribution ?? undefined);
     }
 
     // Verify idempotency: running planner again against post-import state yields 61 skips!

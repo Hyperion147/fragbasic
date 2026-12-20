@@ -88,9 +88,6 @@ export const mousepadFeelRatingSchema = z.object({
     ratingConfidence: ratingConfidenceSchema,
 });
 
-export type MousepadFeelRatingInput = z.infer<typeof mousepadFeelRatingSchema>;
-export type mousepadCategoryInput = z.infer<typeof mousepadCategorySchema>;
-
 export const mousepadSizeSchema = z.object({
     label: z.string().min(1),
     width: z.number().positive(),
@@ -256,7 +253,6 @@ export const mousepadSchema = z.object({
     sources: z.array(mousepadSourceSchema),
 });
 
-export type MousepadSizeInput = z.infer<typeof mousepadSizeSchema>;
 export type MousepadInput = z.infer<typeof mousepadSchema>;
 
 export const mousepadWriteSchema = z.object({

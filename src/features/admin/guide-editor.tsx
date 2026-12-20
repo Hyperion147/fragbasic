@@ -6,6 +6,7 @@ import { FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { GuideWriteInput } from "@/schemas/guide";
+import { lines, text } from "./editor-fields";
 
 type Section = {
   heading: string;
@@ -22,20 +23,8 @@ type Props = {
   onSubmit: (payload: GuideWriteInput) => void;
 };
 
-function text(value: unknown) {
-  return typeof value === "string" ? value : "";
-}
-
 function numberValue(value: unknown, fallback: number) {
   return typeof value === "number" && Number.isFinite(value) ? value : fallback;
-}
-
-function lines(value: unknown) {
-  return Array.isArray(value) ? value.map(String).join("\n") : "";
-}
-
-function list(value: unknown) {
-  return Array.isArray(value) ? value.map(String).join("\n") : "";
 }
 
 function parseLines(value: string) {
@@ -91,9 +80,9 @@ export function GuideEditor({
   );
   const [takeaways, setTakeaways] = useState(lines(initialData.takeaways));
   const [relatedPadSlugs, setRelatedPadSlugs] = useState(
-    list(initialData.relatedPadSlugs),
+    lines(initialData.relatedPadSlugs),
   );
-  const [keywords, setKeywords] = useState(list(initialData.keywords));
+  const [keywords, setKeywords] = useState(lines(initialData.keywords));
   const [status, setStatus] = useState<GuideWriteInput["status"]>(
     initialStatus,
   );

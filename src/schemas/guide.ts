@@ -31,6 +31,5 @@ export const guideWriteSchema = z.object({
   data: guideDataSchema,
 });
 
-export type GuideSectionInput = z.infer<typeof guideSectionSchema>;
 export type GuideDataInput = z.infer<typeof guideDataSchema>;
 export type GuideWriteInput = z.infer<typeof guideWriteSchema>;

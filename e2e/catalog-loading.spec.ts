@@ -7,8 +7,16 @@ test.describe("server-rendered catalogs", () => {
   for (const route of ["/mousepads", "/mousepads/glasspads", "/iems", "/accessories/mouse-skates/browse"]) {
     test(`catalog is visible without JavaScript: ${route}`, async ({ page }) => {
       expect((await page.goto(route))?.status()).toBe(200);
-      await expect(page.locator("main table")).toBeVisible();
-      await expect(page.locator("main table tbody tr").first()).toBeVisible();
+      if (route === "/accessories/mouse-skates/browse") {
+        const card = page.getByRole("main").getByRole("article").first();
+        await expect(card).toBeVisible();
+        const product = card.getByRole("heading", { level: 2 }).getByRole("link");
+        await expect(product).toBeVisible();
+        await expect(product).toHaveAttribute("href", /^\/accessories\/mouse-skates\/[^/]+$/);
+      } else {
+        await expect(page.locator("main table")).toBeVisible();
+        await expect(page.locator("main table tbody tr").first()).toBeVisible();
+      }
       await expect(page.getByText(/Loading .* filters/)).toHaveCount(0);
     });
   }

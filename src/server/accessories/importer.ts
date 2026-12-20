@@ -555,6 +555,25 @@ export function validateMouseSkateManifest(raw: unknown): ManifestValidationResu
   };
 }
 
+function buildImageCandidate(image: ManifestRecord["image"]) {
+  return {
+    sourcePage: image.sourcePage,
+    assetUrl: image.assetUrl,
+    rights: image.rights,
+    status: image.status,
+    assetRetrieval: image.assetRetrieval,
+    ...(image.attribution ? { attribution: image.attribution } : {}),
+    ...(image.copyrightHolder
+      ? { copyrightHolder: image.copyrightHolder }
+      : {}),
+    ...(image.productCorrespondence
+      ? { productCorrespondence: image.productCorrespondence }
+      : {}),
+    ...(image.verifiedAt ? { verifiedAt: image.verifiedAt } : {}),
+    ...(image.notes ? { notes: image.notes } : {}),
+  };
+}
+
 function buildNewSkateData(
   record: ManifestRecord,
   manifest: MouseSkateResearchManifest,
@@ -587,22 +606,7 @@ function buildNewSkateData(
     ...(colors.length > 0 ? { colors } : {}),
     images: {
       main: null,
-      candidate: {
-        sourcePage: record.image.sourcePage,
-        assetUrl: record.image.assetUrl,
-        rights: record.image.rights,
-        status: record.image.status,
-        assetRetrieval: record.image.assetRetrieval,
-        ...(record.image.attribution ? { attribution: record.image.attribution } : {}),
-        ...(record.image.copyrightHolder
-          ? { copyrightHolder: record.image.copyrightHolder }
-          : {}),
-        ...(record.image.productCorrespondence
-          ? { productCorrespondence: record.image.productCorrespondence }
-          : {}),
-        ...(record.image.verifiedAt ? { verifiedAt: record.image.verifiedAt } : {}),
-        ...(record.image.notes ? { notes: record.image.notes } : {}),
-      },
+      candidate: buildImageCandidate(record.image),
     },
     description: record.description,
     ...(record.specs ? { specs: record.specs } : {}),
@@ -841,22 +845,7 @@ function mergeExistingRecord(
     next.images && typeof next.images === "object"
       ? ({ ...(next.images as Record<string, unknown>) } as Record<string, unknown>)
       : {};
-  const nextCandidate = {
-    sourcePage: record.image.sourcePage,
-    assetUrl: record.image.assetUrl,
-    rights: record.image.rights,
-    status: record.image.status,
-    assetRetrieval: record.image.assetRetrieval,
-    ...(record.image.attribution ? { attribution: record.image.attribution } : {}),
-    ...(record.image.copyrightHolder
-      ? { copyrightHolder: record.image.copyrightHolder }
-      : {}),
-    ...(record.image.productCorrespondence
-      ? { productCorrespondence: record.image.productCorrespondence }
-      : {}),
-    ...(record.image.verifiedAt ? { verifiedAt: record.image.verifiedAt } : {}),
-    ...(record.image.notes ? { notes: record.image.notes } : {}),
-  };
+  const nextCandidate = buildImageCandidate(record.image);
   if (!deepEqual(currentImages.candidate, nextCandidate)) {
     currentImages.candidate = nextCandidate;
     next.images = currentImages;

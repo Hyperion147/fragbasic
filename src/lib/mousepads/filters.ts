@@ -62,14 +62,6 @@ const categoryOrder: MousepadCategory[] = [
   "glass",
 ];
 
-export const mousepadSortOptions: FilterOption<MousepadSortKey>[] = [
-  { label: "Most control", value: "control" },
-  { label: "Most speed", value: "speed" },
-  { label: "Best stopping power", value: "stopping-power" },
-  { label: "Best micro-adjustments", value: "micro-adjustments" },
-  { label: "Best humidity resistance", value: "humidity-resistance" },
-];
-
 export function getMousepadBrandOptions(
   pads: Mousepad[]
 ): FilterOption<string>[] {

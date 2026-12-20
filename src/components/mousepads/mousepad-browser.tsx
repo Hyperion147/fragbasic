@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import type { ReactNode } from "react";
 import Image from "@/components/optimized-image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -35,7 +34,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { getMousepadFullName } from "@/lib/mousepads";
 import { Badge } from "@/components/ui/badge";
-import { IconTooltip } from "@/components/ui/tooltip";
+import { IconTooltip, TableHeadLabel } from "@/components/ui/tooltip";
 
 type Props = {
   mousepads: Mousepad[];
@@ -353,25 +352,6 @@ function MousepadTableRow({
         </IconTooltip>
       </td>
     </tr>
-  );
-}
-
-function TableHeadLabel({
-  icon,
-  label,
-  tooltip,
-}: {
-  icon: ReactNode;
-  label: string;
-  tooltip: string;
-}) {
-  return (
-    <IconTooltip label={tooltip}>
-      <span className="inline-flex w-fit items-center gap-1.5">
-        {icon}
-        {label}
-      </span>
-    </IconTooltip>
   );
 }
 

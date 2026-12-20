@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import type { ReactNode } from "react";
 import Image from "@/components/optimized-image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -46,7 +45,7 @@ import {
   getIemScoreTone,
 } from "@/lib/iems";
 import type { Iem, IemSoundSignature } from "@/types/iem";
-import { IconTooltip } from "@/components/ui/tooltip";
+import { IconTooltip, TableHeadLabel } from "@/components/ui/tooltip";
 
 const allFilterValue = "all";
 
@@ -497,25 +496,6 @@ function IemTableRow({
         </IconTooltip>
       </td>
     </tr>
-  );
-}
-
-function TableHeadLabel({
-  icon,
-  label,
-  tooltip,
-}: {
-  icon: ReactNode;
-  label: string;
-  tooltip: string;
-}) {
-  return (
-    <IconTooltip label={tooltip}>
-      <span className="inline-flex w-fit items-center gap-1.5">
-        {icon}
-        {label}
-      </span>
-    </IconTooltip>
   );
 }
 

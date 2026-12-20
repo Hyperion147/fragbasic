@@ -8,7 +8,6 @@ import {
     Activity,
     Cable,
     CheckCircle2,
-    ChevronDown,
     CircleDollarSign,
     CircleOff,
     Gamepad2,
@@ -28,6 +27,7 @@ import { ClientShareButton } from "@/components/ClientShareButton";
 import { JsonLd } from "@/components/json-ld";
 import { AiDefinition, AiFaq, AiSpecTable } from "@/components/seo/ai-blocks";
 import { SiteBreadcrumbs } from "@/components/site-breadcrumbs";
+import { Disclosure, InfoRow } from "@/components/data-display";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { IconTooltip } from "@/components/ui/tooltip";
@@ -37,6 +37,7 @@ import {
     formatIemGame,
     formatIemPrice,
     formatIemRating,
+    formatIemScoreLabel,
     formatIemSoundSignature,
     getIemFullName,
     getIemScoreTone,
@@ -48,6 +49,7 @@ import {
     buildProductJsonLd,
     seoKeywords,
 } from "@/lib/seo";
+import { buildFrequencyPath, formatFrequencyTick, frequencyX, frequencyY } from "@/lib/iems/frequency-chart";
 import type { Iem, IemFrequencyPoint } from "@/types/iem";
 
 type Props = {
@@ -269,38 +271,38 @@ export default async function IemPage({ params }: Props) {
                     ]}
                 />
                 <AiFaq items={iemFaqs} />
-                <IemDisclosure title="Quick verdict" defaultOpen>
+                <Disclosure title="Quick verdict" defaultOpen>
                     <ScorePanel iem={iem} />
-                </IemDisclosure>
+                </Disclosure>
 
                 <section className="grid gap-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(360px,0.75fr)]">
-                    <IemDisclosure title="Review summary">
+                    <Disclosure title="Review summary">
                         <ReviewCard iem={iem} />
-                    </IemDisclosure>
-                    <IemDisclosure title="Score breakdown">
+                    </Disclosure>
+                    <Disclosure title="Score breakdown">
                         <RatingBreakdown iem={iem} />
-                    </IemDisclosure>
+                    </Disclosure>
                 </section>
 
-                <IemDisclosure title="Frequency response" defaultOpen>
+                <Disclosure title="Frequency response" defaultOpen>
                     <FrequencyGraphCard iem={iem} />
-                </IemDisclosure>
+                </Disclosure>
 
                 <section
                     id="specs"
                     className="grid gap-6 lg:grid-cols-[1fr_380px]"
                 >
-                    <IemDisclosure title="Key specifications">
+                    <Disclosure title="Key specifications">
                         <SpecsCard iem={iem} />
-                    </IemDisclosure>
-                    <IemDisclosure title="Buying info">
+                    </Disclosure>
+                    <Disclosure title="Buying info">
                         <BuyingCard iem={iem} />
-                    </IemDisclosure>
+                    </Disclosure>
                 </section>
 
-                <IemDisclosure title="Fit guide">
+                <Disclosure title="Fit guide">
                     <FinalFitPanel iem={iem} />
-                </IemDisclosure>
+                </Disclosure>
 
                 <footer className="flex flex-col gap-4 pt-6 text-sm text-muted-foreground soft-divider-top md:flex-row md:items-center md:justify-between">
                     <p>Last updated: {formatReadableDate(iem.updatedAt)}</p>
@@ -360,29 +362,6 @@ function StorePill({ label, href }: { label: string; href?: string }) {
             <PackageCheck className="size-4 text-[color:var(--iem-hover)]" />
             {label}
         </span>
-    );
-}
-
-function IemDisclosure({
-    title,
-    children,
-    defaultOpen = false,
-}: {
-    title: string;
-    children: React.ReactNode;
-    defaultOpen?: boolean;
-}) {
-    return (
-        <details
-            open={defaultOpen}
-            className="group data-panel"
-        >
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-sm font-semibold text-foreground sm:px-5">
-                {title}
-                <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
-            </summary>
-            <div className="p-3 shadow-[inset_0_1px_0_color-mix(in_srgb,var(--foreground)_5%,transparent)] sm:p-4">{children}</div>
-        </details>
     );
 }
 
@@ -947,15 +926,6 @@ function PanelLabel({ children }: { children: React.ReactNode }) {
     );
 }
 
-function InfoRow({ label, value }: { label: string; value: string }) {
-    return (
-        <div className="grid grid-cols-[130px_1fr] gap-4 text-sm">
-            <span className="text-muted-foreground">{label}</span>
-            <span className="text-foreground">{value}</span>
-        </div>
-    );
-}
-
 function ScoreBar({
     label,
     value,
@@ -1028,106 +998,6 @@ function ListColumn({
             </ul>
         </div>
     );
-}
-
-type FrequencyChartScale = {
-    minHz: number;
-    maxHz: number;
-    minDb: number;
-    maxDb: number;
-    chartWidth: number;
-    chartHeight: number;
-    left: number;
-    top: number;
-};
-
-function buildFrequencyPath(
-    points: IemFrequencyPoint[],
-    scale: FrequencyChartScale,
-) {
-    const coordinates = points.map((point) => ({
-        x: frequencyX(point.hz, scale),
-        y: frequencyY(point.db, scale),
-    }));
-
-    if (!coordinates.length) {
-        return "";
-    }
-
-    if (coordinates.length === 1) {
-        return `M ${coordinates[0].x.toFixed(1)} ${coordinates[0].y.toFixed(1)}`;
-    }
-
-    return coordinates.reduce((path, point, index) => {
-        if (index === 0) {
-            return `M ${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
-        }
-
-        const previous = coordinates[index - 1];
-        const previousControl = coordinates[Math.max(0, index - 2)];
-        const next = coordinates[Math.min(coordinates.length - 1, index + 1)];
-        const smoothing = 0.18;
-        const controlOne = {
-            x: previous.x + (point.x - previousControl.x) * smoothing,
-            y: previous.y + (point.y - previousControl.y) * smoothing,
-        };
-        const controlTwo = {
-            x: point.x - (next.x - previous.x) * smoothing,
-            y: point.y - (next.y - previous.y) * smoothing,
-        };
-
-        return `${path} C ${controlOne.x.toFixed(1)} ${controlOne.y.toFixed(1)}, ${controlTwo.x.toFixed(1)} ${controlTwo.y.toFixed(1)}, ${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
-    }, "");
-}
-
-function frequencyX(
-    hz: number,
-    scale: Pick<FrequencyChartScale, "minHz" | "maxHz" | "chartWidth" | "left">,
-) {
-    const min = Math.log10(scale.minHz);
-    const max = Math.log10(scale.maxHz);
-    const value = Math.log10(Math.max(scale.minHz, Math.min(scale.maxHz, hz)));
-
-    return scale.left + ((value - min) / (max - min)) * scale.chartWidth;
-}
-
-function frequencyY(
-    db: number,
-    scale: Pick<FrequencyChartScale, "minDb" | "maxDb" | "chartHeight" | "top">,
-) {
-    const normalized =
-        (Math.max(scale.minDb, Math.min(scale.maxDb, db)) - scale.minDb) /
-        (scale.maxDb - scale.minDb);
-
-    return scale.top + scale.chartHeight - normalized * scale.chartHeight;
-}
-
-function formatFrequencyTick(hz: number) {
-    if (hz >= 1000) {
-        return `${hz / 1000}k`;
-    }
-
-    return hz.toString();
-}
-
-function formatIemScoreLabel(value: number) {
-    if (value >= 9) {
-        return "Excellent";
-    }
-
-    if (value >= 8.25) {
-        return "Very strong";
-    }
-
-    if (value >= 7.25) {
-        return "Good";
-    }
-
-    if (value >= 6.25) {
-        return "Fair";
-    }
-
-    return "Limited";
 }
 
 function formatReadableDate(value: string) {
