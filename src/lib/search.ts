@@ -1,3 +1,4 @@
+import { indiaTier } from "@/lib/pricing/prices";
 import {
   formatMouseSkateMaterial,
   formatMouseSkateShape,
@@ -71,7 +72,7 @@ export function iemSearchItems(iems: readonly Iem[]): SearchItem[] {
     id: `iem-${iem.slug}`,
     kind: "iem" as const,
     title: getIemFullName(iem),
-    subtitle: `${formatIemSoundSignature(iem.soundSignature)} · ${formatIemPriceTierLabel(iem.priceTier)}`,
+    subtitle: `${formatIemSoundSignature(iem.soundSignature)} · ${formatIemPriceTierLabel(indiaTier(iem))}`,
     href: `/iems/${iem.slug}`,
     keywords: [iem.brand, iem.name, iem.shortName, iem.slug, iem.driverType, iem.soundSignature],
   }));

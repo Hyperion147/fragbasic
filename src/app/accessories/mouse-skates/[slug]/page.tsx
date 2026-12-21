@@ -1,3 +1,5 @@
+import { RegionalPrice } from "@/components/regional-price";
+import { storeLinks } from "@/lib/pricing/prices";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -148,7 +150,8 @@ export default async function MouseSkatePage({ params }: Props) {
     (source) => source.type === "official" || source.type === "store",
   );
 
-  const officialManufacturerUrl = safeExternalUrl(skate.specs?.manufacturerUrl);
+  const stores = storeLinks(`skate/${skate.slug}`);
+  const officialManufacturerUrl = skateSourceUrl(skate.specs?.manufacturerUrl);
   const summaryForSchema =
     skate.description || skate.communitySummary || skate.notes || `${fullName} mouse skates`;
 
@@ -196,6 +199,15 @@ export default async function MouseSkatePage({ params }: Props) {
 
           <div className="mt-4">
             <MouseSkateDetailWorkspace skate={skate} />
+            {stores.length > 0 && (
+              <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
+                <RegionalPrice product={`skate/${skate.slug}`} details />
+                {stores.map(({ label, url }) => (
+                  <a key={label} href={url} target="_blank" rel="noopener noreferrer"
+                    className="text-brand-hover underline underline-offset-4">{label}</a>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -512,7 +524,7 @@ export default async function MouseSkatePage({ params }: Props) {
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {skate.availability!.retailers!.map((retailer) => {
-                  const href = safeExternalUrl(retailer.url);
+                  const href = skateSourceUrl(retailer.url);
                   const label = `${retailer.name} (${retailer.region.toUpperCase()})`;
                   return href ? (
                     <a
@@ -663,8 +675,28 @@ export default async function MouseSkatePage({ params }: Props) {
   );
 }
 
+// Preserve original source attribution when a cited shop page has disappeared
+// or points to another model. Current product listings are shown separately.
+function skateSourceUrl(value: unknown) {
+  const href = safeExternalUrl(value);
+  if (!href) return;
+  const { hostname, pathname } = new URL(href);
+  if (hostname === "ghostglides.com" && pathname.endsWith("/edgerunner-cyclone-universal-dots")) return;
+  if (hostname === "shop.x-raypad.com" && [
+    "/shop/x-raypad-obsidian-pro-air-u-pe-universal-dot-mouse-skates-less-noise/",
+    "/shop/obsidian-diy-mouse-skates-universal-0-8mm-ptfe-dots/",
+    "/shop/obsidian-air-diy-mouse-skates-universal-dots/",
+    "/shop/x-raypad-obsidian-air-diy-mouse-skates-universal-d6-0mm-dots-quiet-control/",
+    "/shop/jade-diy-mouse-skates-universal-0-8mm-ptfe-dots/",
+    "/shop/xraypad-jade-air-diy-mouse-skates-universal-dots-green-dots/",
+  ].includes(pathname)) return;
+  if (hostname === "us.maxgaming.com" && pathname.endsWith("/jade-air-mouse-skates-universal-donuts")) return;
+  if (hostname === "esptiger.com" && pathname.endsWith("/arc-1-ptfe-skates-razer-deathadder")) return;
+  return href;
+}
+
 function SourceListItem({ source }: { source: MouseSkateSource }) {
-  const safeUrl = safeExternalUrl(source.url);
+  const safeUrl = skateSourceUrl(source.url);
   const group = getMouseSkateSourceGroup(source.type);
   const badgeClass =
     group === "review"

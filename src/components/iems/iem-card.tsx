@@ -1,3 +1,4 @@
+import { RegionalPrice } from "@/components/regional-price";
 import Image from "@/components/optimized-image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -6,7 +7,6 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import {
     formatIemDriverType,
-    formatIemPrice,
     formatIemRating,
     formatIemSoundSignature,
     getIemFullName,
@@ -44,9 +44,6 @@ export function IemCard({
                     </Badge>
                     <Badge variant="outline">
                         {formatIemDriverType(iem.driverType)}
-                    </Badge>
-                    <Badge variant="outline">
-                        {iem.priceTier.replace("-", " ")}
                     </Badge>
                     {isLatestAdded ? (
                         <Badge
@@ -92,7 +89,7 @@ export function IemCard({
                             {getIemScoreTone(iem.ratings.fragbasic)}
                         </p>
                         <p className="mt-1 text-sm font-medium text-foreground">
-                            {formatIemPrice(iem)}
+                            <RegionalPrice product={`iem/${iem.slug}`} inr={iem.buying.priceInr} usd={iem.buying.priceUsd} />
                         </p>
                     </div>
                     <span className="inline-flex items-center gap-2 text-sm font-semibold text-brand-hover">

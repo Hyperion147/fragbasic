@@ -1,3 +1,4 @@
+import { RegionalPrice } from "@/components/regional-price";
 import Image from "@/components/optimized-image";
 import Link from "next/link";
 import {
@@ -10,7 +11,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import {
   formatIemDriverType,
-  formatIemPrice,
   formatIemRating,
   formatIemSoundSignature,
   getIemFullName,
@@ -381,7 +381,7 @@ function LatestIemCard({
           </Badge>
           <Badge variant="outline">{formatIemDriverType(iem.driverType)}</Badge>
           {featured ? (
-            <Badge variant="outline">{formatIemPrice(iem)}</Badge>
+            <Badge variant="outline"><RegionalPrice product={`iem/${iem.slug}`} inr={iem.buying.priceInr} usd={iem.buying.priceUsd} /></Badge>
           ) : null}
         </div>
 
@@ -453,7 +453,7 @@ function LatestIemCard({
           <span className="truncate text-xs text-muted-foreground">
             {featured
               ? `Score ${formatIemRating(iem.ratings.fragbasic)}`
-              : formatIemPrice(iem)}
+              : <RegionalPrice product={`iem/${iem.slug}`} inr={iem.buying.priceInr} usd={iem.buying.priceUsd} />}
           </span>
           <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-brand-hover sm:text-sm">
             View

@@ -1,5 +1,7 @@
 "use client";
 
+import { RegionalPrice } from "@/components/regional-price";
+import { storeLinks } from "@/lib/pricing/prices";
 import { useCallback, useEffect, useState } from "react";
 import Image from "@/components/optimized-image";
 import Link from "next/link";
@@ -32,7 +34,6 @@ import {
   formatIemAvailability,
   formatIemDriverType,
   formatIemGame,
-  formatIemPrice,
   formatIemRating,
   formatIemScoreLabel,
   formatIemSoundSignature,
@@ -234,7 +235,7 @@ function CompareProductCard({ iem, color }: { iem: Iem; color: string }) {
         <div className="flex flex-wrap gap-2">
           <Badge className="text-black">{formatIemSoundSignature(iem.soundSignature)}</Badge>
           <Badge variant="outline">{formatIemDriverType(iem.driverType)}</Badge>
-          <Badge variant="outline">{formatIemPrice(iem)}</Badge>
+          <Badge variant="outline"><RegionalPrice product={`iem/${iem.slug}`} inr={iem.buying.priceInr} usd={iem.buying.priceUsd} /></Badge>
         </div>
         <h2 className="panel-title mt-4">{getIemFullName(iem)}</h2>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">{iem.communitySummary}</p>
@@ -467,7 +468,11 @@ function ComparisonMatrix({ left, right }: { left: Iem; right: Iem }) {
     ["Value", formatIemRating(left.ratings.value), formatIemRating(right.ratings.value)],
     ["Driver", formatIemDriverType(left.driverType), formatIemDriverType(right.driverType)],
     ["Tuning", formatIemSoundSignature(left.soundSignature), formatIemSoundSignature(right.soundSignature)],
-    ["Price", formatIemPrice(left), formatIemPrice(right)],
+    [
+      "Price",
+      <RegionalPrice key="left" product={`iem/${left.slug}`} inr={left.buying.priceInr} usd={left.buying.priceUsd} />,
+      <RegionalPrice key="right" product={`iem/${right.slug}`} inr={right.buying.priceInr} usd={right.buying.priceUsd} />,
+    ],
     ["Mic", left.specs.mic ? "Yes" : "No", right.specs.mic ? "Yes" : "No"],
   ] as const;
 
@@ -541,15 +546,15 @@ function BuyingCard({ iem }: { iem: Iem }) {
     <Card className="bg-card/90 p-6">
       <SectionKicker icon={CircleDollarSign} label={`${iem.shortName} buying info`} />
       <div className="mt-6 space-y-3">
-        <InfoRow label="Price" value={`${formatIemPrice(iem)} approx`} />
-        <InfoRow label="Availability" value={formatIemAvailability(iem.buying.availability)} />
+        <InfoRow label="Price" value={<RegionalPrice product={`iem/${iem.slug}`} inr={iem.buying.priceInr} usd={iem.buying.priceUsd} details />} />
+        <InfoRow label="Catalog availability" value={formatIemAvailability(iem.buying.availability)} />
         <InfoRow label="Ships from" value={iem.buying.shipsFrom ?? "Unknown"} />
         <InfoRow label="Warranty" value={iem.buying.warranty ?? "Seller dependent"} />
       </div>
       <div className="mt-6 flex flex-wrap gap-2">
-        {iem.buying.stores.map((store) => (
-          <Badge key={store.label} variant="outline">
-            {store.label}
+        {storeLinks(`iem/${iem.slug}`, iem.buying.stores).map((store) => (
+          <Badge key={store.label} variant="outline" asChild>
+            <a href={store.url} target="_blank" rel="noopener noreferrer">{store.label}</a>
           </Badge>
         ))}
       </div>

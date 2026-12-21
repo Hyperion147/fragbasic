@@ -29,7 +29,7 @@ export function AiSpecTable({
   rows,
 }: {
   heading: string;
-  rows: Array<{ feature: string; value: string }>;
+  rows: Array<{ feature: string; value: React.ReactNode }>;
 }) {
   return (
     <section aria-label={heading} className="soft-panel p-4 sm:p-5">
