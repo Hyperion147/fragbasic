@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "@/components/optimized-image";
 
 import { Card } from "@/components/ui/card";
@@ -55,7 +56,13 @@ function PadCard({ pad }: { pad: Mousepad }) {
                 <div>
                     <p className="text-sm text-muted-foreground">{pad.brand}</p>
                     <h2 className="panel-title">
-                        {pad.name}
+                        <Link
+                            href={`/mousepads/${pad.slug}`}
+                            aria-label={title}
+                            className="underline decoration-brand-hover/60 underline-offset-4 hover:text-brand-hover"
+                        >
+                            {pad.name}
+                        </Link>
                     </h2>
                     <p className="mt-2 text-sm leading-6 text-muted-foreground">
                         {getComparePadUseCaseSummary(pad)}

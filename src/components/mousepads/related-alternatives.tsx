@@ -7,6 +7,7 @@ import {
   formatFeelLabel,
   formatMousepadValue,
   getDefaultColorway,
+  getFeelScaleFamily,
   getMousepadFullName,
 } from "@/lib/mousepads";
 import type { Mousepad } from "@/types/mousepad";
@@ -20,6 +21,7 @@ export type RelatedAlternativeGroup = {
 type Props = {
   source: Mousepad;
   groups: RelatedAlternativeGroup[];
+  publicPads: Mousepad[];
 };
 
 const groupIcons = {
@@ -28,11 +30,33 @@ const groupIcons = {
   "More speed": Gauge,
 } as const;
 
-export function RelatedAlternatives({ source, groups }: Props) {
+export function RelatedAlternatives({ source, groups, publicPads }: Props) {
   const visibleGroups = groups.filter((group) => group.mousepads.length > 0);
 
   if (visibleGroups.length === 0) {
-    return null;
+    const family = getFeelScaleFamily(source);
+    const distance = ({ feel }: Mousepad) =>
+      Math.abs(feel.speed - source.feel.speed) +
+      Math.abs(feel.control - source.feel.control) +
+      Math.abs(feel.stoppingPower - source.feel.stoppingPower);
+
+    const closest = publicPads
+      .filter((pad) => pad.slug !== source.slug && getFeelScaleFamily(pad) === family)
+      .sort((a, b) => distance(a) - distance(b) || a.slug.localeCompare(b.slug))
+      .slice(0, 2);
+
+    if (!closest.length) return null;
+
+    return (
+      <div className="space-y-2">
+        <p className="text-sm text-muted-foreground">
+          Closest by speed, control, and stopping power ratings
+        </p>
+        {closest.map((pad) => (
+          <RelatedAlternativeItem key={pad.slug} mousepad={pad} />
+        ))}
+      </div>
+    );
   }
 
   return (

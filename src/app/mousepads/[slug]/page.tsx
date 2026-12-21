@@ -317,6 +317,7 @@ export default async function MousepadPage({ params }: PageProps) {
               <RelatedAlternatives
                 source={pad}
                 groups={relatedAlternativeGroups}
+                publicPads={allMousepads}
               />
             </ProductDisclosure>
           </aside>

@@ -104,3 +104,16 @@ test("breadcrumb ancestors include item URLs in rendered structured data", async
     }
   }
 });
+
+test("matchups link to both profiles and profiles link to alternatives", async ({ page }) => {
+  await page.goto("/mousepads/compare/test-matchup");
+  const titles = page.locator("main h2 a");
+  await expect(titles.filter({ hasText: "Fast Pad" })).toHaveAttribute("href", "/mousepads/test-fast-pad");
+  const control = titles.filter({ hasText: "Control Pad" });
+  await expect(control).toHaveAttribute("href", "/mousepads/test-pad");
+  await control.click();
+  const alternatives = page.locator("details").filter({ hasText: "Related alternatives" });
+  await alternatives.locator("summary").click();
+  await expect(alternatives.locator('a[href="/mousepads/test-fast-pad"]')).toBeVisible();
+  await expect(alternatives.locator('a[href="/mousepads/test-pad"], a[href="/mousepads/test-glass"]')).toHaveCount(0);
+});
