@@ -40,7 +40,7 @@ export function CompareFeelRadar({ left, right }: Props) {
                 </h2>
                 <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
                     {scaleModes.length > 1
-                        ? "This matchup mixes glass and non-glass, so it shows both native surface-family ratings and a universal physical glide scale."
+                        ? "The verdict uses the cross-surface ratings. Native ratings show how each pad compares within its own surface family."
                         : FEEL_SCALE_DESCRIPTIONS.native}
                 </p>
             </div>

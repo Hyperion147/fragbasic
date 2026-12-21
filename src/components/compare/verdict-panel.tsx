@@ -1,46 +1,36 @@
 import { ArrowRight } from "lucide-react"
 
 import { Card } from "@/components/ui/card"
-import {
-  getMoreVersatilePad,
-  getSaferTacFpsPad,
-  getVerdictBody,
-  getVerdictHeadline,
-} from "@/lib/compare"
-import type { Mousepad } from "@/types/mousepad"
+import { describeResult, formatResult, type Comparison } from "@/lib/compare"
 
-export function VerdictPanel({
-  left,
-  right,
-}: {
-  left: Mousepad
-  right: Mousepad
-}) {
-  const saferPad = getSaferTacFpsPad(left, right)
-  const versatilePad = getMoreVersatilePad(left, right)
+export function VerdictPanel({ result }: { result: Comparison }) {
+  const tactical = result.metric("tactical")
+  const versatility = result.metric("versatility")
 
   return (
     <Card className="border-border bg-card p-5 md:p-6">
       <p className="text-sm text-muted-foreground">Final verdict</p>
 
       <h2 className="section-title mt-2 max-w-3xl">
-        {getVerdictHeadline(left, right)}
+        {describeResult("control", result.metric("control"))}
       </h2>
 
       <p className="mt-5 max-w-3xl leading-7 text-muted-foreground">
-        {getVerdictBody(left, right)}
+        {describeResult("speed", result.metric("speed"))}{" "}
+        {describeResult("stopping power", result.metric("stoppingPower"))}{" "}
+        {describeResult("humidity resistance", result.metric("humidityResistance"))}
       </p>
 
       <div className="mt-8 grid gap-4 md:grid-cols-2">
         <TakeawayCard
-          label="Safest recommendation"
-          value={`${saferPad.brand} ${saferPad.name}`}
-          body="Best when your aim style depends on stronger stopping power and a steadier, more planted feel."
+          label="Tactical FPS"
+          value={formatResult(tactical)}
+          body="Based on control (45%), stopping power (40%) and micro-adjustments (15%)."
         />
         <TakeawayCard
-          label="Most adaptable recommendation"
-          value={`${versatilePad.brand} ${versatilePad.name}`}
-          body="Best when you want easier corrections, more glide freedom, and a broader crossover between tac FPS and tracking."
+          label="Versatility"
+          value={formatResult(versatility)}
+          body="Based on micro-adjustments (35%), control (25%), speed (25%) and humidity resistance (15%)."
         />
       </div>
     </Card>

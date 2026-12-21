@@ -5,6 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ClientShareButton } from "@/components/ClientShareButton";
 import {
+    type Comparison,
+    getMatchupBadges,
     getCompareHeroBody,
     getComparisonHighlights,
     getCompareVerdictRows,
@@ -15,11 +17,12 @@ type Props = {
     left: Mousepad;
     right: Mousepad;
     comparisonSlug: string;
+    result: Comparison;
 };
 
-export function CompareHero({ left, right, comparisonSlug }: Props) {
-    const highlights = getComparisonHighlights(left, right);
-    const verdictRows = getCompareVerdictRows(left, right);
+export function CompareHero({ left, right, comparisonSlug, result }: Props) {
+    const highlights = getComparisonHighlights(left, right, result);
+    const verdictRows = getCompareVerdictRows(result);
 
     return (
         <section className="border-b border-border bg-background">
@@ -28,8 +31,9 @@ export function CompareHero({ left, right, comparisonSlug }: Props) {
                 <div className="space-y-6">
                     <div className="flex flex-wrap gap-2">
                         <Badge>Mousepad comparison</Badge>
-                        <Badge variant="outline">Valorant / CS2 focused</Badge>
-                        <Badge variant="outline">Soft base</Badge>
+                        {getMatchupBadges(left, right).map((badge) => (
+                            <Badge key={badge} variant="outline">{badge}</Badge>
+                        ))}
                     </div>
 
                     <h1 className="page-title-compact max-w-4xl">
@@ -42,7 +46,7 @@ export function CompareHero({ left, right, comparisonSlug }: Props) {
                     </h1>
 
                     <p className="max-w-2xl text-base leading-7 text-muted-foreground md:text-lg">
-                        {getCompareHeroBody(left, right)}
+                        {getCompareHeroBody(result)}
                     </p>
 
                     <div className="flex flex-wrap gap-3">

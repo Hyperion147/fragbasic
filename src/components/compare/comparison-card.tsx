@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import type { MousepadComparison } from "@/types/comparison";
+import { comparePads } from "@/lib/compare";
 import { formatFeelLabel } from "@/lib/mousepads";
 import type { Mousepad } from "@/types/mousepad";
 
@@ -14,6 +15,8 @@ type Props = {
 };
 
 export function ComparisonCard({ comparison, left, right }: Props) {
+    const [first, second] = comparePads([left, right]).displayPads;
+
     return (
         <Link href={`/mousepads/compare/${comparison.slug}`} className="h-full">
             <Card className="group h-full border-border bg-card/95 p-5 transition-all duration-200 hover:border-primary/45 hover:shadow-lg hover:shadow-black/10">
@@ -25,9 +28,9 @@ export function ComparisonCard({ comparison, left, right }: Props) {
                     <PadSummary
                         brand={left.brand}
                         name={left.name}
-                        topMetric={`${formatFeelLabel(left.feel.control, "control")} control`}
+                        topMetric={`${formatFeelLabel(first.feel.control, "control")} control`}
                         secondMetric={`${formatFeelLabel(
-                            left.feel.stoppingPower,
+                            first.feel.stoppingPower,
                             "stoppingPower",
                         )} stopping`}
                     />
@@ -37,9 +40,9 @@ export function ComparisonCard({ comparison, left, right }: Props) {
                     <PadSummary
                         brand={right.brand}
                         name={right.name}
-                        topMetric={`${formatFeelLabel(right.feel.speed, "speed")} glide`}
+                        topMetric={`${formatFeelLabel(second.feel.speed, "speed")} glide`}
                         secondMetric={`${formatFeelLabel(
-                            right.feel.microAdjustments,
+                            second.feel.microAdjustments,
                             "microAdjustments",
                         )} corrections`}
                         align="right"

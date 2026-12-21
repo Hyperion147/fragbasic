@@ -11,6 +11,7 @@ import {
   formatFeelLabel,
   formatMousepadValue,
   getCalibratedFeelValue,
+  type FeelScaleMode,
   getMousepadFullName,
   getMousepadSpeedControlPosition,
   getSpeedControlZoneLabel,
@@ -19,9 +20,10 @@ import type { Mousepad } from "@/types/mousepad";
 
 type Props = {
   mousepads: Mousepad[];
+  mode: FeelScaleMode;
 };
 
-export function MultiPositionChart({ mousepads }: Props) {
+export function MultiPositionChart({ mousepads, mode }: Props) {
   return (
     <Card className="bg-card">
       <CardHeader className="p-4 pb-2 sm:p-6 sm:pb-3">
@@ -29,9 +31,8 @@ export function MultiPositionChart({ mousepads }: Props) {
           Glide lane
         </CardTitle>
         <CardDescription className="hidden sm:block">
-          Left means more controlled and planted. Right means easier glide and
-          faster movement. Glass sits far right because its hard surface changes
-          the baseline feel.
+          The lane combines category and feel ratings. It runs from control
+          on the left to speed on the right.
         </CardDescription>
       </CardHeader>
 
@@ -40,7 +41,7 @@ export function MultiPositionChart({ mousepads }: Props) {
 
           <div className="space-y-2 sm:space-y-3">
             {mousepads.map((mousepad) => {
-              const position = getMousepadSpeedControlPosition(mousepad);
+              const position = getMousepadSpeedControlPosition(mousepad, mode);
               const color = MOUSEPAD_GRAPH_COLOR;
               const zoneLabel = getSpeedControlZoneLabel(position);
 
@@ -94,7 +95,7 @@ export function MultiPositionChart({ mousepads }: Props) {
                           />
                           <span className="text-[10px] font-medium text-foreground sm:text-xs">
                             {formatFeelLabel(
-                              getCalibratedFeelValue(mousepad, "speed", "universal"),
+                              getCalibratedFeelValue(mousepad, "speed", mode),
                               "speed"
                             )}
                           </span>
@@ -118,12 +119,12 @@ export function MultiPositionChart({ mousepads }: Props) {
                     <p className="mt-1 text-xs text-muted-foreground">
                       {formatMousepadValue(mousepad.category)} pad,{" "}
                       {formatFeelLabel(
-                        getCalibratedFeelValue(mousepad, "speed", "universal"),
+                        getCalibratedFeelValue(mousepad, "speed", mode),
                         "speed"
                       )}{" "}
                       glide,{" "}
                       {formatFeelLabel(
-                        getCalibratedFeelValue(mousepad, "control", "universal"),
+                        getCalibratedFeelValue(mousepad, "control", mode),
                         "control"
                       )}{" "}
                       control

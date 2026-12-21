@@ -21,6 +21,7 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 import { IconTooltip } from "@/components/ui/tooltip";
+import { calibrationNote, comparePads } from "@/lib/compare";
 import type { Mousepad } from "@/types/mousepad";
 
 type Props = {
@@ -86,6 +87,7 @@ export function UniversalCompare({ allMousepads }: Props) {
     );
 
     const canCompare = selectedMousepads.length >= 2;
+    const comparison = comparePads(selectedMousepads);
 
     const replaceUrl = useCallback((slugs: string[]) => {
         const params = new URLSearchParams(searchParams.toString());
@@ -222,10 +224,8 @@ export function UniversalCompare({ allMousepads }: Props) {
                         Build your own mousepad matchup.
                     </CardTitle>
                     <p className="mt-3 rounded-lg border border-sky-300/40 bg-sky-400/10 px-3 py-2 text-xs leading-5 text-sky-100 sm:mt-4 sm:px-4 sm:py-3 sm:text-sm sm:leading-6">
-                        Feel labels are relative to the pads in this database.
-                        Use them as buying guidance, not lab measurements:
-                        skates, humidity, wear, and surface type can shift the
-                        feel on your desk.
+                        {comparison.mode === "universal" ? calibrationNote :
+                            "Feel ratings are relative to similar surfaces. Skates, humidity and wear can change how a pad feels on your desk."}
                     </p>
                 </CardHeader>
             </Card>
@@ -241,7 +241,7 @@ export function UniversalCompare({ allMousepads }: Props) {
 
             {selectedMousepads.length > 0 ? (
                 <SelectedMousepadStrip
-                    mousepads={selectedMousepads}
+                    mousepads={comparison.displayPads}
                     onRemove={handleRemove}
                 />
             ) : null}
@@ -249,16 +249,16 @@ export function UniversalCompare({ allMousepads }: Props) {
             {canCompare ? (
                 <>
                     <CompareDisclosure title="Summary" defaultOpen>
-                        <CompareSummaryCards mousepads={selectedMousepads} />
+                        <CompareSummaryCards comparison={comparison} />
                     </CompareDisclosure>
                     <CompareDisclosure title="Selected products">
-                        <UniversalProductGrid mousepads={selectedMousepads} />
+                        <UniversalProductGrid mousepads={comparison.displayPads} />
                     </CompareDisclosure>
                     <CompareDisclosure title="Feel chart" defaultOpen>
                         <MultiFeelChart mousepads={selectedMousepads} />
                     </CompareDisclosure>
                     <CompareDisclosure title="Position chart">
-                        <MultiPositionChart mousepads={selectedMousepads} />
+                        <MultiPositionChart mode={comparison.mode} mousepads={selectedMousepads} />
                     </CompareDisclosure>
                     <CompareDisclosure title="Desk conditions">
                         <MultiEnvironmentChart mousepads={selectedMousepads} />

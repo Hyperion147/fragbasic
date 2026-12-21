@@ -1,171 +1,220 @@
-import { formatMousepadValue, getMousepadFullName } from "@/lib/mousepads";
+import {
+  formatMousepadValue,
+  getCalibratedFeel,
+  getMousepadFullName,
+  hasMixedFeelScaleFamilies,
+  type FeelMetricKey,
+} from "@/lib/mousepads";
 import type { Mousepad } from "@/types/mousepad";
 
-type NumericFeelKey =
-  | "speed"
-  | "control"
-  | "stoppingPower"
-  | "staticFriction"
-  | "dynamicFriction"
-  | "microAdjustments";
+type ScoreKey =
+  FeelMetricKey | "humidityResistance" | "tactical" | "versatility";
 
-export function getComparisonWinner(
-  left: Mousepad,
-  right: Mousepad,
-  key: NumericFeelKey
-) {
-  return left.feel[key] >= right.feel[key] ? left : right;
+export const calibrationNote =
+  "These ratings are adjusted to compare glass with other surfaces. Mouse skates, pressure and playing conditions can change how each pad feels.";
+
+function advantage(gap: number) {
+  if (gap === 0) return "Tied";
+  if (gap < 0.3) return "Very similar";
+  if (gap < 0.6) return "Slight advantage";
+  if (gap <= 1) return "Clear advantage";
+  return "Substantial advantage";
 }
 
-export function getHumidityWinner(left: Mousepad, right: Mousepad) {
-  return left.environment.humidityResistance >=
-    right.environment.humidityResistance
-    ? left
-    : right;
+export function comparePads(pads: Mousepad[]) {
+  const mode = hasMixedFeelScaleFamilies(pads) ? "universal" : "native";
+  const rows = pads.map((pad) => {
+    const feel = getCalibratedFeel(pad, mode);
+    const { control, stoppingPower, microAdjustments, speed } = feel;
+    const { humidityResistance } = pad.environment;
+    return {
+      pad,
+      feel,
+      scores: {
+        ...feel,
+        humidityResistance,
+        tactical:
+          control * 0.45 + stoppingPower * 0.4 + microAdjustments * 0.15,
+        versatility:
+          microAdjustments * 0.35 +
+          control * 0.25 +
+          speed * 0.25 +
+          humidityResistance * 0.15,
+      },
+    };
+  });
+
+  function metric(key: ScoreKey) {
+    // Retain the precision of tenths multiplied by percentage weights.
+    if (rows.length < 2)
+      throw new Error("A comparison needs at least two pads.");
+    const ranked = rows
+      .map(({ pad, scores }) => ({
+        pad,
+        value: Math.round(scores[key] * 1000) / 1000,
+      }))
+      .sort((a, b) => b.value - a.value);
+    const best = ranked[0];
+    const gap = (value: number) =>
+      Math.round((best.value - value) * 1000) / 1000;
+    const difference = gap(ranked[1].value);
+    const label = advantage(difference);
+    const leader =
+      label === "Tied" || label === "Very similar" ? null : best.pad;
+    const top = ranked.filter(
+      ({ value }) =>
+        value === best.value ||
+        (label === "Very similar" && advantage(gap(value)) === label),
+    );
+    return { label, difference, leader, top, ranked };
+  }
+
+  // Only presentation components receive adjusted copies. Charts need the originals
+  // to show native ratings alongside the cross-surface view.
+  const displayPads = rows.map(({ pad, feel }) => ({
+    ...pad,
+    feel: { ...pad.feel, ...feel },
+  }));
+  return { mode, rows, metric, displayPads } as const;
 }
 
-export function getSaferTacFpsPad(left: Mousepad, right: Mousepad) {
-  const leftScore =
-    left.feel.control * 0.45 +
-    left.feel.stoppingPower * 0.4 +
-    left.feel.microAdjustments * 0.15;
-  const rightScore =
-    right.feel.control * 0.45 +
-    right.feel.stoppingPower * 0.4 +
-    right.feel.microAdjustments * 0.15;
+export type Comparison = ReturnType<typeof comparePads>;
+type Result = ReturnType<Comparison["metric"]>;
 
-  return leftScore >= rightScore ? left : right;
+export function formatResult({ label, leader }: Result) {
+  return leader
+    ? `${getMousepadFullName(leader)} · ${label.toLowerCase()}`
+    : label;
 }
 
-export function getMoreVersatilePad(left: Mousepad, right: Mousepad) {
-  const leftScore =
-    left.feel.microAdjustments * 0.35 +
-    left.feel.control * 0.25 +
-    left.feel.speed * 0.25 +
-    left.environment.humidityResistance * 0.15;
-  const rightScore =
-    right.feel.microAdjustments * 0.35 +
-    right.feel.control * 0.25 +
-    right.feel.speed * 0.25 +
-    right.environment.humidityResistance * 0.15;
+export function describeResult(name: string, { label, leader }: Result) {
+  if (leader)
+    return `${getMousepadFullName(leader)} has a ${label.toLowerCase()} in ${name}.`;
+  return `The pads are ${label.toLowerCase()} on ${name}.`;
+}
 
-  return leftScore >= rightScore ? left : right;
+export function getMatchupBadges(left: Mousepad, right: Mousepad) {
+  const surfaces = [...new Set([left.surface, right.surface])].map(
+    formatMousepadValue,
+  );
+  const badges = [surfaces.join(" vs ")];
+  if (hasMixedFeelScaleFamilies([left, right]))
+    return [...badges, "Cross-surface"];
+  if (left.surface === "glass" && right.surface === "glass")
+    return ["Glass", "Hard surface"];
+  if (left.softness === right.softness && left.softness !== "unknown") {
+    badges.push(formatMousepadValue(left.softness));
+  }
+  if (left.category === right.category)
+    badges.push(formatMousepadValue(left.category));
+  return badges;
 }
 
 export function getPadUseCaseSummary(pad: Mousepad) {
   const games = pad.recommendedFor.games.slice(0, 2).map(formatMousepadValue);
-
-  if (pad.category === "mud" || pad.category === "control") {
-    return `Best suited to ${games.join(" and ")} players who want a more planted glide and reliable stopping power.`;
-  }
-
-  if (pad.category === "speed") {
-    return `Best suited to ${games.join(" and ")} players who want low friction, freer tracking, and easier large corrections.`;
-  }
-
-  return `Best suited to ${games.join(" and ")} players who want a more flexible balance of control, speed, and micro-adjustment freedom.`;
+  return games.length
+    ? `Recommended for ${games.join(" and ")}.`
+    : `${formatMousepadValue(pad.surface)} surface with a ${formatMousepadValue(pad.category).toLowerCase()} profile.`;
 }
 
-export function getCompareHeroBody(left: Mousepad, right: Mousepad) {
-  const controlWinner = getComparisonWinner(left, right, "control");
-  const microWinner = getComparisonWinner(left, right, "microAdjustments");
-
-  return `${getMousepadFullName(controlWinner)} leans harder into control, while ${getMousepadFullName(microWinner)} offers the easier micro-corrections. This matchup mostly comes down to how much glide freedom you want to keep.`;
-}
-
-export function getComparisonHighlights(left: Mousepad, right: Mousepad) {
+export function getCompareHeroBody({ mode, metric }: Comparison) {
   return [
+    describeResult("speed", metric("speed")),
+    describeResult("stopping power", metric("stoppingPower")),
+    mode === "universal" ? calibrationNote : "",
+  ]
+    .join(" ")
+    .trim();
+}
+
+export function getComparisonHighlights(
+  left: Mousepad,
+  right: Mousepad,
+  { metric }: Comparison,
+) {
+  return [
+    { label: "Control", value: formatResult(metric("control")) },
     {
-      label: "Best for raw control",
-      value: getMousepadFullName(getComparisonWinner(left, right, "control")),
+      label: "Micro-corrections",
+      value: formatResult(metric("microAdjustments")),
     },
     {
-      label: "Best for micro-corrections",
-      value: getMousepadFullName(
-        getComparisonWinner(left, right, "microAdjustments")
-      ),
-    },
-    {
-      label: "Closest matchup type",
-      value: `${formatMousepadValue(left.category)} vs ${formatMousepadValue(
-        right.category
-      )}`,
+      label: "Matchup type",
+      value: `${formatMousepadValue(left.category)} vs ${formatMousepadValue(right.category)}`,
     },
   ];
 }
 
-export function getCompareVerdictRows(left: Mousepad, right: Mousepad) {
+export function getCompareVerdictRows({ metric }: Comparison) {
   return [
-    {
-      label: "More control",
-      value: getComparisonWinner(left, right, "control").name,
-    },
-    {
-      label: "More speed",
-      value: getComparisonWinner(left, right, "speed").name,
-    },
-    {
-      label: "Better micro-adjustments",
-      value: getComparisonWinner(left, right, "microAdjustments").name,
-    },
-    {
-      label: "Safer tac FPS pick",
-      value: getSaferTacFpsPad(left, right).name,
-    },
+    { label: "Control", value: formatResult(metric("control")) },
+    { label: "Speed", value: formatResult(metric("speed")) },
+    { label: "Stopping power", value: formatResult(metric("stoppingPower")) },
+    { label: "Tactical FPS", value: formatResult(metric("tactical")) },
   ];
 }
+
+const buyingMetrics = [
+  ["control", "control"],
+  ["stoppingPower", "stopping power"],
+  ["speed", "speed"],
+  ["microAdjustments", "micro-adjustments"],
+  ["humidityResistance", "humidity resistance"],
+] as const;
 
 export function getBuyRecommendation(
+  { metric }: Comparison,
   candidate: Mousepad,
-  opponent: Mousepad
 ) {
-  const items = [];
-
-  if (candidate.feel.control > opponent.feel.control) {
-    items.push("You want the more controlled overall glide.");
-  }
-
-  if (candidate.feel.stoppingPower > opponent.feel.stoppingPower) {
-    items.push("You care more about stopping power than raw speed.");
-  }
-
-  if (candidate.feel.speed > opponent.feel.speed) {
-    items.push("You want the faster pad in this matchup.");
-  }
-
-  if (candidate.feel.microAdjustments > opponent.feel.microAdjustments) {
-    items.push("You want easier micro-adjustments and lighter corrections.");
-  }
-
-  if (
-    candidate.environment.humidityResistance >
-    opponent.environment.humidityResistance
-  ) {
-    items.push("You want the stronger humidity-resistant option.");
-  }
-
-  if (candidate.recommendedFor.games.includes("valorant")) {
-    items.push("You spend a lot of time in tactical FPS titles.");
-  }
-
-  if (candidate.recommendedFor.games.includes("apex")) {
-    items.push("You also play tracking-heavy shooters regularly.");
-  }
-
+  const items = buyingMetrics.flatMap(([key, name]) => {
+    const result = metric(key);
+    return result.leader === candidate ? [describeResult(name, result)] : [];
+  });
+  if (candidate.recommendedFor.games.length)
+    items.push(getPadUseCaseSummary(candidate));
+  if (!items.length)
+    items.push("Consider the texture, base firmness, price and availability.");
   return items.slice(0, 4);
 }
 
-export function getVerdictHeadline(left: Mousepad, right: Mousepad) {
-  const controlWinner = getComparisonWinner(left, right, "control");
-  const flexibleWinner = getMoreVersatilePad(left, right);
-
-  return `${controlWinner.name} is the safer control pick. ${flexibleWinner.name} is the more adaptable option.`;
-}
-
-export function getVerdictBody(left: Mousepad, right: Mousepad) {
-  const saferPad = getSaferTacFpsPad(left, right);
-  const fasterPad = getComparisonWinner(left, right, "speed");
-  const humidityWinner = getHumidityWinner(left, right);
-
-  return `If your priority is a steadier tactical FPS feel, ${saferPad.name} makes the cleaner case. If you want more glide freedom and a wider game fit, ${fasterPad.name} opens things up faster, while ${humidityWinner.name} also has the better humidity handling in this matchup.`;
+export function getCompareFaqs(
+  left: Mousepad,
+  right: Mousepad,
+  { mode, metric }: Comparison,
+) {
+  const a = getMousepadFullName(left);
+  const b = getMousepadFullName(right);
+  const scale = mode === "universal" ? "cross-surface" : "native";
+  function answer(key: ScoreKey, name: string) {
+    const result = metric(key);
+    const scores = result.ranked.map(
+      ({ pad, value }) =>
+        `${getMousepadFullName(pad)} scores ${value.toFixed(1)}/10`,
+    );
+    return `${describeResult(name, result)} On the ${scale} scale, ${scores.join(" and ")}.`;
+  }
+  const tactical = metric("tactical");
+  return [
+    {
+      q: `${a} vs ${b} — which is better?`,
+      a: `${describeResult("versatility", metric("versatility"))} ${mode === "universal" ? calibrationNote : "Consider the balance of glide, stopping power and control that fits your aim."}`,
+    },
+    { q: `Which is faster, ${a} or ${b}?`, a: answer("speed", "speed") },
+    {
+      q: `Which has more control, ${a} or ${b}?`,
+      a: answer("control", "control"),
+    },
+    {
+      q: `Which has more stopping power, ${a} or ${b}?`,
+      a: answer("stoppingPower", "stopping power"),
+    },
+    {
+      q: `Is ${a} or ${b} better for VALORANT and CS2?`,
+      a: `${describeResult("tactical FPS suitability", tactical)} The score combines control, stopping power and micro-adjustments.${tactical.leader ? "" : " Texture, base firmness and availability can help you decide."}`,
+    },
+    {
+      q: `Which makes small corrections easier, ${a} or ${b}?`,
+      a: answer("microAdjustments", "micro-adjustments"),
+    },
+  ];
 }

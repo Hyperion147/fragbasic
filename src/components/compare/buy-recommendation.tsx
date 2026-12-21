@@ -1,18 +1,20 @@
 import { Check } from "lucide-react"
 
 import { Card } from "@/components/ui/card"
-import { getBuyRecommendation } from "@/lib/compare"
+import { getBuyRecommendation, type Comparison } from "@/lib/compare"
 import type { Mousepad } from "@/types/mousepad"
 
 export function BuyRecommendation({
   left,
   right,
+  result,
 }: {
   left: Mousepad
+  result: Comparison
   right: Mousepad
 }) {
-  const leftItems = getBuyRecommendation(left, right)
-  const rightItems = getBuyRecommendation(right, left)
+  const leftItems = getBuyRecommendation(result, left)
+  const rightItems = getBuyRecommendation(result, right)
 
   return (
     <section className="space-y-4">

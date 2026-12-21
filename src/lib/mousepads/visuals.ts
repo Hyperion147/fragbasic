@@ -1,5 +1,5 @@
 import type { Mousepad, MousepadCategory, MousepadColorway } from "@/types/mousepad";
-import { getCalibratedFeel } from "./calibration";
+import { getCalibratedFeel, type FeelScaleMode } from "./calibration";
 
 export const MOUSEPAD_GRAPH_COLOR = "#7c3aed";
 export const SPEED_CONTROL_ZONES = [
@@ -78,7 +78,7 @@ export function getMousepadChartColors() {
   };
 }
 
-export function getMousepadSpeedControlPosition(mousepad: Mousepad) {
+export function getMousepadSpeedControlPosition(mousepad: Mousepad, mode: FeelScaleMode = "universal") {
   const {
     speed,
     control,
@@ -86,7 +86,7 @@ export function getMousepadSpeedControlPosition(mousepad: Mousepad) {
     staticFriction,
     dynamicFriction,
     microAdjustments,
-  } = getCalibratedFeel(mousepad, "universal");
+  } = getCalibratedFeel(mousepad, mode);
 
   const frictionAverage = (staticFriction + dynamicFriction) / 2;
   const feelAdjustment =

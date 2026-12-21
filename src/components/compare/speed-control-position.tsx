@@ -3,6 +3,7 @@ import {
   SPEED_CONTROL_ZONES,
   formatFeelLabel,
   getCalibratedFeelValue,
+  type FeelScaleMode,
   getMousepadSpeedControlPosition,
   getSpeedControlZoneLabel,
 } from "@/lib/mousepads"
@@ -11,11 +12,12 @@ import type { Mousepad } from "@/types/mousepad"
 type Props = {
   left: Mousepad
   right: Mousepad
+  mode: FeelScaleMode
 }
 
-export function SpeedControlPosition({ left, right }: Props) {
-  const leftPosition = getMousepadSpeedControlPosition(left)
-  const rightPosition = getMousepadSpeedControlPosition(right)
+export function SpeedControlPosition({ left, right, mode }: Props) {
+  const leftPosition = getMousepadSpeedControlPosition(left, mode)
+  const rightPosition = getMousepadSpeedControlPosition(right, mode)
 
   return (
     <Card className="border-border bg-card p-5 md:p-6">
@@ -25,7 +27,7 @@ export function SpeedControlPosition({ left, right }: Props) {
           Where they sit on the glide scale
         </h2>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
-          This is the universal glide scale. Feel labels are relative to other
+          This chart combines category and feel ratings. Feel labels are relative to other
           pads in the database, so mouse skates, humidity, wear, and surface
           type can change the result.
         </p>
@@ -60,8 +62,8 @@ export function SpeedControlPosition({ left, right }: Props) {
         </div>
 
         <div className="grid gap-3 md:grid-cols-2">
-          <PositionSummary pad={left} position={leftPosition} />
-          <PositionSummary pad={right} position={rightPosition} />
+          <PositionSummary mode={mode} pad={left} position={leftPosition} />
+          <PositionSummary mode={mode} pad={right} position={rightPosition} />
         </div>
       </div>
     </Card>
@@ -99,9 +101,11 @@ function PadMarker({
 }
 
 function PositionSummary({
+  mode,
   pad,
   position,
 }: {
+  mode: FeelScaleMode
   pad: Mousepad
   position: number
 }) {
@@ -119,15 +123,13 @@ function PositionSummary({
 
         <div className="text-right">
           <p className="text-xl font-semibold">
-            {formatFeelLabel(pad.feel.speed, "speed")}
+            {formatFeelLabel(getCalibratedFeelValue(pad, "speed", mode), "speed")}
           </p>
-          <p className="text-xs text-muted-foreground">native glide feel</p>
+          <p className="text-xs text-muted-foreground">
+            {mode === "universal" ? "Cross-surface" : "Native"} glide feel
+          </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            {formatFeelLabel(
-              getCalibratedFeelValue(pad, "speed", "universal"),
-              "speed"
-            )}{" "}
-            universal
+            {getCalibratedFeelValue(pad, "speed", mode).toFixed(1)}/10
           </p>
         </div>
       </div>
