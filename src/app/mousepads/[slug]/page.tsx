@@ -1,3 +1,5 @@
+import { RegionalPrice } from "@/components/regional-price";
+import { indiaOffer, indiaPriceNote, storeLinks } from "@/lib/pricing/prices";
 import { EditorialNote } from "@/components/editorial-note";
 import { safeExternalUrl } from "@/lib/validation/catalog";
 import type { Metadata } from "next";
@@ -24,7 +26,7 @@ import {
   formatEnvironmentLabel,
   formatFeelLabel,
 } from "@/lib/mousepads"
-import { formatPrice, formatValue } from "@/lib/utils/format"
+import { formatValue } from "@/lib/utils/format"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -129,8 +131,7 @@ export default async function MousepadPage({ params }: PageProps) {
           path: `/mousepads/${pad.slug}`,
           image: pad.images.main,
           brand: pad.brand,
-          price: pad.price.inr,
-          availability: getSchemaAvailability(pad.availability.india),
+          ...indiaOffer(`pad/${pad.slug}`),
           category: `${formatValue(pad.category)} mousepad`,
           review: {
             name: `${pad.brand} ${pad.name} review`,
@@ -211,13 +212,13 @@ export default async function MousepadPage({ params }: PageProps) {
                   )} handling`}
                 />
                 <HighlightCard
-                  label={pad.category === "glass" ? "Glass finish" : "Price in India"}
+                  label={pad.category === "glass" ? "Glass finish" : "Price"}
                   value={
                     pad.category === "glass" && pad.glassSurfaceFinish
                       ? pad.glassSurfaceFinish === "unknown"
                         ? "Not clearly disclosed yet"
                         : `${formatValue(pad.glassSurfaceFinish)} surface`
-                      : formatPrice(pad.price.inr)
+                      : <RegionalPrice product={`pad/${pad.slug}`} inr={pad.price.inr} usd={pad.price.usd} />
                   }
                 />
               </div>
@@ -327,26 +328,6 @@ export default async function MousepadPage({ params }: PageProps) {
   )
 }
 
-function getSchemaAvailability(availability: Mousepad["availability"]["india"]) {
-  if (availability === "available") {
-    return "InStock"
-  }
-
-  if (availability === "limited") {
-    return "LimitedAvailability"
-  }
-
-  if (availability === "import-only") {
-    return "LimitedAvailability"
-  }
-
-  if (availability === "unavailable") {
-    return "OutOfStock"
-  }
-
-  return undefined
-}
-
 function HeroStat({ label, value }: { label: string; value: string }) {
   return (
     <div className="border-l border-border bg-card/35 px-4 py-3 backdrop-blur-sm">
@@ -363,7 +344,7 @@ function HighlightCard({
   value,
 }: {
   label: string
-  value: string
+  value: React.ReactNode
 }) {
   return (
     <div className="border-l border-border bg-background/50 px-4 py-3">
@@ -434,6 +415,7 @@ function RecommendationCard({ pad }: { pad: Mousepad }) {
 }
 
 function AvailabilityCard({ pad }: { pad: Mousepad }) {
+  const stores = storeLinks(`pad/${pad.slug}`)
   return (
     <Card className="border-border bg-card p-5">
       <p className="text-sm text-muted-foreground">Availability</p>
@@ -443,22 +425,14 @@ function AvailabilityCard({ pad }: { pad: Mousepad }) {
       </h3>
 
       <p className="mt-3 text-sm text-muted-foreground">
-        Estimated price in India:{" "}
-        <span className="text-foreground">{formatPrice(pad.price.inr)}</span>
+        <span className="text-foreground"><RegionalPrice product={`pad/${pad.slug}`} inr={pad.price.inr} usd={pad.price.usd} details /></span>
       </p>
 
-      {formatGlobalPrice(pad) ? (
-        <p className="mt-2 text-sm text-muted-foreground">
-          Global price:{" "}
-          <span className="text-foreground">{formatGlobalPrice(pad)}</span>
-        </p>
-      ) : null}
-
-      {pad.availability.stores?.length ? (
+      {stores.length ? (
         <div className="mt-4 flex flex-wrap gap-2">
-          {pad.availability.stores.map((store) => (
-            <Badge key={store} variant="outline">
-              {store}
+          {stores.map(({ label, url }) => (
+            <Badge key={label} variant="outline" asChild>
+              <a href={url} target="_blank" rel="noopener noreferrer">{label}</a>
             </Badge>
           ))}
         </div>
@@ -471,22 +445,6 @@ function AvailabilityCard({ pad }: { pad: Mousepad }) {
       ) : null}
     </Card>
   )
-}
-
-function formatGlobalPrice(pad: Mousepad) {
-  if (pad.price.range?.minUsd && pad.price.range.maxUsd) {
-    return `$${pad.price.range.minUsd.toFixed(2)}-$${pad.price.range.maxUsd.toFixed(2)}`
-  }
-
-  if (pad.price.usd) {
-    return `$${pad.price.usd.toFixed(2)}`
-  }
-
-  if (pad.price.gbp) {
-    return `GBP ${pad.price.gbp.toFixed(2)}`
-  }
-
-  return null
 }
 
 function ColorwaysCard({ pad }: { pad: Mousepad }) {
@@ -803,8 +761,8 @@ function getAiSpecRows(pad: Mousepad) {
       ).toLowerCase()} texture.`,
     },
     {
-      feature: "Price / availability",
-      value: `${formatPrice(pad.price.inr)} — ${formatValue(pad.availability.india)} in India.`,
+      feature: "Price",
+      value: <RegionalPrice product={`pad/${pad.slug}`} inr={pad.price.inr} usd={pad.price.usd} />,
     },
   ]
 }
@@ -837,10 +795,8 @@ function getAiFaqs(pad: Mousepad) {
         `Skip ${fullName} if you want maximum glide speed — this pad prioritizes control and stopping over effortless tracking.`,
     },
     {
-      q: `What is the price and availability of ${fullName} in India?`,
-      a: `${fullName} is ${formatValue(pad.availability.india)} in India at ${formatPrice(
-        pad.price.inr
-      )}. Check the availability panel for current stores before buying.`,
+      q: `What is the price of ${fullName} in India?`,
+      a: indiaPriceNote(`pad/${pad.slug}`, pad.price.inr),
     },
   ]
 }

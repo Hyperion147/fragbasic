@@ -1,0 +1,273 @@
+// Product-page observations. Keep the model, variant and market together when updating.
+export const checkedOn = "2026-12-21";
+export type Market = "IN" | "US" | "AU" | "Global";
+export type ProductKey = `${"iem" | "pad" | "skate"}/${string}`;
+type Listing = [market: Market, store: string, amount: number, url: string, variant: string, inStock: boolean | null];
+
+export const listings: Partial<Record<ProductKey, Listing[]>> = {
+  "iem/7hz-salnotes-zero": [
+    ["IN", "Concept Kart", 1879, "https://conceptkart.com/products/7hz-salnotes-zero-wired-iem", "Blue / 3.5mm Jack + No Mic", true],
+    ["Global", "Linsoul", 17.84, "https://www.linsoul.com/products/7hz-salnotes-zero", "Black / No MIC (3.5mm)", true],
+    ["IN", "Headphone Zone", 2049, "https://www.headphonezone.in/products/7hz-salnotes-zero", "Red (7Hz x Mecha) / 3.5mm With Mic", true],
+  ],
+  "iem/dunu-titan-x": [
+    ["Global", "HiFiGo", 32.99, "https://hifigo.com/products/dunu-titan-x", "Titan X Gray 3.5mm", true],
+    ["IN", "Headphone Zone", 3599, "https://www.headphonezone.in/products/dunu-titan-x", "3.5mm", true],
+  ],
+  "iem/kz-edx-pro-2": [
+    ["IN", "Concept Kart", 1190, "https://conceptkart.com/products/kz-edx-pro-2-super-linear-10mm-dynamic-driver-iem", "Black / 3.5mm - No Mic", true],
+  ],
+  "iem/moondrop-chu-ii": [
+    ["IN", "Concept Kart", 2499, "https://conceptkart.com/products/moondrop-chu-ii-2-iem", "", true],
+    ["Global", "Linsoul", 22.99, "https://www.linsoul.com/products/moondrop-chu-ii", "", true],
+    ["IN", "Headphone Zone", 2499, "https://www.headphonezone.in/products/moondrop-chu-ii", "", false],
+  ],
+  "iem/simgot-ew200": [
+    ["IN", "Concept Kart", 5499, "https://conceptkart.com/products/simgot-ew200-iem", "Type-C / With Mic", true],
+    ["Global", "Linsoul", 38.25, "https://www.linsoul.com/products/simgot-ew200", "SIMGOT EW200", true],
+    ["AU", "AusModShop", 68.95, "https://ausmodshop.com/products/simgot-ew200-in-ear-headphone-iem", "", true],
+    ["IN", "Headphone Zone", 4690, "https://www.headphonezone.in/products/simgot-ew200", "Without Mic / 3.5mm", true],
+  ],
+  "iem/tangzu-waner-sg": [
+    ["IN", "Concept Kart", 1690, "https://conceptkart.com/products/tangzu-waner-s-g-wired-iem", "Black / No Mic", false],
+    ["Global", "Linsoul", 19, "https://www.linsoul.com/products/tangzu-waner-s-g", "Black / No Mic", true],
+    ["IN", "Headphone Zone", 1999, "https://www.headphonezone.in/products/tangzu-waner-s-g", "Black / With Mic", false],
+  ],
+  "iem/tangzu-waner-sg-2": [
+    ["Global", "Tangzu", 18, "https://tangzu.net/products/pre-ordertangzu-waner-sg-2", "WHITE-3.5MM", true],
+    ["IN", "Headphone Zone", 2199, "https://www.headphonezone.in/products/tangzu-waner-s-g-2", "White / 4.4mm Without Mic", true],
+  ],
+  "iem/tangzu-waner-sg-2-jade-dragon": [
+    ["Global", "Tangzu", 20.7, "https://tangzu.net/products/tangzu-waner-sg-2-jade-dragon-edition-10mm-pet-single-dynamic-in-ear-earphones", "Green-3.5mm", true],
+    ["IN", "Headphone Zone", 2399, "https://www.headphonezone.in/products/tangzu-waner-s-g-2", "Jade Dragon Edition / 3.5mm With Mic", true],
+  ],
+  "iem/tangzu-waner-sg-2-red-lion": [
+    ["Global", "Tangzu", 23, "https://tangzu.net/products/tangzu-waner-sg-2-red-lion-edition-10mm-pet-single-dynamic-in-ear-earphones", "Red 3.5MM", true],
+    ["IN", "Headphone Zone", 2499, "https://www.headphonezone.in/products/tangzu-waner-s-g-2-red-lion-edition", "3.5mm With Mic", true],
+  ],
+  "iem/truthear-zero-red": [
+    ["US", "Headphones.com", 54.99, "https://headphones.com/products/truthear-x-crinacle-zero-red-in-ear-headphones", "", true],
+    ["AU", "AusModShop", 99.95, "https://ausmodshop.com/products/truthear-x-crinacle-zero-red-dual-dynamic-drivers-in-ear-headphone-iem", "", true],
+    ["IN", "Headphone Zone", 5999, "https://www.headphonezone.in/products/truthear-x-crinacle-zero-red", "", false],
+    ["IN", "Concept Kart", 4990, "https://conceptkart.com/products/truthear-x-crinacle-zero-iem-red", "", false],
+  ],
+  "pad/artisan-hayate-otsu-soft": [
+    ["IN", "NMPC", 6699, "https://www.nmpc.in/products/artisan-ninja-fx-hayate-otsu-v2", "V2 · SOFT / XL (490mm x 420mm) / Black", true],
+    ["US", "JP Gaming", 66.99, "https://jpgamingusa.com/products/artisan-fx-hayate-otsu-v2-mousepad", "V2 · SOFT / XL (490x420mm) / Black", true],
+    ["AU", "AusModShop", 109.95, "https://ausmodshop.com/products/artisan-fx-hayate-otsu-v2-ninja-black", "V2 · XL (490x420mm) / SOFT", true],
+  ],
+  "pad/artisan-hien-soft": [
+    ["IN", "NMPC", 5499, "https://www.nmpc.in/products/artisan-ninja-fx-hien", "SOFT / XL (490mm x 420mm) / Wine Red", true],
+    ["US", "JP Gaming", 56.99, "https://jpgamingusa.com/products/artisan-fx-hien-mousepad", "SOFT / XL (490x420mm) / Wine Red", true],
+    ["AU", "AusModShop", 99.95, "https://ausmodshop.com/products/artisan-fx-hien-black-xl", "XL (490x420mm) / SOFT", true],
+  ],
+  "pad/artisan-raiden-soft": [
+    ["IN", "NMPC", 5699, "https://www.nmpc.in/products/artisan-ninja-fx-raiden", "SOFT / XL (490mm x 420mm) / Daidai Orange", true],
+    ["US", "JP Gaming", 56.99, "https://jpgamingusa.com/products/artisan-fx-raiden-mousepad", "SOFT / XL (490x420mm) / Coffee Brown", true],
+    ["AU", "AusModShop", 99.95, "https://ausmodshop.com/products/artisan-fx-raiden-xl", "XL (490x420mm) / SOFT", true],
+  ],
+  "pad/artisan-type-99-mid": [
+    ["IN", "NMPC", 6099, "https://www.nmpc.in/products/artisan-ninja-fx-type-99", "MID / XL (490mm x 420mm) / Matcha", true],
+    ["US", "JP Gaming", 59.99, "https://jpgamingusa.com/products/artisan-fx-type-99-mousepad", "MID / XL (490x420mm) / Matcha", true],
+    ["AU", "AusModShop", 99.95, "https://ausmodshop.com/products/artisan-fx-type-99-black", "XL (490x420mm) / MID", true],
+  ],
+  "pad/artisan-type-99-soft": [
+    ["IN", "NMPC", 6099, "https://www.nmpc.in/products/artisan-ninja-fx-type-99", "SOFT / XL (490mm x 420mm) / Matcha", true],
+    ["US", "JP Gaming", 59.99, "https://jpgamingusa.com/products/artisan-fx-type-99-mousepad", "SOFT / XL (490x420mm) / Matcha", true],
+    ["AU", "AusModShop", 99.95, "https://ausmodshop.com/products/artisan-fx-type-99-black", "XL (490x420mm) / SOFT", true],
+  ],
+  "pad/artisan-zero-soft": [
+    ["IN", "NMPC", 5699, "https://www.nmpc.in/products/artisan-ninja-fx-zero", "SOFT / XL (490mm x 420mm) / Dadai Orange", true],
+    ["US", "JP Gaming", 56.99, "https://jpgamingusa.com/products/artisan-fx-zero-mousepad", "SOFT / XL (490x420mm) / Daidai Orange", true],
+    ["AU", "AusModShop", 99.95, "https://ausmodshop.com/products/artisan-fx-zero-xl", "XL (490x420mm) / SOFT", true],
+  ],
+  "pad/atk-crimson": [
+    ["IN", "NMPC", 5749, "https://www.nmpc.in/products/atk-tempered-glass-mouse-pad-crimson-limited-edition", "", true],
+    ["Global", "ATK", 59.98, "https://www.atk.store/products/atk-tempered-glass-mouse-pad-crimson-limited-edition", "", true],
+  ],
+  "pad/dysphoria-maki": [
+    ["AU", "AusModShop", 189.95, "https://ausmodshop.com/products/dysphoria-maki-glass-mouse-pad", "", false],
+    ["IN", "Waimers", 10999, "https://www.waimers.in/products/dysphoria-maki-glass-mousepad", "", true],
+  ],
+  "pad/dysphoria-rin": [
+    ["AU", "AusModShop", 189.95, "https://ausmodshop.com/products/dysphoria-rin-glass-mouse-pad-1", "Black", false],
+    ["IN", "Waimers", 11499, "https://www.waimers.in/products/dysphoria-rin-glasspad", "White", false],
+  ],
+  "pad/esports-tiger-shan-hai-tang-dao": [
+    ["US", "Addice", 44.99, "https://www.addiceinc.com/products/esptiger-shain-hai-tang-dao-control-gaming-mousepad", "Shan Hai · Pink", true],
+  ],
+  "pad/esptiger-wuxiang-pioneer": [
+    ["IN", "Neo Macro", 3160, "https://neomacro.in/products/pioneer-wu-xiang-gaming-mousepad-esptiger", "Pioneer", false],
+    ["US", "Addice", 39.99, "https://www.addiceinc.com/products/esptiger-pioneer-wu-xiang-slimflex-base-gaming-mousepad-white", "", false],
+  ],
+  "pad/infinitymice-tora": [
+    ["Global", "InfinityMice", 89.99, "https://www.infinitymice.com/products/tora", "", false],
+  ],
+  "pad/kurosun-samurai": [
+    ["AU", "AusModShop", 99.95, "https://ausmodshop.com/products/kurosun-samurai-mouse-pad", "", false],
+  ],
+  "pad/kurosun-shogun": [
+    ["AU", "AusModShop", 99.95, "https://ausmodshop.com/products/kurosun-shogun-mouse-pad", "L - 490 x 420mm", true],
+    ["IN", "Waimers", 5999, "https://www.waimers.in/products/kurosun-shogun", "", false],
+  ],
+  "pad/lgg-jupiter-pro-soft": [
+    ["US", "Pulsar", 49.95, "https://www.pulsar.gg/products/es-jupiter-pro-gaming-mousepad-soft", "Spirit Silver / XL", true],
+    ["AU", "AusModShop", 99.95, "https://ausmodshop.com/products/lethal-gaming-gear-jupiter-v2-pro-black", "XL - 490x420mm / Soft", true],
+    ["IN", "Waimers", 5499, "https://www.waimers.in/products/es-jupiter-pro-gaming-mousepad", "Onyx Black / Soft / L", false],
+  ],
+  "pad/lgg-neptune-pro-soft": [
+    ["US", "Pulsar", 49.95, "https://www.pulsar.gg/products/es-neptune-pro-gaming-mousepad-soft", "Jet Black / XL", true],
+    ["AU", "AusModShop", 99.95, "https://ausmodshop.com/products/lethal-gaming-gear-neptune-pro-dark-grey", "XL - 490x420mm / Soft", true],
+    ["IN", "Waimers", 5499, "https://www.waimers.in/products/es-neptune-pro-gaming-mousepad-1", "Jet Black / Soft / XL", true],
+  ],
+  "pad/lgg-saturn-pro-soft": [
+    ["US", "Pulsar", 49.95, "https://www.pulsar.gg/products/es-saturn-pro-gaming-mousepad-soft", "Radiant Ruby / XL", true],
+    ["AU", "AusModShop", 99.95, "https://ausmodshop.com/products/lethal-gaming-gear-saturn-pro", "XL - 490x420mm / Soft", true],
+    ["IN", "Waimers", 6499, "https://www.waimers.in/products/es-saturn-pro-gaming-mousepad", "Black / Soft / XL SQ", true],
+  ],
+  "pad/matrova-scarlet": [
+    ["Global", "Matrova", 30, "https://matrova.com/products/scarlet-mouse-pad", "", true],
+  ],
+  "pad/midori-the-return-glass": [
+    ["IN", "Claw Gears", 12499, "https://www.clawgears.in/products/the-return-glass-edition", "", false],
+    ["Global", "Midori", 120, "https://www.bymidorigroup.com/products/the-return-glass-edition", "", false],
+  ],
+  "pad/pulsar-lgg-hyperion-soft": [
+    ["US", "Pulsar", 49.95, "https://www.pulsar.gg/products/es-hyperion-pro-gaming-mousepad-soft", "Velocity Green / XL", true],
+    ["AU", "AusModShop", 99.95, "https://ausmodshop.com/products/pulsar-x-lgg-hyperion-gaming-mouse-pad", "Midnight Slate / XL SQ - 500x500mm / Xsoft", true],
+    ["IN", "Waimers", 5499, "https://www.waimers.in/products/pulsar-hyperion-pro", "Jet Black / Soft / XL", true],
+  ],
+  "pad/steelseries-qck-heavy": [
+    ["US", "SteelSeries", 34.99, "https://steelseries.com/gaming-mousepads/qck-heavy?color=black&mousepadSize=xxl", "XXL", true],
+  ],
+  "pad/steelseries-qck-performance-balance": [
+    ["US", "SteelSeries", 39.99, "https://steelseries.com/gaming-mousepads/qck-performance?model=Balance&mousepadSize=large", "Large", true],
+  ],
+  "pad/steelseries-qck-performance-control": [
+    ["US", "SteelSeries", 39.99, "https://steelseries.com/gaming-mousepads/qck-performance?model=Control&mousepadSize=large", "Large", true],
+  ],
+  "pad/steelseries-qck-performance-speed": [
+    ["US", "SteelSeries", 39.99, "https://steelseries.com/gaming-mousepads/qck-performance?model=Speed&mousepadSize=large", "Large", true],
+  ],
+  "pad/talongames-type99": [
+    ["IN", "RyuGear", 2299, "https://ryugear.in/products/talongames-type-99-control-mousepad", "Green", true],
+  ],
+  "pad/tekkusai-phantom": [
+    ["AU", "AusModShop", 199.95, "https://ausmodshop.com/products/tekkusai-phantom-glass-mouse-pad", "", false],
+  ],
+  "pad/tekkusai-singularity": [
+    ["IN", "CtrlShiftStore", 5599, "https://ctrlshiftstore.com/products/singularity-by-tekkusai", "", false],
+    ["AU", "AusModShop", 89.95, "https://ausmodshop.com/products/singularity-by-tekkusai-glass-mousepad", "", false],
+  ],
+  "pad/wallhack-sp-005": [
+    ["US", "Wallhack", 129.99, "https://wallhack.com/products/sp-005-black", "Black", true],
+  ],
+  "pad/xraypad-aqua-control-ii": [
+    ["IN", "NMPC", 2899, "https://www.nmpc.in/products/x-raypad-aqua-control-ii-gaming-mouse-pads", "Sakura Green / XL Square (500mm x 500mm x 4mm)", true],
+    ["AU", "AusModShop", 49.95, "https://ausmodshop.com/products/x-raypad-aqua-control-plus-black", "XL (450x400x4mm)", true],
+  ],
+  "pad/xraypad-aqua-control-ii-sr-revati": [
+    ["IN", "NMPC", 2799, "https://www.nmpc.in/products/x-raypad-aqua-control-ii-sr-revati", "XL (450mm x 400mm x 4mm)", true],
+  ],
+  "pad/xraypad-aqua-control-plus": [
+    ["IN", "NMPC", 2399, "https://www.nmpc.in/products/x-raypad-aqua-control-gaming-mouse-pads", "ROB / XL (450mm x 400mm x 4mm)", true],
+    ["AU", "AusModShop", 49.95, "https://ausmodshop.com/products/x-raypad-aqua-control-plus-ac-wave-series-fire", "XL (450x400x4mm)", true],
+  ],
+  "pad/xraypad-aqua-control-pro-mid": [
+    ["IN", "NMPC", 3599, "https://www.nmpc.in/products/aqua-control-pro-mid-mouse-pads", "Neon / XL (450mm x 400mm x 4mm)", true],
+    ["US", "JP Gaming", 39.9, "https://jpgamingusa.com/products/x-raypad-aqua-control-pro-mousepad-flat-packaging", "Black / MID / 500x500mm", true],
+  ],
+  "pad/xraypad-aqua-control-zero": [
+    ["IN", "NMPC", 2899, "https://www.nmpc.in/products/x-raypad-aqua-control-zero-gaming-mouse-pads-slow-control", "Pink / XL Square (500mm x 500mm x 4mm)", true],
+  ],
+  "pad/xraypad-equate-plus-v2": [
+    ["IN", "NMPC", 2399, "https://www.nmpc.in/products/x-raypad-equate-plus-v2-kiwami-gaming-mouse-pad-eq-v2-kiwami", "Blue / XL (450mm x 400mm x 4mm)", true],
+  ],
+  "pad/xraypad-nod-cr-x1": [
+    ["US", "JP Gaming", 114.99, "https://jpgamingusa.com/products/x-raypad-nod-glass-mousepad", "Standard (Bloom Box) / CR (Control) / 490x420mm (19.3\"x16.5\")", false],
+  ],
+  "pad/xraypad-nod-sp-x1": [
+    ["US", "JP Gaming", 114.99, "https://jpgamingusa.com/products/x-raypad-nod-glass-mousepad", "Standard (Bloom Box) / SP (Speed) / 490x420mm (19.3\"x16.5\")", false],
+  ],
+  "pad/xraypad-origin-pro-cerberus-soft": [
+    ["IN", "GenesisPC", 5500, "https://www.genesispc.in/collections/xraypad/products/xraypads-origin-pro-cerberus", "500x500 / Soft", true],
+  ],
+  "pad/yuki-aim-monokuro": [
+    ["Global", "Yuki Aim", 120, "https://yuki.gg/products/yuki-aim-monokuro-glass-mousepad", "", false],
+    ["IN", "Waimers", 11999, "https://www.waimers.in/products/yuki-aim-monokuro-glass-mousepad", "", false],
+  ],
+  "pad/zowie-g-sr-iii": [
+    ["US", "ZOWIE", 34.99, "https://zowie.benq.com/en-us/mouse-pad/g-sr-iii.html", "", null],
+    ["IN", "EliteHubs", 4200, "https://elitehubs.com/products/benq-zowie-g-sr-lll-esports-large-gaming-mousepad-black", "", false],
+    ["US", "Addice", 39.99, "https://www.addiceinc.com/products/zowie-g-sr-iii-large-esports-gaming-mouse-pad", "", false],
+  ],
+  "pad/zowie-g-sr-se-bi": [
+    ["US", "ZOWIE", 34.99, "https://zowie.benq.com/en-us/mouse-pad/g-sr-se-bi.html", "", null],
+  ],
+  "pad/zowie-g-sr-se-gris": [
+    ["US", "Addice", 39.99, "https://www.addiceinc.com/products/g-sr-se-gris-large-esports-gaming-mouse-pad", "", false],
+  ],
+  "pad/zowie-g-sr-se-rouge-ii": [
+    ["US", "ZOWIE", 34.99, "https://zowie.benq.com/en-us/mouse-pad/g-sr-se-rouge-ii.html", "", null],
+    ["IN", "EliteHubs", 3548, "https://elitehubs.com/products/benq-zowie-g-sr-se-zc05-rouge-ll-esports-large-gaming-mousepad-red", "Rouge II", true],
+    ["US", "Addice", 39.99, "https://www.addiceinc.com/products/zowie-g-sr-se-rouge-ii-large-esports-gaming-mouse-pad", "", false],
+  ],
+  "pad/zowie-h-sr-iii": [
+    ["US", "ZOWIE", 34.99, "https://zowie.benq.com/en-us/mouse-pad/h-sr-iii.html", "", null],
+    ["IN", "EliteHubs", 4336, "https://elitehubs.com/products/benq-zowie-h-sr-lll-esports-extra-large-gaming-mousepad-black", "", true],
+  ],
+  "pad/zpad-v1-xl": [
+    ["IN", "ZPAD", 2799, "https://zpad.in/product/custom-glass-mouse-pad-xl-size/", "XL (V1)", false],
+  ],
+  "skate/corepad-skatez-ctrl": [
+    ["US", "Lethal Gaming Gear", 9.99, "https://lethal.gg/products/corepad-skatez-ctrl-4-universal-diy-dots-0-85mm-thick-copy", "CTRL #4 dots", true],
+    ["AU", "AusModShop", 16.95, "https://ausmodshop.com/products/corepad-skatez-ctrl-mouse-feet-04-universal-diy-dots", "CTRL #4 dots", true],
+  ],
+  "skate/corepad-skatez-pro": [
+    ["AU", "AusModShop", 16.95, "https://ausmodshop.com/products/corepad-skatez-mouse-feet-dots-1-universal-diy-dots", "PRO #1 dots", true],
+  ],
+  "skate/esptiger-arc-1": [
+    ["US", "Addice", 7.99, "https://www.addiceinc.com/products/esptiger-arc-1-mouse-skates-gaming-glide-feet-pads-for-universal-mouse-skates-diy", "", false],
+  ],
+  "skate/esptiger-ice-v2": [
+    ["US", "JP Gaming", 7.99, "https://jpgamingusa.com/products/esptiger-ice-v2-mouse-skates-universal-diy-dots", "", true],
+    ["AU", "AusModShop", 14.95, "https://ausmodshop.com/products/esports-tiger-ice-v2-mouse-feet-universal-diy-dots", "", true],
+  ],
+  "skate/ghostglides-cyclone-dots": [
+    ["IN", "CtrlShiftStore", 1199, "https://ctrlshiftstore.com/products/ghostglides%C2%AE-cyclone-dots", "", true],
+    ["US", "Lethal Gaming Gear", 12.99, "https://lethal.gg/products/ghostglides-edgerunner-cyclone-universal-dots", "", true],
+    ["AU", "AusModShop", 23.95, "https://ausmodshop.com/products/ghostglides-edgerunner-skates-cyclone-universal-dots", "", true],
+  ],
+  "skate/pulsar-superglide-2": [
+    ["AU", "AusModShop", 40.95, "https://ausmodshop.com/products/superglide-type-c-universal-dots-6mm-9mm-12pcs", "Type-C dots", true],
+  ],
+  "skate/xraypad-jade-air-dots": [
+    ["IN", "CtrlShiftStore", 849, "https://ctrlshiftstore.com/products/x-raypad-jade-air-diy-mouse-skates-universal-dots", "", true],
+    ["US", "JP Gaming", 11.99, "https://jpgamingusa.com/products/x-raypad-jade-air-mouse-skates-universal-dots", "", true],
+    ["AU", "AusModShop", 15.95, "https://ausmodshop.com/products/x-raypad-jade-air-green-mouse-skates-universal-d6-0mm-dots", "", true],
+  ],
+  "skate/xraypad-jade-speed-dots": [
+    ["IN", "CtrlShiftStore", 649, "https://ctrlshiftstore.com/products/x-raypad-jade-diy-mouse-skates-universal-0-8mm-ptfe-dots", "", true],
+    ["US", "JP Gaming", 9.99, "https://jpgamingusa.com/products/x-raypad-jade-mouse-skates-universal-dots", "", true],
+    ["AU", "AusModShop", 14.95, "https://ausmodshop.com/products/x-raypad-jade-mouse-skates-universal-diy-d6-0mm-ptfe-dots", "", true],
+  ],
+  "skate/xraypad-obsidian-air-dots": [
+    ["IN", "CtrlShiftStore", 849, "https://ctrlshiftstore.com/products/x-raypad-obsidian-air-diy-mouse-skates-universal-dots", "", true],
+    ["US", "JP Gaming", 11.99, "https://jpgamingusa.com/products/x-raypad-obsidian-air-mouse-skates-universal-dots", "", true],
+    ["AU", "AusModShop", 15.95, "https://ausmodshop.com/products/x-raypad-obsidian-air-mouse-skates-universal-d6-0m-dots", "", true],
+  ],
+  "skate/xraypad-obsidian-dots": [
+    ["IN", "CtrlShiftStore", 649, "https://ctrlshiftstore.com/products/x-raypad-obsidian-diy-mouse-skates-universal-dots", "", true],
+    ["US", "JP Gaming", 9.99, "https://jpgamingusa.com/products/x-raypad-obsidian-mouse-skates-universal-dots", "", true],
+    ["AU", "AusModShop", 14.95, "https://ausmodshop.com/products/x-raypad-obsidian-mouse-skates-universal-diy-d6-0mm-ptfe-dots", "", true],
+  ],
+  "skate/xraypad-obsidian-pro-air-dots": [
+    ["IN", "CtrlShiftStore", 999, "https://ctrlshiftstore.com/products/x-raypad-obsidian-pro-air-u-pe-universal-dot-mouse-skates", "", true],
+    ["US", "JP Gaming", 13.99, "https://jpgamingusa.com/products/x-raypad-obsidian-pro-air-mouse-skates-universal-dots", "", true],
+    ["AU", "AusModShop", 17.95, "https://ausmodshop.com/products/x-raypad-obsidian-pro-air-mouse-skates-universal-dots", "", true],
+  ],
+  "skate/xraypad-titanium-u9-air-dots": [
+    ["IN", "CtrlShiftStore", 949, "https://ctrlshiftstore.com/products/x-raypad-titanium-u9-universal-dot-mouse-skates", "U9 Air Dots / Small - 6.5mm Dot Skates", true],
+    ["US", "JP Gaming", 13.99, "https://jpgamingusa.com/products/x-raypad-titanium-u9-mouse-skates-universal-dots", "6.5mm", true],
+  ],
+};

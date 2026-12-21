@@ -1,5 +1,6 @@
 "use client";
 
+import { RegionalPrice } from "@/components/regional-price";
 import { useCallback, useMemo, useState } from "react";
 import Image from "@/components/optimized-image";
 import Link from "next/link";
@@ -14,7 +15,6 @@ import {
   filterMousepads,
   formatFeelLabel,
   formatMousepadValue,
-  formatPrice,
   getDefaultMousepadFilters,
   type MousepadCategory,
   type MousepadFilters as MousepadFilterState,
@@ -339,7 +339,7 @@ function MousepadTableRow({
           <p className="text-sm font-semibold leading-5 text-foreground">
             {formatMousepadValue(pad.availability.india)}
           </p>
-          <p className="text-sm leading-5 text-muted-foreground">{formatPrice(pad.price.inr)}</p>
+          <p className="text-sm leading-5 text-muted-foreground"><RegionalPrice product={`pad/${pad.slug}`} inr={pad.price.inr} usd={pad.price.usd} /></p>
         </div>
       </td>
       <td className="text-right">

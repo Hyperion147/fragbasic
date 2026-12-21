@@ -1,3 +1,4 @@
+import { RegionalPrice } from "@/components/regional-price";
 import Image from "@/components/optimized-image";
 
 import { Badge } from "@/components/ui/badge";
@@ -113,12 +114,8 @@ export function UniversalProductGrid({ mousepads }: Props) {
                                         value={formatEnvironmentLabel(mousepad.environment.humidityResistance)}
                                     />
                                     <DetailPill
-                                        label="Price in India"
-                                        value={
-                                            mousepad.price.inr
-                                                ? `Rs ${mousepad.price.inr.toLocaleString("en-IN")}`
-                                                : "N/A"
-                                        }
+                                        label="Price"
+                                        value={<RegionalPrice product={`pad/${mousepad.slug}`} inr={mousepad.price.inr} usd={mousepad.price.usd} />}
                                     />
                                 </div>
                             </details>
@@ -189,12 +186,8 @@ export function UniversalProductGrid({ mousepads }: Props) {
                                     )}
                                 />
                                 <DetailPill
-                                    label="Price in India"
-                                    value={
-                                        mousepad.price.inr
-                                            ? `Rs ${mousepad.price.inr.toLocaleString("en-IN")}`
-                                            : "N/A"
-                                    }
+                                    label="Price"
+                                    value={<RegionalPrice product={`pad/${mousepad.slug}`} inr={mousepad.price.inr} usd={mousepad.price.usd} />}
                                 />
                                 <DetailPill
                                     label="Aim fit"
@@ -244,7 +237,7 @@ function StatPill({ label, value }: { label: string; value: string }) {
     );
 }
 
-function DetailPill({ label, value }: { label: string; value: string }) {
+function DetailPill({ label, value }: { label: string; value: React.ReactNode }) {
     return (
         <div className="rounded-lg soft-surface px-3 py-2 sm:rounded-2xl sm:px-4 sm:py-3">
             <p className="text-xs text-muted-foreground">{label}</p>

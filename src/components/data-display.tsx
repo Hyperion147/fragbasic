@@ -52,7 +52,7 @@ export function MetricCell({
   );
 }
 
-export function InfoRow({ label, value }: { label: string; value: string }) {
+export function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="grid grid-cols-[130px_1fr] gap-4 text-sm">
       <span className="text-muted-foreground">{label}</span>

@@ -1,4 +1,4 @@
-import type { Iem, IemAvailability, IemDriverType, IemGame } from "@/types/iem";
+import type { IemAvailability, IemDriverType, IemGame } from "@/types/iem";
 
 export {
   formatIemSoundSignature,
@@ -15,18 +15,6 @@ export function formatIemScoreLabel(value: number) {
 
 export function formatIemRating(value: number) {
   return value.toFixed(1);
-}
-
-export function formatIemPrice(iem: Iem) {
-  if (iem.buying.priceInr) {
-    return `INR ${iem.buying.priceInr.toLocaleString("en-IN")}`;
-  }
-
-  if (iem.buying.priceUsd) {
-    return `$${iem.buying.priceUsd.toFixed(0)}`;
-  }
-
-  return "Price unknown";
 }
 
 export function formatIemDriverType(type: IemDriverType) {

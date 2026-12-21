@@ -1,3 +1,5 @@
+import { RegionalPrice } from "@/components/regional-price";
+import { indiaPrice } from "@/lib/pricing/prices";
 import Link from "next/link";
 import { ChevronDown, Scale, SearchX } from "lucide-react";
 import Image from "@/components/optimized-image";
@@ -13,8 +15,9 @@ import styles from "./finder.module.css";
 
 const rupees = new Intl.NumberFormat("en-IN", { currency: "INR", style: "currency", maximumFractionDigits: 0 });
 
-function ResultCard({ match, rank }: { match: FinderMatch; rank: number }) {
+function ResultCard({ match, rank, budget }: { match: FinderMatch; rank: number; budget: number | null }) {
   const { pad, feel, reasons, tradeoff } = match;
+  const inr = indiaPrice(`pad/${pad.slug}`, pad.price.inr);
   const url = `/mousepads/${pad.slug}`;
   return (
     <Card className={styles.result}>
@@ -25,7 +28,7 @@ function ResultCard({ match, rank }: { match: FinderMatch; rank: number }) {
       <div className={styles.resultBody}>
         <div className={styles.productMeta}>
           <span>{pad.brand} · {formatValue(pad.surface)}</span>
-          <strong>{pad.price.inr && pad.price.inr > 0 ? rupees.format(pad.price.inr) : "INR price unknown"}</strong>
+          <strong>{budget !== null && inr ? rupees.format(inr) : <RegionalPrice product={`pad/${pad.slug}`} inr={pad.price.inr} usd={pad.price.usd} />}</strong>
         </div>
         <h3><Link href={url}>{pad.name}<span className="sr-only"> by {pad.brand}, product profile</span></Link></h3>
         <p className={styles.reason}>{reasons.join(" ")}</p>
@@ -64,7 +67,7 @@ export function FinderResults({ matches, count, prefs, products }: {
       <FinderShortlist products={products}>
         {matches.length > 0 ? (
           <ol className={styles.list} aria-label="Mousepads ranked by fit">
-            {matches.map((match, index) => <li key={match.pad.slug}><ResultCard match={match} rank={index + 1} /></li>)}
+            {matches.map((match, index) => <li key={match.pad.slug}><ResultCard budget={prefs.budget} match={match} rank={index + 1} /></li>)}
           </ol>
         ) : (
           <div className={styles.empty}>

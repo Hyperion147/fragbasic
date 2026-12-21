@@ -1,3 +1,4 @@
+import { RegionalPrice } from "@/components/regional-price";
 import { Card } from "@/components/ui/card"
 import {
   formatConfidenceLabel,
@@ -13,8 +14,8 @@ type Props = {
 
 type SpecRow = {
   label: string
-  left: string | number
-  right: string | number
+  left: React.ReactNode
+  right: React.ReactNode
   note?: string
 }
 
@@ -115,11 +116,9 @@ export function SpecRows({ left, right }: Props) {
       right: formatValue(right.availability.india),
     },
     {
-      label: "Estimated price in India",
-      left: left.price.inr ? `Rs ${left.price.inr.toLocaleString("en-IN")}` : "N/A",
-      right: right.price.inr
-        ? `Rs ${right.price.inr.toLocaleString("en-IN")}`
-        : "N/A",
+      label: "Price",
+      left: <RegionalPrice product={`pad/${left.slug}`} inr={left.price.inr} usd={left.price.usd} />,
+      right: <RegionalPrice product={`pad/${right.slug}`} inr={right.price.inr} usd={right.price.usd} />,
     },
     {
       label: "Data confidence",
@@ -183,7 +182,7 @@ function SpecValue({
   value,
 }: {
   name: string
-  value: string | number
+  value: React.ReactNode
 }) {
   return (
     <div>

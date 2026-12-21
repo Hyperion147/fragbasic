@@ -1,3 +1,5 @@
+import { RegionalPrice } from "@/components/regional-price";
+import { indiaOffer, indiaPriceNote, storeLinks } from "@/lib/pricing/prices";
 import { EditorialNote } from "@/components/editorial-note";
 import { safeExternalUrl } from "@/lib/validation/catalog";
 import type { Metadata } from "next";
@@ -35,7 +37,6 @@ import {
     formatIemAvailability,
     formatIemDriverType,
     formatIemGame,
-    formatIemPrice,
     formatIemRating,
     formatIemScoreLabel,
     formatIemSoundSignature,
@@ -118,7 +119,7 @@ export default async function IemPage({ params }: Props) {
         },
         {
             q: `What is the price of ${fullName} in India?`,
-            a: `${fullName} costs ${formatIemPrice(iem)} and is ${formatIemAvailability(iem.buying.availability)}. Check the buying panel for current stores.`,
+            a: indiaPriceNote(`iem/${iem.slug}`, iem.buying.priceInr),
         },
         {
             q: `Should I buy ${fullName} for competitive FPS?`,
@@ -135,10 +136,7 @@ export default async function IemPage({ params }: Props) {
                     path: `/iems/${iem.slug}`,
                     image: iem.images.main,
                     brand: iem.brand,
-                    price: iem.buying.priceInr,
-                    availability: getIemSchemaAvailability(
-                        iem.buying.availability,
-                    ),
+                    ...indiaOffer(`iem/${iem.slug}`),
                     category: "gaming IEM",
                     review: {
                         name: `${fullName} review`,
@@ -170,12 +168,6 @@ export default async function IemPage({ params }: Props) {
                 >
                     <div className="min-w-0 flex flex-col justify-end">
                         <div className="flex flex-wrap gap-2">
-                            <AccentPill>
-                                Under{" "}
-                                {iem.priceTier === "under-2000"
-                                    ? "INR 2,000"
-                                    : "INR 5,000"}
-                            </AccentPill>
                             <Badge variant="outline">
                                 {formatIemSoundSignature(iem.soundSignature)}
                             </Badge>
@@ -203,19 +195,16 @@ export default async function IemPage({ params }: Props) {
 
                         <div className="mt-8 flex flex-wrap items-center gap-3">
                             <p className="mr-2 text-2xl font-semibold">
-                                {formatIemPrice(iem)}
+                                <RegionalPrice product={`iem/${iem.slug}`} inr={iem.buying.priceInr} usd={iem.buying.priceUsd} details />
                             </p>
-                            <AccentPill>
-                                {formatIemAvailability(iem.buying.availability)}
-                            </AccentPill>
                         </div>
 
                         <div className="mt-6 flex flex-wrap gap-3">
-                            {iem.buying.stores.map((store) => (
+                            {storeLinks(`iem/${iem.slug}`, iem.buying.stores).map((store) => (
                                 <StorePill
                                     key={store.label}
                                     label={store.label}
-                                    href={safeExternalUrl(store.url) ?? "#buying"}
+                                    href={store.url}
                                 />
                             ))}
                             <IconTooltip label="Open product image">
@@ -265,8 +254,8 @@ export default async function IemPage({ params }: Props) {
                             value: iem.bestFor.map(formatIemGame).join(", "),
                         },
                         {
-                            feature: "Price / availability",
-                            value: `${formatIemPrice(iem)} — ${formatIemAvailability(iem.buying.availability)}.`,
+                            feature: "Price",
+                            value: <RegionalPrice product={`iem/${iem.slug}`} inr={iem.buying.priceInr} usd={iem.buying.priceUsd} />,
                         },
                     ]}
                 />
@@ -320,48 +309,12 @@ export default async function IemPage({ params }: Props) {
     );
 }
 
-function AccentPill({ children }: { children: React.ReactNode }) {
+function StorePill({ label, href }: { label: string; href: string }) {
     return (
-        <span className="inline-flex items-center rounded-md border border-[color-mix(in_srgb,var(--iem-hover)_24%,transparent)] bg-[color-mix(in_srgb,var(--iem)_16%,transparent)] px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-iem-hover">
-            {children}
-        </span>
-    );
-}
-
-function getIemSchemaAvailability(availability: Iem["buying"]["availability"]) {
-    if (availability === "in-stock") {
-        return "InStock";
-    }
-
-    if (availability === "limited") {
-        return "LimitedAvailability";
-    }
-
-    if (availability === "import-only") {
-        return "LimitedAvailability";
-    }
-
-    return undefined;
-}
-
-function StorePill({ label, href }: { label: string; href?: string }) {
-    const className =
-        "inline-flex items-center gap-2 rounded-lg border border-transparent bg-background/65 px-4 py-2 text-sm font-semibold text-foreground shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--foreground)_7%,transparent)] transition-colors hover:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--iem-hover)_30%,transparent)]";
-
-    if (href) {
-        return (
-            <Link href={href} className={className}>
-                <PackageCheck className="size-4 text-[color:var(--iem-hover)]" />
-                {label}
-            </Link>
-        );
-    }
-
-    return (
-        <span className={className}>
+        <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-transparent bg-background/65 px-4 py-2 text-sm font-semibold text-foreground shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--foreground)_7%,transparent)] transition-colors hover:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--iem-hover)_30%,transparent)]">
             <PackageCheck className="size-4 text-[color:var(--iem-hover)]" />
             {label}
-        </span>
+        </a>
     );
 }
 
@@ -850,11 +803,11 @@ function BuyingCard({ iem }: { iem: Iem }) {
             <SectionKicker icon={CircleDollarSign} label="Buying info" />
             <div className="mt-6 space-y-3">
                 <InfoRow
-                    label="Price in India"
-                    value={`${formatIemPrice(iem)} approx`}
+                    label="Price"
+                    value={<RegionalPrice product={`iem/${iem.slug}`} inr={iem.buying.priceInr} usd={iem.buying.priceUsd} details />}
                 />
                 <InfoRow
-                    label="Availability"
+                    label="Catalog availability"
                     value={formatIemAvailability(iem.buying.availability)}
                 />
                 <InfoRow
@@ -867,8 +820,8 @@ function BuyingCard({ iem }: { iem: Iem }) {
                 />
             </div>
             <div className="mt-6 flex flex-wrap gap-2">
-                {iem.buying.stores.map((store) => (
-                    <AccentPill key={store.label}>{store.label}</AccentPill>
+                {storeLinks(`iem/${iem.slug}`, iem.buying.stores).map((store) => (
+                    <StorePill key={store.label} label={store.label} href={store.url} />
                 ))}
             </div>
         </section>

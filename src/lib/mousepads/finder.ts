@@ -1,3 +1,4 @@
+import { indiaPrice } from "@/lib/pricing/prices";
 import { getCalibratedFeel } from "./calibration";
 import { getMousepadSpeedControlPosition } from "./visuals";
 import type { Mousepad, MousepadGame, MousepadSurface, MousepadTexture, Sensitivity } from "@/types/mousepad";
@@ -105,7 +106,7 @@ export function findMousepads(pads: readonly Mousepad[], prefs: FinderPreference
     !prefs.invalidBudget &&
     (prefs.surface === "any" || pad.surface === prefs.surface) &&
     (!prefs.available || pad.availability.india === "available") &&
-    (prefs.budget === null || (pad.price.inr !== undefined && pad.price.inr > 0 && pad.price.inr <= prefs.budget))
+    (prefs.budget === null || (indiaPrice(`pad/${pad.slug}`, pad.price.inr) ?? Infinity) <= prefs.budget)
   );
   const ranked = eligible.map((pad) => scorePad(pad, prefs)).sort((a, b) =>
     b.score - a.score || a.distance - b.distance || a.pad.slug.localeCompare(b.pad.slug, "en")

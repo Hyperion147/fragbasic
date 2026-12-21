@@ -1,5 +1,7 @@
 "use client";
 
+import { RegionalPrice, useCountry } from "@/components/regional-price";
+import { getPrice, indiaTier } from "@/lib/pricing/prices";
 import { useCallback, useMemo, useState } from "react";
 import Image from "@/components/optimized-image";
 import Link from "next/link";
@@ -39,7 +41,6 @@ import {
 } from "@/components/ui/sheet";
 import {
   formatIemDriverType,
-  formatIemPrice,
   formatIemSoundSignature,
   getIemFullName,
   getIemScoreTone,
@@ -94,7 +95,7 @@ export function IemBrowser({
   );
   const priceTiers = useMemo(
     () =>
-      Array.from(new Set(iems.map((iem) => iem.priceTier))).sort(
+      Array.from(new Set(iems.map(indiaTier))).sort(
         (left, right) => priceTierOrder[left] - priceTierOrder[right],
       ),
     [iems],
@@ -104,6 +105,7 @@ export function IemBrowser({
     [latestAddedSlugs],
   );
 
+  const country = useCountry();
   const filteredIems = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
 
@@ -117,7 +119,7 @@ export function IemBrowser({
           return false;
         }
 
-        if (price !== allFilterValue && iem.priceTier !== price) {
+        if (price !== allFilterValue && indiaTier(iem) !== price) {
           return false;
         }
 
@@ -147,12 +149,16 @@ export function IemBrowser({
         }
 
         if (sort === "price") {
-          return (left.buying.priceInr ?? 999999) - (right.buying.priceInr ?? 999999);
+          const a = getPrice(`iem/${left.slug}`, country);
+          const b = getPrice(`iem/${right.slug}`, country);
+          const local = Number(b?.market === country) - Number(a?.market === country);
+          return local || (a?.currency ?? "ZZZ").localeCompare(b?.currency ?? "ZZZ")
+            || (a?.amount ?? left.buying.priceInr ?? Infinity) - (b?.amount ?? right.buying.priceInr ?? Infinity);
         }
 
         return right.ratings.fragbasic - left.ratings.fragbasic;
       });
-  }, [brand, iems, price, query, signature, sort]);
+  }, [brand, country, iems, price, query, signature, sort]);
 
   const isDefaultBrowse =
     !query.trim() &&
@@ -389,7 +395,7 @@ export function IemBrowser({
                 <TableHeadLabel
                   icon={<CircleDollarSign className="size-3.5" />}
                   label="Price"
-                  tooltip="Approximate India or global price band"
+                  tooltip="Store price or labeled reference price"
                 />
               </th>
               <th className="text-right">
@@ -480,10 +486,7 @@ function IemTableRow({
       </td>
       <td>
         <div className="space-y-1">
-          <p className="font-medium text-foreground">{formatIemPrice(iem)}</p>
-          <p className="text-xs text-muted-foreground">
-            {iem.priceTier.replace("-", " ")}
-          </p>
+          <p className="font-medium text-foreground"><RegionalPrice product={`iem/${iem.slug}`} inr={iem.buying.priceInr} usd={iem.buying.priceUsd} /></p>
         </div>
       </td>
       <td className="text-right">
@@ -550,7 +553,7 @@ function IemFilterControls({
       />
 
       <FilterSelect
-        label="Price"
+        label="India price tier"
         value={price}
         onValueChange={(next) => updatePrice(next as PriceFilter)}
         options={[
