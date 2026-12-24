@@ -43,6 +43,7 @@ import {
     getIemFullName,
     getIemScoreTone,
 } from "@/lib/iems";
+import { formatAvoidIfList } from "@/lib/iems/copy";
 import { AddIemToCompareButton } from "@/components/compare/add-to-compare-button";
 import { SimilarIems } from "@/components/iems/similar-iems";
 import { getSimilarIems } from "@/lib/iems/similar";
@@ -122,7 +123,7 @@ export default async function IemPage({ params }: Props) {
         },
         {
             q: `What does ${fullName} sound like?`,
-            a: `${fullName} uses a ${formatIemDriverType(iem.driverType)} driver with a ${formatIemSoundSignature(iem.soundSignature).toLowerCase()} tuning. ${iem.communitySummary}`,
+            a: `${fullName} uses a ${formatIemDriverType(iem.driverType)} driver with a ${formatIemSoundSignature(iem.soundSignature)} tuning. ${iem.communitySummary}`,
         },
         {
             q: `What is the price of ${fullName} in India?`,
@@ -130,7 +131,7 @@ export default async function IemPage({ params }: Props) {
         },
         {
             q: `Should I buy ${fullName} for competitive FPS?`,
-            a: `${iem.officialReview.verdict} Avoid it if you need ${iem.avoidIf.slice(0, 2).join("; ") || "a different fit or tuning"}.`,
+            a: `${iem.officialReview.verdict} Avoid it if you need ${formatAvoidIfList(iem.avoidIf)}.`,
         },
     ];
 
@@ -250,7 +251,7 @@ export default async function IemPage({ params }: Props) {
             <div className="page-section space-y-6">
                 <AiDefinition
                     heading={`What is ${fullName}?`}
-                    definition={`${fullName} is a ${formatIemDriverType(iem.driverType)} IEM with a ${formatIemSoundSignature(iem.soundSignature).toLowerCase()} signature for FPS. ${iem.subtitle} ${iem.communitySummary}`}
+                    definition={`${fullName} is a ${formatIemDriverType(iem.driverType)} IEM with a ${formatIemSoundSignature(iem.soundSignature)} signature for FPS. ${iem.communitySummary}`}
                     bottomLine={`${iem.officialReview.verdict} Best for ${iem.bestFor.slice(0, 3).map(formatIemGame).join(", ")}.`}
                 />
                 <AiSpecTable
