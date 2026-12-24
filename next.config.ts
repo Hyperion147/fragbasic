@@ -20,7 +20,33 @@ function getSupabaseImageHostname(): string | null {
 
 const supabaseImageHostname = getSupabaseImageHostname();
 
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+  },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  {
+    key: "Strict-Transport-Security",
+    value: "max-age=63072000; includeSubDomains; preload",
+  },
+  {
+    key: "Content-Security-Policy",
+    value:
+      "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
+  },
+];
+
+const privateNoStoreHeaders = [
+  { key: "Cache-Control", value: "private, no-store" },
+  { key: "X-Robots-Tag", value: "noindex, nofollow" },
+];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   experimental: {
     // Prerendering opens a database query per page. The catalog runs on a
     // pooled remote Postgres connection, so cap build concurrency to avoid
@@ -74,6 +100,38 @@ const nextConfig: NextConfig = {
         has: [{ type: "host", value: "www.fragbasic.fun" }],
         destination: "https://fragbasic.fun/:path*",
         permanent: true,
+      },
+    ];
+  },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: securityHeaders,
+      },
+      {
+        source: "/cms67",
+        headers: privateNoStoreHeaders,
+      },
+      {
+        source: "/cms67/:path*",
+        headers: privateNoStoreHeaders,
+      },
+      {
+        source: "/api/admin/:path*",
+        headers: privateNoStoreHeaders,
+      },
+      {
+        source: "/api/auth/:path*",
+        headers: privateNoStoreHeaders,
+      },
+      {
+        source: "/account",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      {
+        source: "/account/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
     ];
   },

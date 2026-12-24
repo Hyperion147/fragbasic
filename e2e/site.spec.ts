@@ -71,6 +71,27 @@ test("canonical host redirect, private indexing and missing pages @http-only", a
   }
 });
 
+test("website responses include baseline HTTP security headers and private route directives @http-only", async ({ request }) => {
+  const home = await request.get("/");
+  expect(home.status()).toBe(200);
+  const homeHeaders = home.headers();
+  expect(homeHeaders["x-content-type-options"]).toBe("nosniff");
+  expect(homeHeaders["x-frame-options"]).toBe("DENY");
+  expect(homeHeaders["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+  expect(homeHeaders["permissions-policy"]).toContain("camera=()");
+  expect(homeHeaders["cross-origin-opener-policy"]).toBe("same-origin");
+  expect(homeHeaders["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(homeHeaders["x-powered-by"]).toBeUndefined();
+
+  for (const privatePath of ["/cms67", "/account", "/api/admin/me"]) {
+    const res = await request.get(privatePath);
+    const headers = res.headers();
+    expect(headers["cache-control"], privatePath).toContain("private");
+    expect(headers["cache-control"], privatePath).toContain("no-store");
+    expect(headers["x-robots-tag"], privatePath).toBe("noindex, nofollow");
+  }
+});
+
 
 test("reduced-motion preferences are respected", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
