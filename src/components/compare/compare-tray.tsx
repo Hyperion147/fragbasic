@@ -28,8 +28,15 @@ export function CompareTray() {
     limit: IEM_COMPARE_LIMIT,
   });
 
-  const showPads = pads.selectedSlugs.length > 0 && !pathname.startsWith("/iems");
-  const showIems = iems.selectedSlugs.length > 0 && pathname.startsWith("/iems");
+  const onCompareTool =
+    pathname === "/mousepads/compare" ||
+    pathname.startsWith("/mousepads/compare/universal") ||
+    pathname.startsWith("/iems/compare") ||
+    pathname.startsWith("/accessories/mouse-skates/compare");
+  const showPads =
+    pads.selectedSlugs.length > 0 && !pathname.startsWith("/iems") && !onCompareTool;
+  const showIems =
+    iems.selectedSlugs.length > 0 && pathname.startsWith("/iems") && !onCompareTool;
   if (!showPads && !showIems) return null;
 
   if (showIems) {
