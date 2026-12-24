@@ -351,7 +351,8 @@ export function IemBrowser({
         </section>
       ) : null}
 
-      <div role="region" aria-label="IEM specifications" tabIndex={0} className="data-scroll-container overflow-x-auto bg-card/35 shadow-[inset_0_1px_0_color-mix(in_srgb,var(--foreground)_5%,transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <p className="mb-2 text-xs text-muted-foreground md:hidden">Swipe sideways to see every column.</p>
+      <div role="region" aria-label="IEM specifications" tabIndex={0} className="data-scroll-container overflow-x-auto bg-card/35 shadow-[inset_0_1px_0_color-mix(in_srgb,var(--foreground)_5%,transparent)] [scrollbar-width:thin]">
         <table className="data-table min-w-[1180px]">
           <thead>
             <tr>
