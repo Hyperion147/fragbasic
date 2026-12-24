@@ -1,10 +1,19 @@
 "use client";
 
-import Link from "next/link";
 import { FormEvent, useState } from "react";
 
+import { CmsFormActions } from "@/components/cms67/cms-form-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import type { GuideWriteInput } from "@/schemas/guide";
 import { lines, text } from "./editor-fields";
 
@@ -205,20 +214,24 @@ export function GuideEditor({
             disabled={pending}
           />
         </label>
-        <label className="space-y-2 text-sm">
-          <span className="font-medium">Status</span>
-          <select
-            className="h-10 w-full rounded-md bg-background/88 px-3 text-sm"
+        <div className="space-y-2 text-sm">
+          <Label htmlFor="guide-status">Status</Label>
+          <Select
             value={status}
-            onChange={(event) =>
-              setStatus(event.target.value as GuideWriteInput["status"])
+            onValueChange={(value) =>
+              setStatus(value as GuideWriteInput["status"])
             }
             disabled={pending}
           >
-            <option value="draft">Draft</option>
-            <option value="published">Published</option>
-          </select>
-        </label>
+            <SelectTrigger id="guide-status" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="draft">Draft</SelectItem>
+              <SelectItem value="published">Published</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
@@ -247,8 +260,7 @@ export function GuideEditor({
 
       <label className="space-y-2 text-sm">
         <span className="font-medium">Description</span>
-        <textarea
-          className="min-h-20 w-full rounded-md bg-background/88 p-3 text-sm shadow-sm outline-none"
+        <Textarea
           value={description}
           onChange={(event) => setDescription(event.target.value)}
           disabled={pending}
@@ -260,8 +272,8 @@ export function GuideEditor({
 
       <label className="space-y-2 text-sm">
         <span className="font-medium">Intro</span>
-        <textarea
-          className="min-h-28 w-full rounded-md bg-background/88 p-3 text-sm shadow-sm outline-none"
+        <Textarea
+          className="min-h-28"
           value={intro}
           onChange={(event) => setIntro(event.target.value)}
           disabled={pending}
@@ -314,8 +326,8 @@ export function GuideEditor({
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="space-y-2 text-sm">
                     <span className="font-medium">Paragraphs</span>
-                    <textarea
-                      className="min-h-32 w-full rounded-md bg-background/88 p-3 text-sm shadow-sm outline-none"
+                    <Textarea
+                      className="min-h-32"
                       value={section.paragraphs}
                       onChange={(event) =>
                         updateSection(index, {
@@ -330,8 +342,8 @@ export function GuideEditor({
                   </label>
                   <label className="space-y-2 text-sm">
                     <span className="font-medium">Bullets (optional)</span>
-                    <textarea
-                      className="min-h-32 w-full rounded-md bg-background/88 p-3 text-sm shadow-sm outline-none"
+                    <Textarea
+                      className="min-h-32"
                       value={section.bullets}
                       onChange={(event) =>
                         updateSection(index, { bullets: event.target.value })
@@ -368,8 +380,8 @@ export function GuideEditor({
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="space-y-2 text-sm">
           <span className="font-medium">Key takeaways</span>
-          <textarea
-            className="min-h-32 w-full rounded-md bg-background/88 p-3 text-sm shadow-sm outline-none"
+          <Textarea
+            className="min-h-32"
             value={takeaways}
             onChange={(event) => setTakeaways(event.target.value)}
             disabled={pending}
@@ -380,8 +392,8 @@ export function GuideEditor({
         </label>
         <label className="space-y-2 text-sm">
           <span className="font-medium">Related pad slugs</span>
-          <textarea
-            className="min-h-32 w-full rounded-md bg-background/88 p-3 font-mono text-xs leading-5 shadow-sm outline-none"
+          <Textarea
+            className="min-h-32 font-mono text-xs leading-5"
             value={relatedPadSlugs}
             onChange={(event) => setRelatedPadSlugs(event.target.value)}
             spellCheck={false}
@@ -393,20 +405,18 @@ export function GuideEditor({
         </label>
       </div>
 
-      {message || error ? (
-        <p className="text-sm text-destructive" role="alert">
-          {message ?? error}
-        </p>
-      ) : null}
-
-      <div className="flex justify-end gap-2">
-        <Button type="button" variant="outline" asChild>
-          <Link href="/cms67/guides">Cancel</Link>
-        </Button>
-        <Button type="submit" disabled={pending}>
-          {pending ? "Saving..." : submitLabel}
-        </Button>
-      </div>
+      <CmsFormActions
+        cancelHref="/cms67/guides"
+        submitLabel={submitLabel}
+        pending={pending}
+        extra={
+          message || error ? (
+            <p className="text-sm text-destructive" role="alert">
+              {message ?? error}
+            </p>
+          ) : null
+        }
+      />
     </form>
   );
 }
