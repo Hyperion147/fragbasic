@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-
 export type NextStepLink = {
   label: string;
   href: string;
@@ -38,24 +36,5 @@ export function NextSteps({
         ))}
       </div>
     </section>
-  );
-}
-
-export function NextStepsActions({
-  primaryHref,
-  primaryLabel,
-}: {
-  primaryHref: string;
-  primaryLabel: string;
-}) {
-  return (
-    <div className="mt-6">
-      <Button asChild>
-        <Link href={primaryHref}>
-          {primaryLabel}
-          <ArrowRight className="size-4" />
-        </Link>
-      </Button>
-    </div>
   );
 }
