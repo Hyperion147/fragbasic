@@ -49,6 +49,8 @@ import { NextSteps } from "@/components/next-steps";
 import { SimilarIems } from "@/components/iems/similar-iems";
 import { getSimilarIems } from "@/lib/iems/similar";
 import { getPublicIemBySlug, getPublicIemSlugs, getPublicIems } from "@/server/catalog/iems";
+import { WhereToBuy } from "@/components/affiliates/where-to-buy";
+import { listActiveOffersForProduct } from "@/server/affiliates/repo";
 import {
     buildFaqJsonLd,
     buildMetadata,
@@ -107,9 +109,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function IemPage({ params }: Props) {
     const { slug } = await params;
-    const [iem, catalog] = await Promise.all([
+    const [iem, catalog, offers] = await Promise.all([
         getPublicIemBySlug(slug),
         getPublicIems(),
+        listActiveOffersForProduct("iem", slug),
     ]);
 
     if (!iem) {
@@ -275,6 +278,7 @@ export default async function IemPage({ params }: Props) {
                     ]}
                 />
                 <AiFaq items={iemFaqs} />
+                <WhereToBuy offers={offers} />
                 <Disclosure title="Quick verdict" defaultOpen>
                     <ScorePanel iem={iem} />
                 </Disclosure>

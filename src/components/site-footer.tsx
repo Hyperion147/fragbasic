@@ -43,6 +43,7 @@ const footerGroups = [
                 href: "https://forms.gle/5b1QejGptx63eQHw9",
             },
             { label: "Editorial policy & disclosures", href: "/editorial-policy" },
+            { label: "Affiliate disclosure", href: "/disclosure" },
             { label: "Follow on X", href: "https://x.com/suryansu87" },
         ],
     },

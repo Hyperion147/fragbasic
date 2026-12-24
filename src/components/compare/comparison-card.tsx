@@ -7,19 +7,22 @@ import type { MousepadComparison } from "@/types/comparison";
 import { comparePads } from "@/lib/compare";
 import { formatFeelLabel } from "@/lib/mousepads";
 import type { Mousepad } from "@/types/mousepad";
+import { CheckPriceButton } from "@/components/affiliates/check-price-button";
+import { affiliateProductKey, type AffiliateOfferMap } from "@/lib/affiliates/types";
 
 type Props = {
     comparison: MousepadComparison;
     left: Mousepad;
     right: Mousepad;
+    offersByProduct?: AffiliateOfferMap;
 };
 
-export function ComparisonCard({ comparison, left, right }: Props) {
+export function ComparisonCard({ comparison, left, right, offersByProduct = {} }: Props) {
     const [first, second] = comparePads([left, right]).displayPads;
 
     return (
-        <Link href={`/mousepads/compare/${comparison.slug}`} className="h-full">
-            <Card className="group h-full border-border bg-card/95 p-5 transition-all duration-200 hover:border-primary/45 hover:shadow-lg hover:shadow-black/10">
+        <Card className="group h-full border-border bg-card/95 p-5 transition-all duration-200 hover:border-primary/45 hover:shadow-lg hover:shadow-black/10">
+            <Link href={`/mousepads/compare/${comparison.slug}`} className="block">
                 <div className="mb-4 flex flex-wrap items-center gap-2">
                     <Badge className="text-black">Published matchup</Badge>
                     <Badge variant="outline">{comparison.tags[0]}</Badge>
@@ -52,22 +55,27 @@ export function ComparisonCard({ comparison, left, right }: Props) {
                 <p className="text-sm leading-6 text-muted-foreground">
                     {comparison.excerpt}
                 </p>
+            </Link>
 
-                <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
-                    <div className="flex flex-wrap gap-2">
-                        {comparison.tags.map((tag) => (
-                            <Badge key={tag} variant="outline">
-                                {tag}
-                            </Badge>
-                        ))}
-                    </div>
-                    <span className="inline-flex items-center gap-2 font-medium text-foreground">
-                        Open comparison
-                        <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-                    </span>
+            <div className="mt-4 flex flex-wrap gap-2">
+                <CheckPriceButton offers={offersByProduct[affiliateProductKey("mousepad", left.slug)]} />
+                <CheckPriceButton offers={offersByProduct[affiliateProductKey("mousepad", right.slug)]} />
+            </div>
+
+            <div className="mt-4 flex items-center justify-between gap-3 text-sm text-muted-foreground">
+                <div className="flex flex-wrap gap-2">
+                    {comparison.tags.map((tag) => (
+                        <Badge key={tag} variant="outline">
+                            {tag}
+                        </Badge>
+                    ))}
                 </div>
-            </Card>
-        </Link>
+                <Link href={`/mousepads/compare/${comparison.slug}`} className="inline-flex items-center gap-2 font-medium text-foreground">
+                    Open comparison
+                    <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+                </Link>
+            </div>
+        </Card>
     );
 }
 

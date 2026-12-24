@@ -30,6 +30,10 @@ import {
     getPublicBestPageSlugs,
 } from "@/server/catalog/best-pages";
 import { getPublicPads } from "@/server/catalog/pads";
+import { CheckPriceButton } from "@/components/affiliates/check-price-button";
+import { listActiveOffersByType } from "@/server/affiliates/repo";
+import { affiliateProductKey } from "@/lib/affiliates/types";
+import type { PublicAffiliateOffer } from "@/lib/affiliates/types";
 
 export const revalidate = 300;
 
@@ -83,7 +87,11 @@ export default async function BestMousepadsPage({ params }: Props) {
         notFound();
     }
 
-    const picks = getBestPagePicks(page, await getPublicPads());
+    const [pads, offersByProduct] = await Promise.all([
+        getPublicPads(),
+        listActiveOffersByType("mousepad"),
+    ]);
+    const picks = getBestPagePicks(page, pads);
     const topPick = picks[0]?.mousepad;
     const bestFaqs = getBestFaqs(page.title, page.badge, page.thesis);
 
@@ -227,7 +235,12 @@ export default async function BestMousepadsPage({ params }: Props) {
 
                 <div className="mt-10 soft-panel">
                     {picks.map((pick, index) => (
-                        <PickRow key={pick.slug} pick={pick} index={index} />
+                        <PickRow
+                            key={pick.slug}
+                            pick={pick}
+                            index={index}
+                            offers={offersByProduct[affiliateProductKey("mousepad", pick.slug)]}
+                        />
                     ))}
                 </div>
             </section>
@@ -270,9 +283,11 @@ export default async function BestMousepadsPage({ params }: Props) {
 function PickRow({
     pick,
     index,
+    offers,
 }: {
     pick: ReturnType<typeof getBestPagePicks>[number];
     index: number;
+    offers?: PublicAffiliateOffer[];
 }) {
     const pad = pick.mousepad;
 
@@ -321,6 +336,9 @@ function PickRow({
                     <span className="font-semibold">Best for: </span>
                     {pick.bestFor}
                 </p>
+                <div className="mt-3">
+                    <CheckPriceButton offers={offers} />
+                </div>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">

@@ -23,6 +23,8 @@ import {
   getPublicComparisonSlugs,
 } from "@/server/catalog/comparisons";
 import { comparePads, getCompareFaqs } from "@/lib/compare";
+import { CheckPriceButton } from "@/components/affiliates/check-price-button";
+import { listActiveOffersForProduct } from "@/server/affiliates/repo";
 
 export const revalidate = 300;
 
@@ -83,6 +85,10 @@ export default async function ComparePage({ params }: PageProps) {
   const { comparison, left, right } = comparisonData;
   const result = comparePads([left, right]);
   const faqs = getCompareFaqs(left, right, result);
+  const [leftOffers, rightOffers] = await Promise.all([
+    listActiveOffersForProduct("mousepad", left.slug),
+    listActiveOffersForProduct("mousepad", right.slug),
+  ]);
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -102,6 +108,10 @@ export default async function ComparePage({ params }: PageProps) {
       <div className="page-section space-y-6">
         <Disclosure title="Product faceoff" defaultOpen>
           <ProductFaceoff left={result.displayPads[0]} right={result.displayPads[1]} />
+          <div className="mt-4 flex flex-wrap gap-3">
+            <CheckPriceButton offers={result.displayPads[0].slug === left.slug ? leftOffers : rightOffers} />
+            <CheckPriceButton offers={result.displayPads[1].slug === left.slug ? leftOffers : rightOffers} />
+          </div>
         </Disclosure>
         <Disclosure title="Feel radar" defaultOpen>
           <CompareFeelRadar left={left} right={right} />

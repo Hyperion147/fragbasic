@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
       // Let crawlers see the CMS noindex directive. APIs are not search pages.
-      disallow: ["/api/"],
+      disallow: ["/api/", "/go"],
     }],
     sitemap: `${siteUrl}/sitemap.xml`,
     host: new URL(siteUrl).hostname,

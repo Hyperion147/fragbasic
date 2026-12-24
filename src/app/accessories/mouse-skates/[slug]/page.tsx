@@ -48,6 +48,8 @@ import {
   getPublicMouseSkateSlugs,
   getPublicMouseSkates,
 } from "@/server/catalog/accessories";
+import { WhereToBuy } from "@/components/affiliates/where-to-buy";
+import { listActiveOffersForProduct } from "@/server/affiliates/repo";
 import type {
   MouseSkate,
   MouseSkatePerformanceProfile,
@@ -122,9 +124,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function MouseSkatePage({ params }: Props) {
   const { slug } = await params;
-  const [skate, allSkates] = await Promise.all([
+  const [skate, allSkates, offers] = await Promise.all([
     getPublicMouseSkateBySlug(slug),
     getPublicMouseSkates(),
+    listActiveOffersForProduct("skate", slug),
   ]);
 
   if (!skate) {
@@ -213,6 +216,7 @@ export default async function MouseSkatePage({ params }: Props) {
       </section>
 
       <div className="mx-auto max-w-7xl space-y-8 px-4 py-7 md:px-6 md:py-9 lg:px-8">
+        <WhereToBuy offers={offers} />
         {/* Section 1: Performance Characteristics & Evidence */}
         <section aria-labelledby="performance-evidence-heading" className="space-y-4">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
