@@ -11,6 +11,20 @@ import {
   type DisposableDatabaseTarget,
 } from "./disposable-test-db";
 
+const ALL_PUBLIC_TABLES = [
+  "accounts",
+  "best_pages",
+  "comparisons",
+  "gear_models",
+  "glasspads",
+  "guides",
+  "iems",
+  "mouse_skates",
+  "mousepads",
+  "setup_items",
+  "setups",
+] as const;
+
 const CATALOG_TABLES = [
   "best_pages",
   "comparisons",
@@ -177,8 +191,9 @@ async function assertLockedDownPosture(
     existingDraftIemId?: string;
   },
 ) {
-  // 1. Verify RLS is enabled (not forced) and no client policies exist on catalog tables.
-  const rlsRows = await sql<
+  // 1. Verify RLS is enabled on EVERY table in schema public (all 11 tables),
+  //    not forced, and no client policies exist on catalog tables.
+  const allPublicRlsRows = await sql<
     {
       relname: string;
       relrowsecurity: boolean;
@@ -189,11 +204,11 @@ async function assertLockedDownPosture(
     from pg_class c
     join pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'public'
-      and c.relname = any(${[...CATALOG_TABLES]})
+      and c.relkind in ('r', 'p')
     order by c.relname
   `;
-  expect(rlsRows).toEqual(
-    CATALOG_TABLES.map((relname) => ({
+  expect(allPublicRlsRows).toEqual(
+    ALL_PUBLIC_TABLES.map((relname) => ({
       relname,
       relrowsecurity: true,
       relforcerowsecurity: false,
@@ -492,10 +507,15 @@ test.skipIf(!isDbTestConfigured)(
         `;
       }
 
-      // Establish permissive pre-0002 grants simulating Supabase defaults + inherited PUBLIC grants.
+      // Establish permissive pre-0002/0003 state simulating Supabase defaults + inherited PUBLIC grants
+      // AND RLS disabled across all public tables (catalog + account).
       // Specifically revoke direct anon/authenticated grants on public.iems while leaving PUBLIC
-      // granted so inherited PUBLIC access is independently proven before and after 0002.
+      // granted so inherited PUBLIC access is independently proven before and after migration.
       await upgradeClient.unsafe(`
+        ALTER TABLE public.accounts DISABLE ROW LEVEL SECURITY;
+        ALTER TABLE public.setups DISABLE ROW LEVEL SECURITY;
+        ALTER TABLE public.setup_items DISABLE ROW LEVEL SECURITY;
+        ALTER TABLE public.gear_models DISABLE ROW LEVEL SECURITY;
         GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO PUBLIC, anon, authenticated;
         REVOKE ALL PRIVILEGES ON TABLE public.iems FROM anon, authenticated;
         GRANT EXECUTE ON FUNCTION public.create_account_for_auth_user() TO PUBLIC, anon, authenticated;
@@ -574,7 +594,7 @@ test.skipIf(!isDbTestConfigured)(
       const applied = await upgradeClient<{ count: string }[]>`
         select count(*)::text as count from drizzle.__drizzle_migrations
       `;
-      expect(Number(applied[0]?.count)).toBe(3);
+      expect(Number(applied[0]?.count)).toBe(4);
 
       // AFTER 0002: verify all permissive direct + inherited PUBLIC grants are gone,
       // draft rows are unreadable to anon/authenticated, account RLS & trigger still work.

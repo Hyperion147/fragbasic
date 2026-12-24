@@ -39,11 +39,23 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                 }
 
                 const { email, password } = parsed.data;
+                const { adminLoginRateLimiter } = await import(
+                    "@/server/rate-limit"
+                );
+                const emailKey = `email:${email.toLowerCase()}`;
+                if (!adminLoginRateLimiter.check(emailKey).allowed) {
+                    return null;
+                }
+
                 const emailOk =
                     email.toLowerCase() === creds.email.toLowerCase();
                 const passOk = await bcrypt.compare(password, creds.hash);
-                if (!emailOk || !passOk) return null;
+                if (!emailOk || !passOk) {
+                    adminLoginRateLimiter.recordFailure(emailKey);
+                    return null;
+                }
 
+                adminLoginRateLimiter.reset(emailKey);
                 return {
                     id: "admin",
                     email: creds.email,
@@ -55,6 +67,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
     session: {
         strategy: "jwt",
+        maxAge: 60 * 60 * 12,
     },
     pages: {},
     callbacks: {

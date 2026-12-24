@@ -180,12 +180,14 @@ const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
       .filter(Boolean)
       .join("\n");
 
+  const safeId = id.replace(/[^a-zA-Z0-9_-]/g, "");
   const css = Object.entries(THEMES)
     .map(
       ([theme, prefix]) =>
-        `${prefix} [data-chart=${id}] {\n${generateCssVars(theme as keyof typeof THEMES)}\n}`,
+        `${prefix} [data-chart=${safeId}] {\n${generateCssVars(theme as keyof typeof THEMES)}\n}`,
     )
-    .join("\n");
+    .join("\n")
+    .replace(/</g, "\\3c ");
 
   return <style dangerouslySetInnerHTML={{ __html: css }} />;
 };

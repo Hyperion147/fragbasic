@@ -15,6 +15,7 @@
     "db:studio": "drizzle-kit studio",
     "db:snapshot": "tsx --env-file-if-exists=.env src/db/snapshot.ts",
     "db:check": "tsx --env-file-if-exists=.env src/db/check.ts",
+    "db:check:rls": "tsx --env-file-if-exists=.env scripts/check-rls.ts",
     "skates:validate": "tsx scripts/import-mouse-skates.ts --validate",
     "skates:import:dry-run": "tsx scripts/import-mouse-skates.ts --dry-run",
     "skates:import:apply": "tsx scripts/import-mouse-skates.ts --apply",

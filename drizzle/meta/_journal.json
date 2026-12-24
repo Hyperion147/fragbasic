@@ -22,6 +22,13 @@
       "when": 1797360893222,
       "tag": "0002_lockdown_catalog_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798026427488,
+      "tag": "0003_enforce_all_tables_rls",
+      "breakpoints": true
     }
   ]
 }
