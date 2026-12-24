@@ -112,7 +112,12 @@ export function IemCompare({ iems }: Props) {
   };
 
   if (!left || !right) {
-    return null;
+    return (
+      <p className="rounded-lg border border-border bg-card/70 px-4 py-5 text-sm text-muted-foreground">
+        Compare needs two published IEMs. Add another IEM to the catalog, then
+        pick a pair here.
+      </p>
+    );
   }
 
   return (
