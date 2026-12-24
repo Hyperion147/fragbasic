@@ -175,7 +175,7 @@ export default async function IemPage({ params }: Props) {
                     id="overview"
                     className="grid w-full gap-8 px-4 py-8 md:px-6 md:py-10 lg:grid-cols-[minmax(0,0.92fr)_minmax(360px,0.88fr)] lg:px-8 xl:px-10"
                 >
-                    <div className="min-w-0 flex flex-col justify-end">
+                    <div className="order-2 min-w-0 flex flex-col justify-end lg:order-1">
                         <div className="flex flex-wrap gap-2">
                             <Badge variant="outline">
                                 {formatIemSoundSignature(iem.soundSignature)}
@@ -235,7 +235,7 @@ export default async function IemPage({ params }: Props) {
                         </div>
                     </div>
 
-                    <div className="relative min-h-[360px] min-w-0 overflow-hidden rounded-xl soft-panel lg:min-h-[500px]">
+                    <div className="relative order-1 min-h-[360px] min-w-0 overflow-hidden rounded-xl soft-panel lg:order-2 lg:min-h-[500px]">
                         <Image
                             src={iem.images.main}
                             alt={getIemFullName(iem)}

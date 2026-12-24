@@ -150,7 +150,7 @@ export default async function MousepadPage({ params }: PageProps) {
       <section className="border-b border-border bg-background">
         <div className="page-hero">
           <div className="mx-auto max-w-7xl grid gap-8 md:grid-cols-[1.05fr_0.95fr]">
-            <div className="space-y-6">
+            <div className="order-2 space-y-6 md:order-1">
               <SiteBreadcrumbs
                 items={[
                   { label: "Home", href: "/" },
@@ -246,7 +246,7 @@ export default async function MousepadPage({ params }: PageProps) {
               </div>
             </div>
 
-            <Card className="overflow-hidden border-border bg-card/95 p-5 shadow-lg shadow-black/10">
+            <Card className="order-1 overflow-hidden border-border bg-card/95 p-5 shadow-lg shadow-black/10 md:order-2">
               <MousepadImageGallery
                 brand={pad.brand}
                 name={pad.name}
