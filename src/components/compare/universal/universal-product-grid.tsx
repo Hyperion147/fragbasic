@@ -11,6 +11,7 @@ import {
     getDefaultColorway,
     getMousepadFullName,
 } from "@/lib/mousepads";
+import { getBrandName } from "@/lib/brands";
 import { getPadUseCaseSummary } from "@/lib/compare";
 import { formatSize } from "@/lib/utils/format";
 import type { Mousepad } from "@/types/mousepad";
@@ -49,7 +50,7 @@ export function UniversalProductGrid({ mousepads }: Props) {
                                 {mousepad.name}
                             </CardTitle>
                             <p className="text-xs text-muted-foreground sm:text-sm">
-                                {mousepad.brand}
+                                {getBrandName(mousepad.brand)}
                             </p>
                         </CardHeader>
 

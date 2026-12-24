@@ -21,9 +21,11 @@ import { AiDefinition, AiFaq, AiSpecTable } from "@/components/seo/ai-blocks"
 import { SiteBreadcrumbs } from "@/components/site-breadcrumbs"
 
 import { getRelatedComparisons } from "@/lib/comparisons"
+import { getBrandName } from "@/lib/brands"
 import {
   formatEnvironmentLabel,
   formatFeelLabel,
+  getMousepadFullName,
 } from "@/lib/mousepads"
 import { formatControlPhrase, formatValue } from "@/lib/utils/format"
 import { Card } from "@/components/ui/card"
@@ -74,7 +76,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   return buildMetadata({
-    title: `${pad.brand} ${pad.name} Review & Specs`,
+    title: `${getMousepadFullName(pad)} Review & Specs`,
     description: pad.communityConsensus.summary,
     path: `/mousepads/${pad.slug}`,
     keywords: [
@@ -172,11 +174,11 @@ export default async function MousepadPage({ params }: PageProps) {
 
               <div>
                 <p className="compact-label">
-                  {pad.brand}
+                  {getBrandName(pad.brand)}
                 </p>
 
                 <h1 className="page-title mt-3 max-w-4xl">
-                  {pad.brand} {pad.name}
+                  {getMousepadFullName(pad)}
                 </h1>
 <EditorialNote createdAt={pad.createdAt} updatedAt={pad.updatedAt} tested={pad.personal.tested} confidence={pad.feel.ratingConfidence} />
 
@@ -257,12 +259,12 @@ export default async function MousepadPage({ params }: PageProps) {
       <div className="page-section">
         <div className="mx-auto max-w-7xl space-y-6">
           <AiDefinition
-            heading={`What is ${pad.brand} ${pad.name}?`}
+            heading={`What is ${getMousepadFullName(pad)}?`}
             definition={productDescription}
             bottomLine={getBottomLine(pad)}
           />
           <AiSpecTable
-            heading={`${pad.brand} ${pad.name} specs at a glance`}
+            heading={`${getMousepadFullName(pad)} specs at a glance`}
             rows={getAiSpecRows(pad)}
           />
           <AiFaq items={getAiFaqs(pad)} />

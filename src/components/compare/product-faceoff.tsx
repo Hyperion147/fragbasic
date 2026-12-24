@@ -3,6 +3,7 @@ import Image from "@/components/optimized-image";
 
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { getBrandName } from "@/lib/brands";
 import type { Mousepad } from "@/types/mousepad";
 import {
     getColorwayBySlug,
@@ -33,7 +34,7 @@ export function ProductFaceoff({
 
 function PadCard({ pad }: { pad: Mousepad }) {
     const colorway = getColorwayBySlug(pad, getFeaturedColorwaySlug(pad));
-    const title = `${pad.brand} ${pad.name}`;
+    const title = `${getBrandName(pad.brand)} ${pad.name}`;
 
     return (
         <Card
@@ -54,7 +55,7 @@ function PadCard({ pad }: { pad: Mousepad }) {
 
             <div className="space-y-5 p-5">
                 <div>
-                    <p className="text-sm text-muted-foreground">{pad.brand}</p>
+                    <p className="text-sm text-muted-foreground">{getBrandName(pad.brand)}</p>
                     <h2 className="panel-title">
                         <Link
                             href={`/mousepads/${pad.slug}`}

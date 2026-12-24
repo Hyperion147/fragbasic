@@ -15,6 +15,7 @@ import {
   formatIemSoundSignature,
   getIemFullName,
 } from "@/lib/iems";
+import { getBrandName } from "@/lib/brands";
 import {
   formatFeelLabel,
   formatMousepadValue,
@@ -243,7 +244,7 @@ function LatestMousepadCard({
 
         <div className={cn(featured ? "mt-3" : "mt-2")}>
           <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground sm:text-[11px]">
-            {pad.brand}
+            {getBrandName(pad.brand)}
           </p>
           <h3
             className={cn(

@@ -1,3 +1,4 @@
+import { getBrandName } from "@/lib/brands";
 import type { Mousepad } from "@/types/mousepad";
 
 // Re-export centralized format helpers so catalog components can import them
@@ -11,7 +12,7 @@ export {
 } from "./utils/format";
 
 export function getMousepadFullName(mousepad: Mousepad) {
-  return `${mousepad.brand} ${mousepad.name}`;
+  return `${getBrandName(mousepad.brand)} ${mousepad.name}`;
 }
 
 export function getMousepadCompany(mousepad: Mousepad) {
@@ -27,7 +28,7 @@ export function getMousepadCompany(mousepad: Mousepad) {
     return "LGG";
   }
 
-  return mousepad.brand;
+  return getBrandName(mousepad.brand);
 }
 
 // Re-export everything from the focused submodules for a single import path.
