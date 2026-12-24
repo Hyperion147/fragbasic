@@ -94,7 +94,7 @@ export function MouseSkateMedia({
         </div>
         {showAttribution ? (
           <figcaption className="text-xs text-muted-foreground">
-            Shape-aware schematic diagram (approved product photography pending).
+            Shape diagram based on published skate geometry.
           </figcaption>
         ) : null}
       </figure>

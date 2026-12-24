@@ -243,7 +243,7 @@ export function MouseSkateDetailWorkspace({ skate }: { skate: MouseSkate }) {
               </p>
             ) : (
               <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
-                Research summary pending verified manufacturer or independent source documentation.
+                Specs below focus on verified compatibility. A longer research summary will appear once manufacturer or independent sources are confirmed.
               </p>
             )}
           </div>
@@ -316,19 +316,19 @@ export function MouseSkateDetailWorkspace({ skate }: { skate: MouseSkate }) {
             />
             <SpecTile
               label="Dimensions"
-              value={activeVariant.dimensions ?? "Not verified"}
+              value={activeVariant.dimensions ?? "See compatibility"}
               mono={Boolean(activeVariant.dimensions && activeVariant.dimensions !== "Per-mouse cut")}
               muted={!activeVariant.dimensions}
             />
             <SpecTile
               label="Thickness"
-              value={activeVariant.thickness ?? "Not verified"}
+              value={activeVariant.thickness ?? "See compatibility"}
               mono={Boolean(activeVariant.thickness)}
               muted={!activeVariant.thickness}
             />
             <SpecTile
               label="Pack quantity"
-              value={activeVariant.quantity ?? "Not verified"}
+              value={activeVariant.quantity ?? "See compatibility"}
               subtext={activeVariant.quantityNote ?? undefined}
               mono={Boolean(activeVariant.quantity)}
               muted={!activeVariant.quantity}
@@ -338,7 +338,7 @@ export function MouseSkateDetailWorkspace({ skate }: { skate: MouseSkate }) {
               value={
                 activeVariant.color ??
                 constructionHighlight ??
-                "Not verified"
+                "See compatibility"
               }
               subtext={
                 activeVariant.color && constructionHighlight
