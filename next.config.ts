@@ -96,6 +96,16 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        source: "/guides",
+        destination: "/mousepads/guides",
+        permanent: true,
+      },
+      {
+        source: "/glasspads",
+        destination: "/mousepads/glasspads",
+        permanent: true,
+      },
+      {
         source: "/:path*",
         has: [{ type: "host", value: "www.fragbasic.fun" }],
         destination: "https://fragbasic.fun/:path*",

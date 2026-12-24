@@ -69,6 +69,12 @@ test("canonical host redirect, private indexing and missing pages @http-only", a
   for (const path of ["/mousepads/nonexistent-audit-product", "/iems/nonexistent-audit-product", "/best/nonexistent-audit-guide"]) {
     expect((await request.get(path)).status()).toBe(404);
   }
+  const guidesRedirect = await request.get("/guides", { maxRedirects: 0 });
+  expect(guidesRedirect.status()).toBe(308);
+  expect(guidesRedirect.headers().location).toBe("/mousepads/guides");
+  const glasspadsRedirect = await request.get("/glasspads", { maxRedirects: 0 });
+  expect(glasspadsRedirect.status()).toBe(308);
+  expect(glasspadsRedirect.headers().location).toBe("/mousepads/glasspads");
 });
 
 test("website responses include baseline HTTP security headers and private route directives @http-only", async ({ request }) => {
