@@ -1,10 +1,19 @@
 "use client";
 
-import Link from "next/link";
 import { FormEvent, useState } from "react";
 
+import { CmsFormActions } from "@/components/cms67/cms-form-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import type { BestPageWriteInput } from "@/schemas/best-page";
 import { usePadSlugOptions } from "./editorial-hooks";
 import { lines, text } from "./editor-fields";
@@ -158,26 +167,29 @@ export function BestPageEditor({
             disabled={pending}
           />
         </label>
-        <label className="space-y-2 text-sm">
-          <span className="font-medium">Status</span>
-          <select
-            className="h-10 w-full rounded-md bg-background/88 px-3 text-sm"
+        <div className="space-y-2 text-sm">
+          <Label htmlFor="best-page-status">Status</Label>
+          <Select
             value={status}
-            onChange={(event) =>
-              setStatus(event.target.value as BestPageWriteInput["status"])
+            onValueChange={(value) =>
+              setStatus(value as BestPageWriteInput["status"])
             }
             disabled={pending}
           >
-            <option value="draft">Draft</option>
-            <option value="published">Published</option>
-          </select>
-        </label>
+            <SelectTrigger id="best-page-status" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="draft">Draft</SelectItem>
+              <SelectItem value="published">Published</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       <label className="space-y-2 text-sm">
         <span className="font-medium">Description</span>
-        <textarea
-          className="min-h-20 w-full rounded-md bg-background/88 p-3 text-sm shadow-sm outline-none"
+        <Textarea
           value={description}
           onChange={(event) => setDescription(event.target.value)}
           disabled={pending}
@@ -186,8 +198,8 @@ export function BestPageEditor({
 
       <label className="space-y-2 text-sm">
         <span className="font-medium">Hero</span>
-        <textarea
-          className="min-h-28 w-full rounded-md bg-background/88 p-3 text-sm shadow-sm outline-none"
+        <Textarea
+          className="min-h-28"
           value={hero}
           onChange={(event) => setHero(event.target.value)}
           disabled={pending}
@@ -196,8 +208,7 @@ export function BestPageEditor({
 
       <label className="space-y-2 text-sm">
         <span className="font-medium">Thesis</span>
-        <textarea
-          className="min-h-24 w-full rounded-md bg-background/88 p-3 text-sm shadow-sm outline-none"
+        <Textarea
           value={thesis}
           onChange={(event) => setThesis(event.target.value)}
           disabled={pending}
@@ -207,8 +218,8 @@ export function BestPageEditor({
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="space-y-2 text-sm">
           <span className="font-medium">Story</span>
-          <textarea
-            className="min-h-48 w-full rounded-md bg-background/88 p-3 text-sm shadow-sm outline-none"
+          <Textarea
+            className="min-h-48"
             value={story}
             onChange={(event) => setStory(event.target.value)}
             disabled={pending}
@@ -219,8 +230,8 @@ export function BestPageEditor({
         </label>
         <label className="space-y-2 text-sm">
           <span className="font-medium">Rules</span>
-          <textarea
-            className="min-h-48 w-full rounded-md bg-background/88 p-3 text-sm shadow-sm outline-none"
+          <Textarea
+            className="min-h-48"
             value={rules}
             onChange={(event) => setRules(event.target.value)}
             disabled={pending}
@@ -302,8 +313,7 @@ export function BestPageEditor({
                 </div>
                 <label className="space-y-2 text-sm">
                   <span className="font-medium">Reason</span>
-                  <textarea
-                    className="min-h-20 w-full rounded-md bg-background/88 p-3 text-sm shadow-sm outline-none"
+                  <Textarea
                     value={pick.reason}
                     onChange={(event) =>
                       updatePick(index, { reason: event.target.value })
@@ -351,20 +361,18 @@ export function BestPageEditor({
         ))}
       </datalist>
 
-      {message || error ? (
-        <p className="text-sm text-destructive" role="alert">
-          {message ?? error}
-        </p>
-      ) : null}
-
-      <div className="flex justify-end gap-2">
-        <Button type="button" variant="outline" asChild>
-          <Link href="/cms67/best-pages">Cancel</Link>
-        </Button>
-        <Button type="submit" disabled={pending}>
-          {pending ? "Saving..." : submitLabel}
-        </Button>
-      </div>
+      <CmsFormActions
+        cancelHref="/cms67/best-pages"
+        submitLabel={submitLabel}
+        pending={pending}
+        extra={
+          message || error ? (
+            <p className="text-sm text-destructive" role="alert">
+              {message ?? error}
+            </p>
+          ) : null
+        }
+      />
     </form>
   );
 }

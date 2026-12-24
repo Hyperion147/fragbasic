@@ -1,9 +1,9 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { useEffect } from "react";
 
-import { AdminApiError } from "@/features/admin/api";
+import { CmsEditorScreen } from "@/components/cms67/cms-editor-screen";
+import { useCmsToast } from "@/components/cms67/cms-toast";
 import { ComparisonEditor } from "@/features/admin/comparison-editor";
 import {
   useAdminComparison,
@@ -11,6 +11,7 @@ import {
   useUpdateComparison,
 } from "@/features/admin/editorial-hooks";
 import { useAdminMe } from "@/features/admin/hooks";
+import { useCmsAuthRedirect } from "@/features/admin/use-cms-auth-redirect";
 
 export default function EditComparisonPage() {
   const { id } = useParams<{ id: string }>();
@@ -19,73 +20,59 @@ export default function EditComparisonPage() {
   const query = useAdminComparison(id);
   const update = useUpdateComparison(id);
   const remove = useDeleteComparison();
-
-  useEffect(() => {
-    const error = me.error ?? query.error;
-    if (error instanceof AdminApiError && error.status === 401) {
-      router.replace("/cms67");
-    }
-  }, [me.error, query.error, router]);
-
-  if (me.isLoading || query.isLoading) {
-    return <p className="text-sm text-muted-foreground">Loading comparison...</p>;
-  }
-  if (me.isError || query.isError || !query.data?.comparison) {
-    return (
-      <p className="text-sm text-destructive">
-        Could not load this comparison.
-      </p>
-    );
-  }
-
-  const row = query.data.comparison;
-
-  function deleteRow() {
-    if (window.confirm(`Delete ${row.title}?`)) {
-      remove.mutate(id, { onSuccess: () => router.push("/cms67/comparisons") });
-    }
-  }
+  const { notify } = useCmsToast();
+  useCmsAuthRedirect(me.error, query.error);
+  const row = query.data?.comparison;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-brand-hover">
-            Editorial
-          </p>
-          <h2 className="mt-1 text-2xl font-semibold tracking-tight">
-            Edit {row.title}
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">{row.slug}</p>
-        </div>
-        <button
-          type="button"
-          className="text-sm text-destructive underline-offset-4 hover:underline"
-          onClick={deleteRow}
-          disabled={remove.isPending || update.isPending}
-        >
-          Delete
-        </button>
-      </div>
-
-      <ComparisonEditor
-        initialData={row.data}
-        initialStatus={row.status}
-        submitLabel="Save changes"
-        pending={update.isPending || remove.isPending}
-        error={
-          update.error instanceof Error
-            ? update.error.message
-            : remove.error instanceof Error
-              ? remove.error.message
-              : null
-        }
-        onSubmit={(payload) =>
-          update.mutate(payload, {
-            onSuccess: () => router.push("/cms67/comparisons"),
-          })
-        }
-      />
-    </div>
+    <CmsEditorScreen
+      loading={me.isLoading || query.isLoading}
+      error={me.isError || query.isError || !row ? "Could not load this comparison." : null}
+      eyebrow="Editorial"
+      title={row ? `Edit ${row.title}` : "Edit comparison"}
+      description={row?.slug}
+      liveHref={row?.status === "published" ? `/mousepads/compare/${row.slug}` : null}
+      deleteLabel={row?.title}
+      deletePending={remove.isPending || update.isPending}
+      onDelete={
+        row
+          ? () =>
+              remove.mutate(id, {
+                onSuccess: () => {
+                  notify(`Deleted ${row.title}`, "success");
+                  router.push("/cms67/comparisons");
+                },
+                onError: (error) =>
+                  notify(error instanceof Error ? error.message : "Delete failed", "error"),
+              })
+          : undefined
+      }
+    >
+      {row ? (
+        <ComparisonEditor
+          initialData={row.data}
+          initialStatus={row.status}
+          submitLabel="Save changes"
+          pending={update.isPending || remove.isPending}
+          error={
+            update.error instanceof Error
+              ? update.error.message
+              : remove.error instanceof Error
+                ? remove.error.message
+                : null
+          }
+          onSubmit={(payload) =>
+            update.mutate(payload, {
+              onSuccess: () => {
+                notify("Comparison saved", "success");
+                router.push("/cms67/comparisons");
+              },
+              onError: (error) =>
+                notify(error instanceof Error ? error.message : "Save failed", "error"),
+            })
+          }
+        />
+      ) : null}
+    </CmsEditorScreen>
   );
 }

@@ -1,10 +1,18 @@
 "use client";
 
-import Link from "next/link";
 import { FormEvent, useState } from "react";
 
-import { Button } from "@/components/ui/button";
+import { CmsFormActions } from "@/components/cms67/cms-form-actions";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import type { ComparisonWriteInput } from "@/schemas/comparison";
 import { usePadSlugOptions } from "./editorial-hooks";
 import { text } from "./editor-fields";
@@ -71,77 +79,86 @@ export function ComparisonEditor({
   return (
     <form className="space-y-6" onSubmit={submit}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="space-y-2 text-sm">
-          <span className="font-medium">Slug</span>
+        <div className="space-y-2 text-sm">
+          <Label htmlFor="comparison-slug">Slug</Label>
           <Input
+            id="comparison-slug"
             value={slug}
             onChange={(event) => setSlug(event.target.value)}
             disabled={pending}
             required
           />
-        </label>
-        <label className="space-y-2 text-sm">
-          <span className="font-medium">Status</span>
-          <select
-            className="h-10 w-full rounded-md bg-background/88 px-3 text-sm"
+        </div>
+        <div className="space-y-2 text-sm">
+          <Label htmlFor="comparison-status">Status</Label>
+          <Select
             value={status}
-            onChange={(event) =>
-              setStatus(event.target.value as ComparisonWriteInput["status"])
+            onValueChange={(value) =>
+              setStatus(value as ComparisonWriteInput["status"])
             }
             disabled={pending}
           >
-            <option value="draft">Draft</option>
-            <option value="published">Published</option>
-          </select>
-        </label>
+            <SelectTrigger id="comparison-status" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="draft">Draft</SelectItem>
+              <SelectItem value="published">Published</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
-      <label className="space-y-2 text-sm">
-        <span className="font-medium">Title</span>
+      <div className="space-y-2 text-sm">
+        <Label htmlFor="comparison-title">Title</Label>
         <Input
+          id="comparison-title"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           disabled={pending}
           required
         />
-      </label>
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="space-y-2 text-sm">
-          <span className="font-medium">Left pad slug</span>
+        <div className="space-y-2 text-sm">
+          <Label htmlFor="comparison-left">Left pad slug</Label>
           <Input
+            id="comparison-left"
             list="pad-slug-options"
             value={leftSlug}
             onChange={(event) => setLeftSlug(event.target.value)}
             disabled={pending}
             required
           />
-        </label>
-        <label className="space-y-2 text-sm">
-          <span className="font-medium">Right pad slug</span>
+        </div>
+        <div className="space-y-2 text-sm">
+          <Label htmlFor="comparison-right">Right pad slug</Label>
           <Input
+            id="comparison-right"
             list="pad-slug-options"
             value={rightSlug}
             onChange={(event) => setRightSlug(event.target.value)}
             disabled={pending}
             required
           />
-        </label>
+        </div>
       </div>
 
-      <label className="space-y-2 text-sm">
-        <span className="font-medium">Excerpt</span>
-        <textarea
-          className="min-h-24 w-full rounded-md bg-background/88 p-3 text-sm shadow-sm outline-none"
+      <div className="space-y-2 text-sm">
+        <Label htmlFor="comparison-excerpt">Excerpt</Label>
+        <Textarea
+          id="comparison-excerpt"
           value={excerpt}
           onChange={(event) => setExcerpt(event.target.value)}
           disabled={pending}
         />
-      </label>
+      </div>
 
-      <label className="space-y-2 text-sm">
-        <span className="font-medium">Tags</span>
+      <div className="space-y-2 text-sm">
+        <Label htmlFor="comparison-tags">Tags</Label>
         <Input
+          id="comparison-tags"
           value={tags}
           onChange={(event) => setTags(event.target.value)}
           disabled={pending}
@@ -150,7 +167,7 @@ export function ComparisonEditor({
         <span className="block text-xs text-muted-foreground">
           Comma-separated.
         </span>
-      </label>
+      </div>
 
       <datalist id="pad-slug-options">
         {(pads.data ?? []).map((pad) => (
@@ -160,20 +177,18 @@ export function ComparisonEditor({
         ))}
       </datalist>
 
-      {message || error ? (
-        <p className="text-sm text-destructive" role="alert">
-          {message ?? error}
-        </p>
-      ) : null}
-
-      <div className="flex justify-end gap-2">
-        <Button type="button" variant="outline" asChild>
-          <Link href="/cms67/comparisons">Cancel</Link>
-        </Button>
-        <Button type="submit" disabled={pending}>
-          {pending ? "Saving..." : submitLabel}
-        </Button>
-      </div>
+      <CmsFormActions
+        cancelHref="/cms67/comparisons"
+        submitLabel={submitLabel}
+        pending={pending}
+        extra={
+          message || error ? (
+            <p className="text-sm text-destructive" role="alert">
+              {message ?? error}
+            </p>
+          ) : null
+        }
+      />
     </form>
   );
 }

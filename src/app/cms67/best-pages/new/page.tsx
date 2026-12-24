@@ -2,27 +2,28 @@
 
 import { useRouter } from "next/navigation";
 
+import { CmsEditorScreen } from "@/components/cms67/cms-editor-screen";
+import { useCmsToast } from "@/components/cms67/cms-toast";
 import { BestPageEditor } from "@/features/admin/best-page-editor";
 import { useCreateBestPage } from "@/features/admin/editorial-hooks";
+import { useAdminMe } from "@/features/admin/hooks";
+import { useCmsAuthRedirect } from "@/features/admin/use-cms-auth-redirect";
 
 export default function NewBestPagePage() {
   const router = useRouter();
+  const me = useAdminMe();
   const create = useCreateBestPage();
+  const { notify } = useCmsToast();
+  useCmsAuthRedirect(me.error);
 
   return (
-    <div className="space-y-6">
-      <div>
-        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-brand-hover">
-          Editorial
-        </p>
-        <h2 className="mt-1 text-2xl font-semibold tracking-tight">
-          New best page
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Build a buying guide and link its picks to catalog pads.
-        </p>
-      </div>
-
+    <CmsEditorScreen
+      loading={me.isLoading}
+      error={me.isError ? "Could not verify session." : null}
+      eyebrow="Editorial"
+      title="New best page"
+      description="Build a buying guide and link its picks to catalog pads."
+    >
       <BestPageEditor
         initialData={{
           slug: "",
@@ -43,10 +44,15 @@ export default function NewBestPagePage() {
         error={create.error instanceof Error ? create.error.message : null}
         onSubmit={(payload) =>
           create.mutate(payload, {
-            onSuccess: () => router.push("/cms67/best-pages"),
+            onSuccess: () => {
+              notify("Best page created", "success");
+              router.push("/cms67/best-pages");
+            },
+            onError: (error) =>
+              notify(error instanceof Error ? error.message : "Create failed", "error"),
           })
         }
       />
-    </div>
+    </CmsEditorScreen>
   );
 }
