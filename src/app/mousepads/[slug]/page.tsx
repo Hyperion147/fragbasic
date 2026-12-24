@@ -314,16 +314,19 @@ export default async function MousepadPage({ params }: PageProps) {
                 relatedCount={relatedComparisons.length}
               />
             </ProductDisclosure>
-            <ProductDisclosure title="Related alternatives">
-              <RelatedAlternatives
-                source={pad}
-                groups={relatedAlternativeGroups}
-                publicPads={allMousepads}
-              />
-            </ProductDisclosure>
           </aside>
         </div>
       </div>
+
+      <section className="page-section border-t border-border">
+        <div className="mx-auto max-w-7xl">
+          <RelatedAlternatives
+            source={pad}
+            groups={relatedAlternativeGroups}
+            publicPads={allMousepads}
+          />
+        </div>
+      </section>
     </main>
   )
 }

@@ -1,7 +1,9 @@
+import Image from "@/components/optimized-image";
 import Link from "next/link";
 import { ArrowRight, Gauge, Scale, SlidersHorizontal } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
   formatFeelLabel,
@@ -53,7 +55,7 @@ export function RelatedAlternatives({ source, groups, publicPads }: Props) {
           Closest by speed, control, and stopping power ratings
         </p>
         {closest.map((pad) => (
-          <RelatedAlternativeItem key={pad.slug} mousepad={pad} />
+          <RelatedAlternativeItem key={pad.slug} sourceSlug={source.slug} mousepad={pad} />
         ))}
       </div>
     );
@@ -98,10 +100,11 @@ export function RelatedAlternatives({ source, groups, publicPads }: Props) {
                 </div>
               </div>
 
-              <div className="mt-3 space-y-2">
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 {group.mousepads.map((mousepad) => (
                   <RelatedAlternativeItem
                     key={`${group.label}-${mousepad.slug}`}
+                    sourceSlug={source.slug}
                     mousepad={mousepad}
                   />
                 ))}
@@ -114,23 +117,39 @@ export function RelatedAlternatives({ source, groups, publicPads }: Props) {
   );
 }
 
-function RelatedAlternativeItem({ mousepad }: { mousepad: Mousepad }) {
+function RelatedAlternativeItem({
+  mousepad,
+  sourceSlug,
+}: {
+  mousepad: Mousepad;
+  sourceSlug: string;
+}) {
   const color = getDefaultColorway(mousepad).color;
+  const fullName = getMousepadFullName(mousepad);
 
   return (
-    <Link
-      href={`/mousepads/${mousepad.slug}`}
-      className="group block rounded-lg border border-border bg-background/70 p-3 transition-colors hover:border-[color:color-mix(in_srgb,var(--brand-hover)_42%,transparent)] hover:bg-background"
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
+    <article className="rounded-lg border border-border bg-background/70 p-3">
+      <Link
+        href={`/mousepads/${mousepad.slug}`}
+        className="group flex items-start gap-3"
+      >
+        <span className="relative block size-16 shrink-0 overflow-hidden rounded-md bg-background/80">
+          <Image
+            src={mousepad.images.main}
+            alt={fullName}
+            fill
+            sizes="64px"
+            className="object-contain p-1.5"
+          />
+        </span>
+        <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span
               className="size-2.5 shrink-0 rounded-full border border-border"
               style={{ backgroundColor: color }}
             />
-            <p className="truncate text-sm font-medium text-foreground">
-              {getMousepadFullName(mousepad)}
+            <p className="truncate text-sm font-medium text-foreground group-hover:text-primary">
+              {fullName}
             </p>
           </div>
 
@@ -139,16 +158,20 @@ function RelatedAlternativeItem({ mousepad }: { mousepad: Mousepad }) {
               {formatMousepadValue(mousepad.category)}
             </Badge>
             <Badge variant="outline" className="text-xs">
-              {formatFeelLabel(mousepad.feel.control, "control")} control
+              {formatFeelLabel(mousepad.feel.control, "control")}
             </Badge>
             <Badge variant="outline" className="text-xs">
               {formatFeelLabel(mousepad.feel.speed, "speed")} glide
             </Badge>
           </div>
         </div>
-
         <ArrowRight className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-foreground" />
-      </div>
-    </Link>
+      </Link>
+      <Button variant="outline" size="sm" className="mt-3 w-full" asChild>
+        <Link href={`/mousepads/compare/universal?pads=${sourceSlug},${mousepad.slug}`}>
+          Compare with this pad
+        </Link>
+      </Button>
+    </article>
   );
 }
