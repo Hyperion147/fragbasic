@@ -154,9 +154,10 @@ export function IemBrowser({
         }
 
         if (sort === "price") {
-          const a = getPrice(`iem/${left.slug}`, country);
-          const b = getPrice(`iem/${right.slug}`, country);
-          const local = Number(b?.market === country) - Number(a?.market === country);
+          const resolvedCountry = country ?? "";
+          const a = getPrice(`iem/${left.slug}`, resolvedCountry);
+          const b = getPrice(`iem/${right.slug}`, resolvedCountry);
+          const local = Number(b?.market === resolvedCountry) - Number(a?.market === resolvedCountry);
           return local || (a?.currency ?? "ZZZ").localeCompare(b?.currency ?? "ZZZ")
             || (a?.amount ?? left.buying.priceInr ?? Infinity) - (b?.amount ?? right.buying.priceInr ?? Infinity);
         }
