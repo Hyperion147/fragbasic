@@ -31,17 +31,22 @@ export function MetricCell({
   label,
   value,
   suffix = "/10",
+  hint,
   tone,
 }: {
   label: string;
   value: number;
   suffix?: string;
+  hint?: string;
   tone?: "default" | "alt" | "muted";
 }) {
   return (
     <div className="min-w-36">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-        <span className="truncate text-xs text-muted-foreground">{label}</span>
+        <span className="truncate text-xs text-muted-foreground">
+          {label}
+          {hint ? <span className="text-muted-foreground/80"> · {hint}</span> : null}
+        </span>
         <span className="font-mono text-xs text-foreground">
           {value.toFixed(1)}
           {suffix}

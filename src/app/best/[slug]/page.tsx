@@ -296,16 +296,19 @@ function PickRow({
 
             <div className="grid gap-3 sm:grid-cols-2">
                 <MetricCell
-                    label={formatFeelLabel(pad.feel.stoppingPower, "stoppingPower")}
+                    label="Stopping power"
+                    hint={formatFeelLabel(pad.feel.stoppingPower, "stoppingPower")}
                     value={pad.feel.stoppingPower}
                 />
                 <MetricCell
-                    label={formatFeelLabel(pad.feel.speed, "speed")}
+                    label="Glide"
+                    hint={formatFeelLabel(pad.feel.speed, "speed")}
                     value={pad.feel.speed}
                     tone="alt"
                 />
                 <MetricCell
-                    label={formatFeelLabel(
+                    label="Micro-adjustments"
+                    hint={formatFeelLabel(
                         pad.feel.microAdjustments,
                         "microAdjustments",
                     )}
@@ -313,7 +316,8 @@ function PickRow({
                     tone="muted"
                 />
                 <MetricCell
-                    label={formatEnvironmentLabel(
+                    label="Humidity"
+                    hint={formatEnvironmentLabel(
                         pad.environment.humidityResistance,
                     )}
                     value={pad.environment.humidityResistance}
