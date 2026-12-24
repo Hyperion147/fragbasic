@@ -90,7 +90,7 @@ export function IemCompare({ iems }: Props) {
   }, [leftSlug, replacePair, requestedLeft, requestedRight, rightSlug, urlParams]);
 
   useEffect(() => {
-    if (!leftSlug || !rightSlug) return;
+    if (!leftSlug || !rightSlug || leftSlug === rightSlug) return;
     writeStoredCompareSlugs(
       IEM_COMPARE_STORAGE_KEY,
       IEM_COMPARE_EVENT,
