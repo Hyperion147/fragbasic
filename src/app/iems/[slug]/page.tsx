@@ -45,6 +45,7 @@ import {
 } from "@/lib/iems";
 import { formatAvoidIfList } from "@/lib/iems/copy";
 import { AddIemToCompareButton } from "@/components/compare/add-to-compare-button";
+import { NextSteps } from "@/components/next-steps";
 import { SimilarIems } from "@/components/iems/similar-iems";
 import { getSimilarIems } from "@/lib/iems/similar";
 import { getPublicIemBySlug, getPublicIemSlugs, getPublicIems } from "@/server/catalog/iems";
@@ -310,6 +311,32 @@ export default async function IemPage({ params }: Props) {
                 </Disclosure>
 
                 <SimilarIems source={iem} similar={similarIems} />
+
+                <NextSteps
+                    title="Build the rest of the setup"
+                    links={[
+                        {
+                            label: "Pads for the same games",
+                            href: "/best/valorant-mousepads",
+                            description: "Shortlist a mousepad that matches the FPS titles this IEM is rated for.",
+                        },
+                        {
+                            label: "Compare IEMs",
+                            href: `/iems/compare?left=${iem.slug}`,
+                            description: "Put this IEM next to another model for imaging, comfort, and value.",
+                        },
+                        {
+                            label: "Mousepad Finder",
+                            href: "/mousepads/finder",
+                            description: "Choose a pad after you lock in audio.",
+                        },
+                        {
+                            label: "Browse all IEMs",
+                            href: "/iems",
+                            description: "Return to the full FPS IEM database.",
+                        },
+                    ]}
+                />
 
                 <EditorialNote
                     createdAt={iem.createdAt}

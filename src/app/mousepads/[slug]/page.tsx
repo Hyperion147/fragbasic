@@ -35,6 +35,7 @@ import { MousepadFeelChart } from "@/components/mousepads/mousepad-feel-chart"
 import { MousepadSpecGrid } from "@/components/mousepads/mousepad-spec-grid"
 import { MousepadImageGallery } from "@/components/mousepads/mousepad-image-gallery"
 import { AddPadToCompareButton } from "@/components/compare/add-to-compare-button"
+import { NextSteps } from "@/components/next-steps"
 import {
   RelatedAlternatives,
   type RelatedAlternativeGroup,
@@ -324,6 +325,32 @@ export default async function MousepadPage({ params }: PageProps) {
           />
         </div>
       </section>
+
+      <NextSteps
+        title="Compare next"
+        links={[
+          {
+            label: pad.category === "glass" ? "Skates for glass pads" : "Mouse skates for this surface",
+            href: pad.category === "glass" ? "/accessories/mouse-skates?surface=glass" : "/accessories/mouse-skates?surface=cloth",
+            description: "Match skate material to the pad before you buy.",
+          },
+          {
+            label: "IEMs for the same games",
+            href: "/iems?sort=fps",
+            description: "Pair this pad with imaging-focused IEMs for footsteps and positioning.",
+          },
+          {
+            label: "Best lists",
+            href: "/best",
+            description: "See ranked pads for VALORANT, CS2, control, speed, and humidity.",
+          },
+          {
+            label: "30-second finder",
+            href: "/mousepads/finder",
+            description: "Get three alternatives matched to your aim style.",
+          },
+        ]}
+      />
 
       <div className="page-section border-t border-border">
         <div className="mx-auto max-w-7xl">
