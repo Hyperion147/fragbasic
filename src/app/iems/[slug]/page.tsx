@@ -43,7 +43,9 @@ import {
     getIemFullName,
     getIemScoreTone,
 } from "@/lib/iems";
-import { getPublicIemBySlug, getPublicIemSlugs } from "@/server/catalog/iems";
+import { SimilarIems } from "@/components/iems/similar-iems";
+import { getSimilarIems } from "@/lib/iems/similar";
+import { getPublicIemBySlug, getPublicIemSlugs, getPublicIems } from "@/server/catalog/iems";
 import {
     buildFaqJsonLd,
     buildMetadata,
@@ -102,12 +104,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function IemPage({ params }: Props) {
     const { slug } = await params;
-    const iem = await getPublicIemBySlug(slug);
+    const [iem, catalog] = await Promise.all([
+        getPublicIemBySlug(slug),
+        getPublicIems(),
+    ]);
 
     if (!iem) {
         notFound();
     }
     const fullName = getIemFullName(iem);
+    const similarIems = getSimilarIems(iem, catalog);
     const iemFaqs = [
         {
             q: `Is ${fullName} good for Valorant and CS2?`,
@@ -200,6 +206,11 @@ export default async function IemPage({ params }: Props) {
                         </div>
 
                         <div className="mt-6 flex flex-wrap gap-3">
+                            <Button asChild>
+                                <Link href={`/iems/compare?left=${iem.slug}`}>
+                                    Compare this IEM
+                                </Link>
+                            </Button>
                             {storeLinks(`iem/${iem.slug}`, iem.buying.stores).map((store) => (
                                 <StorePill
                                     key={store.label}
@@ -273,9 +284,11 @@ export default async function IemPage({ params }: Props) {
                     </Disclosure>
                 </section>
 
-                <Disclosure title="Frequency response" defaultOpen>
-                    <FrequencyGraphCard iem={iem} />
-                </Disclosure>
+                {iem.frequencyGraph ? (
+                    <Disclosure title="Frequency response" defaultOpen>
+                        <FrequencyGraphCard iem={iem} />
+                    </Disclosure>
+                ) : null}
 
                 <section
                     id="specs"
@@ -292,6 +305,8 @@ export default async function IemPage({ params }: Props) {
                 <Disclosure title="Fit guide">
                     <FinalFitPanel iem={iem} />
                 </Disclosure>
+
+                <SimilarIems source={iem} similar={similarIems} />
 
                 <footer className="flex flex-col gap-4 pt-6 text-sm text-muted-foreground soft-divider-top md:flex-row md:items-center md:justify-between">
                     <p>Last updated: {formatReadableDate(iem.updatedAt)}</p>
