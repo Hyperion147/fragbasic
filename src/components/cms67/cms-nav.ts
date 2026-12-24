@@ -6,6 +6,7 @@ import {
   Headphones,
   LayoutDashboard,
   Layers,
+  Link2,
   Mouse,
   Sparkles,
   SquareStack,
@@ -16,7 +17,7 @@ export type CmsNavItem = {
   label: string;
   description: string;
   icon: LucideIcon;
-  group: "Workspace" | "Catalog" | "Editorial";
+  group: "Workspace" | "Catalog" | "Editorial" | "Partnerships";
   createHref?: string;
   createLabel?: string;
 };
@@ -99,9 +100,21 @@ export const CMS_NAV: CmsNavItem[] = [
     createHref: "/cms67/guides/new",
     createLabel: "Add guide",
   },
+  {
+    href: "/cms67/affiliates",
+    label: "Affiliate Links",
+    description: "Retailer offers, store tags, coupons, and click summaries",
+    icon: Link2,
+    group: "Partnerships",
+  },
 ];
 
-export const CMS_NAV_GROUPS = ["Workspace", "Catalog", "Editorial"] as const;
+export const CMS_NAV_GROUPS = [
+  "Workspace",
+  "Catalog",
+  "Editorial",
+  "Partnerships",
+] as const;
 
 export function isCmsNavActive(pathname: string, href: string) {
   if (href === "/cms67/dashboard") {

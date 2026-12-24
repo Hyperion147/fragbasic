@@ -228,6 +228,19 @@ export default function CmsDashboardPage() {
             </CardContent>
           </Card>
         ))}
+        <Card className="border border-border/80 bg-card/80">
+          <CardHeader>
+            <CardTitle>Affiliate Links</CardTitle>
+            <CardDescription>
+              Manage retailer offers, coupon codes, store tags, and click summaries.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button size="sm" asChild>
+              <Link href="/cms67/affiliates">Open affiliate links</Link>
+            </Button>
+          </CardContent>
+        </Card>
       </div>
 
       <Card className="border border-border/80 bg-card/80">

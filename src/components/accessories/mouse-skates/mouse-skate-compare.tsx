@@ -71,6 +71,8 @@ import {
 } from "@/lib/accessories/mouse-skates";
 import { cn } from "@/lib/utils";
 import type { MouseSkate, MouseSkateSurfaceFit } from "@/types/accessory";
+import { CheckPriceButton } from "@/components/affiliates/check-price-button";
+import { affiliateProductKey, type AffiliateOfferMap } from "@/lib/affiliates/types";
 
 type PickerTarget =
   | { mode: "add" }
@@ -144,9 +146,11 @@ function buildRow(
 export function MouseSkateCompare({
   skates,
   initialLeftSlug,
+  offersByProduct = {},
 }: {
   skates: MouseSkate[];
   initialLeftSlug?: string;
+  offersByProduct?: AffiliateOfferMap;
 }) {
   const pathname = usePathname();
   const [urlParams, setUrlParams] = useState<URLSearchParams | null>(null);
@@ -473,13 +477,16 @@ export function MouseSkateCompare({
                     <RefreshCw className="size-3" aria-hidden="true" />
                     Replace
                   </Button>
-                  <Link
-                    href={`/accessories/mouse-skates/${skate.slug}`}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    Full specs
-                    <ArrowUpRight className="size-3" aria-hidden="true" />
-                  </Link>
+                  <div className="flex items-center gap-2">
+                    <CheckPriceButton offers={offersByProduct[affiliateProductKey("skate", skate.slug)]} />
+                    <Link
+                      href={`/accessories/mouse-skates/${skate.slug}`}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      Full specs
+                      <ArrowUpRight className="size-3" aria-hidden="true" />
+                    </Link>
+                  </div>
                 </div>
               </div>
             );

@@ -58,10 +58,18 @@ test("authenticated CMS dashboard, catalog table, and editor render", async ({
   await expect(page.getByText("Total records")).toBeVisible();
   await expect(page.getByRole("link", { name: "Open Mousepads" })).toBeVisible();
   await expect(page.getByText("3 published · 0 draft")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open affiliate links" })).toBeVisible();
 
   await page.getByRole("button", { name: "Search CMS" }).click();
   await expect(page.getByPlaceholder("Jump to a section or create a record")).toBeVisible();
+  await page.getByPlaceholder("Jump to a section or create a record").fill("Affiliate");
+  await expect(page.getByRole("option", { name: "Affiliate Links" })).toBeVisible();
   await page.keyboard.press("Escape");
+
+  await page.goto("/cms67/affiliates");
+  await expect(page.getByRole("heading", { name: "Affiliate Links" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Create offer" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Import offers" })).toBeVisible();
 
   await page.goto("/cms67/mousepads");
   await expect(page.getByRole("heading", { name: "Mousepads" })).toBeVisible();
@@ -116,6 +124,7 @@ test("CMS mobile navigation opens as a drawer", async ({ page, isMobile, baseURL
   await page.getByRole("button", { name: "Open CMS navigation" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page.getByRole("link", { name: "Mousepads", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Affiliate Links", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });

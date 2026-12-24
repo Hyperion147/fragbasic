@@ -1,5 +1,5 @@
 import { db } from "../src/db";
-import { bestPages, comparisons, glasspads, guides, iems, mousepads, mouseSkates } from "../src/db/schema";
+import { affiliateOffers, bestPages, comparisons, glasspads, guides, iems, mousepads, mouseSkates } from "../src/db/schema";
 import { createEmptyMousepad } from "../src/features/admin/empty-mousepad";
 import { createEmptyAccessory } from "../src/features/admin/empty-accessory";
 import { createEmptyGlasspad } from "../src/features/admin/empty-glasspad";
@@ -52,5 +52,31 @@ async function seed() {
   await db.insert(comparisons).values({ id: "test-matchup", slug: "test-matchup", title: "Test matchup", leftSlug: "test-pad", rightSlug: "test-fast-pad", status: "published", data: { slug: "test-matchup", title: "Test matchup", leftSlug: "test-pad", rightSlug: "test-fast-pad", excerpt: "Synthetic comparison fixture.", tags: [] } }).onConflictDoNothing();
   await db.insert(bestPages).values({ id: "test-best", slug: "test-best", title: "Test picks", status: "published", data: { slug: "test-best", title: "Test picks", eyebrow: "Test", description: "Synthetic buying guide fixture.", badge: "Test", hero: "Test", thesis: "Synthetic data.", story: ["Synthetic data."], rules: ["Synthetic data."], pickSlugs: [{ slug: "test-pad", label: "Test", reason: "Fixture", bestFor: "Testing" }], keywords: [] } }).onConflictDoNothing();
   await db.insert(guides).values({ id: "test-guide", slug: "test-guide", title: "Test guide", status: "published", data: { slug: "test-guide", title: "Test guide", eyebrow: "Test", description: "Synthetic editorial fixture.", category: "Test", readingTime: 1, publishedAt: "2026-11-14", intro: "Synthetic data.", sections: [{ heading: "Test section", paragraphs: ["Synthetic data."], bullets: [] }], takeaways: ["Synthetic data."], relatedPadSlugs: ["test-pad"], keywords: [] } }).onConflictDoNothing();
+  await db.insert(affiliateOffers).values({
+    id: "11111111-1111-4111-8111-111111111111",
+    productType: "mousepad",
+    productSlug: "test-pad",
+    region: "IN",
+    storeName: "Headphone Zone",
+    affiliateUrl: "https://www.headphonezone.in/products/test-pad",
+    couponCode: "FRAGTEST",
+    priceAmount: 1999,
+    currency: "INR",
+    priority: 10,
+    isActive: true,
+  }).onConflictDoNothing();
+  await db.insert(affiliateOffers).values({
+    id: "22222222-2222-4222-8222-222222222222",
+    productType: "mousepad",
+    productSlug: "test-pad",
+    region: "GLOBAL",
+    storeName: "Linsoul",
+    affiliateUrl: "https://www.linsoul.com/products/test-pad",
+    couponCode: null,
+    priceAmount: 24.99,
+    currency: "USD",
+    priority: 20,
+    isActive: true,
+  }).onConflictDoNothing();
 }
 seed().then(() => process.exit(0)).catch((error) => { console.error(error.message); process.exit(1); });

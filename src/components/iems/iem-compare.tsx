@@ -48,9 +48,12 @@ import {
   writeStoredCompareSlugs,
 } from "@/lib/compare-selection";
 import type { Iem, IemFrequencyPoint } from "@/types/iem";
+import { CheckPriceButton } from "@/components/affiliates/check-price-button";
+import { affiliateProductKey, type AffiliateOfferMap } from "@/lib/affiliates/types";
 
 type Props = {
   iems: Iem[];
+  offersByProduct?: AffiliateOfferMap;
 };
 
 const leftColor = "var(--iem-hover)";
@@ -58,7 +61,7 @@ const rightColor = "rgb(56 189 248)";
 
 const emptySearchParams = new URLSearchParams();
 
-export function IemCompare({ iems }: Props) {
+export function IemCompare({ iems, offersByProduct = {} }: Props) {
   const pathname = usePathname();
   const [urlParams, setUrlParams] = useState<URLSearchParams | null>(null);
   const searchParams = urlParams ?? emptySearchParams;
@@ -143,8 +146,8 @@ export function IemCompare({ iems }: Props) {
       </Card>
 
       <section className="grid gap-6 lg:grid-cols-2">
-        <CompareProductCard iem={left} color={leftColor} />
-        <CompareProductCard iem={right} color={rightColor} />
+        <CompareProductCard iem={left} color={leftColor} offers={offersByProduct[affiliateProductKey("iem", left.slug)]} />
+        <CompareProductCard iem={right} color={rightColor} offers={offersByProduct[affiliateProductKey("iem", right.slug)]} />
       </section>
 
       <Disclosure soft title="Quick verdict" defaultOpen>
@@ -239,7 +242,7 @@ function IemSelect({
   );
 }
 
-function CompareProductCard({ iem, color }: { iem: Iem; color: string }) {
+function CompareProductCard({ iem, color, offers }: { iem: Iem; color: string; offers?: AffiliateOfferMap[string] }) {
   return (
     <Card className="overflow-hidden bg-card/90">
       <div className="relative aspect-[16/9] bg-background/60">
@@ -272,9 +275,12 @@ function CompareProductCard({ iem, color }: { iem: Iem; color: string }) {
               {getIemScoreTone(iem.ratings.fragbasic)}
             </p>
           </div>
-          <Link href={`/iems/${iem.slug}`} className="text-sm font-semibold text-brand-hover">
-            View detail
-          </Link>
+          <div className="flex items-center gap-3">
+            <CheckPriceButton offers={offers} />
+            <Link href={`/iems/${iem.slug}`} className="text-sm font-semibold text-brand-hover">
+              View detail
+            </Link>
+          </div>
         </div>
       </div>
     </Card>

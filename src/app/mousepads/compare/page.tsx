@@ -17,6 +17,7 @@ import {
 } from "@/lib/seo";
 import { getPublicComparisons } from "@/server/catalog/comparisons";
 import { getPublicPads } from "@/server/catalog/pads";
+import { listActiveOffersByType } from "@/server/affiliates/repo";
 
 export const revalidate = 300;
 
@@ -34,9 +35,10 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default async function CompareIndexPage() {
-    const [pads, publishedComparisons] = await Promise.all([
+    const [pads, publishedComparisons, offersByProduct] = await Promise.all([
         getPublicPads(),
         getPublicComparisons(),
+        listActiveOffersByType("mousepad"),
     ]);
     const padsBySlug = new Map(pads.map((pad) => [pad.slug, pad]));
     const comparisons = publishedComparisons
@@ -114,6 +116,7 @@ export default async function CompareIndexPage() {
             <section className="page-section">
                 <ComparisonBrowser
                     comparisons={comparisons}
+                    offersByProduct={offersByProduct}
                     tags={getComparisonTagOptions(
                         comparisons.map((entry) => entry.comparison),
                     )}

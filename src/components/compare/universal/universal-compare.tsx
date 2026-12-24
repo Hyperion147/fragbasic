@@ -29,15 +29,17 @@ import {
     writeStoredCompareSlugs,
 } from "@/lib/compare-selection";
 import type { Mousepad } from "@/types/mousepad";
+import type { AffiliateOfferMap } from "@/lib/affiliates/types";
 
 type Props = {
     allMousepads: Mousepad[];
+    offersByProduct?: AffiliateOfferMap;
 };
 
 const MAX_SELECTED = 3;
 const emptySearchParams = new URLSearchParams();
 
-export function UniversalCompare({ allMousepads }: Props) {
+export function UniversalCompare({ allMousepads, offersByProduct = {} }: Props) {
     const [urlParams, setUrlParams] = useState<URLSearchParams | null>(null);
     const searchParams = urlParams ?? emptySearchParams;
 
@@ -251,7 +253,7 @@ export function UniversalCompare({ allMousepads }: Props) {
                         <CompareSummaryCards comparison={comparison} />
                     </CompareDisclosure>
                     <CompareDisclosure title="Selected products">
-                        <UniversalProductGrid mousepads={comparison.displayPads} />
+                        <UniversalProductGrid mousepads={comparison.displayPads} offersByProduct={offersByProduct} />
                     </CompareDisclosure>
                     <CompareDisclosure title="Feel chart" defaultOpen>
                         <MultiFeelChart mousepads={selectedMousepads} />

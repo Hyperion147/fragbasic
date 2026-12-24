@@ -6,6 +6,7 @@ import { SiteBreadcrumbs } from "@/components/site-breadcrumbs";
 import { buildFaqJsonLd, buildMetadata, seoKeywords } from "@/lib/seo";
 import { mouseSkateCompareFaqs } from "@/lib/seo-content";
 import { getPublicMouseSkates } from "@/server/catalog/accessories";
+import { listActiveOffersByType } from "@/server/affiliates/repo";
 
 export const revalidate = 300;
 
@@ -22,7 +23,10 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default async function CompareMouseSkatesPage() {
-  const skates = await getPublicMouseSkates();
+  const [skates, offersByProduct] = await Promise.all([
+    getPublicMouseSkates(),
+    listActiveOffersByType("skate"),
+  ]);
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -58,7 +62,7 @@ export default async function CompareMouseSkatesPage() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-6 md:px-6 md:py-7 lg:px-8">
-        <MouseSkateCompare skates={skates} />
+        <MouseSkateCompare skates={skates} offersByProduct={offersByProduct} />
       </section>
 
       <section className="border-t border-border">

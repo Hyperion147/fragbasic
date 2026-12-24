@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/sheet";
 import type { MousepadComparison } from "@/types/comparison";
 import type { Mousepad } from "@/types/mousepad";
+import type { AffiliateOfferMap } from "@/lib/affiliates/types";
 
 type ComparisonWithPads = {
     comparison: MousepadComparison;
@@ -29,9 +30,10 @@ type ComparisonWithPads = {
 type Props = {
     comparisons: ComparisonWithPads[];
     tags: string[];
+    offersByProduct?: AffiliateOfferMap;
 };
 
-export function ComparisonBrowser({ comparisons, tags }: Props) {
+export function ComparisonBrowser({ comparisons, tags, offersByProduct = {} }: Props) {
     const pathname = usePathname();
     const [activeTag, setActiveTag] = useState("All");
 
@@ -121,6 +123,7 @@ export function ComparisonBrowser({ comparisons, tags }: Props) {
                             comparison={comparison}
                             left={left}
                             right={right}
+                            offersByProduct={offersByProduct}
                         />
                     ))}
                 </div>

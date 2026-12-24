@@ -7,6 +7,7 @@ import { SiteSection } from "@/components/SiteSection";
 import { Badge } from "@/components/ui/badge";
 import { AiFaq } from "@/components/seo/ai-blocks";
 import { getPublicIems } from "@/server/catalog/iems";
+import { listActiveOffersByType } from "@/server/affiliates/repo";
 import { iemCompareFaqs } from "@/lib/seo-content";
 import {
   buildFaqJsonLd,
@@ -29,7 +30,10 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default async function IemComparePage() {
-  const iems = await getPublicIems();
+  const [iems, offersByProduct] = await Promise.all([
+    getPublicIems(),
+    listActiveOffersByType("iem"),
+  ]);
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -57,7 +61,7 @@ export default async function IemComparePage() {
 
       <section className="page-section">
         <SiteSection>
-          <IemCompare iems={iems} />
+          <IemCompare iems={iems} offersByProduct={offersByProduct} />
         </SiteSection>
       </section>
 

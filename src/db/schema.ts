@@ -5,7 +5,7 @@ import type { ComparisonDataInput } from "@/schemas/comparison";
 import type { BestPageDataInput } from "@/schemas/best-page";
 import type { GuideDataInput } from "@/schemas/guide";
 import { relations, sql } from "drizzle-orm";
-import { foreignKey, index, integer, jsonb, pgEnum, pgPolicy, pgRole, pgTable, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, foreignKey, index, integer, jsonb, numeric, pgEnum, pgPolicy, pgRole, pgTable, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 export const mousepadStatusEnum = pgEnum("mousepad_status", [
     "draft",
@@ -211,3 +211,70 @@ export const accountSetupItemsRelations = relations(accountSetupItems, ({ one })
     gearModel: one(setupGearModels, { fields: [accountSetupItems.gearModelId], references: [setupGearModels.id] }),
 }));
 export const setupGearModelsRelations = relations(setupGearModels, ({ many }) => ({ setupItems: many(accountSetupItems) }));
+
+export const affiliateProductTypeEnum = pgEnum("affiliate_product_type", [
+    "iem",
+    "mousepad",
+    "skate",
+]);
+export const affiliateRegionEnum = pgEnum("affiliate_region", ["IN", "GLOBAL"]);
+
+export const affiliateOffers = pgTable("affiliate_offers", {
+    id: uuid("id").primaryKey().defaultRandom(),
+    productType: affiliateProductTypeEnum("product_type").notNull(),
+    productSlug: text("product_slug").notNull(),
+    region: affiliateRegionEnum("region").notNull(),
+    storeName: text("store_name").notNull(),
+    affiliateUrl: text("affiliate_url").notNull(),
+    couponCode: text("coupon_code"),
+    priceAmount: numeric("price_amount", { precision: 12, scale: 2, mode: "number" }),
+    currency: text("currency"),
+    priority: integer("priority").notNull().default(100),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+    index("affiliate_offers_product_idx").on(table.productType, table.productSlug),
+    index("affiliate_offers_store_name_idx").on(table.storeName),
+    index("affiliate_offers_active_idx").on(table.isActive),
+]).enableRLS();
+
+export const outboundClicks = pgTable("outbound_clicks", {
+    id: uuid("id").primaryKey().defaultRandom(),
+    offerId: uuid("offer_id").notNull().references(() => affiliateOffers.id, { onDelete: "cascade" }),
+    productType: affiliateProductTypeEnum("product_type").notNull(),
+    productSlug: text("product_slug").notNull(),
+    storeName: text("store_name").notNull(),
+    country: text("country"),
+    sourcePath: text("source_path"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+    index("outbound_clicks_offer_id_idx").on(table.offerId),
+    index("outbound_clicks_created_at_idx").on(table.createdAt),
+    index("outbound_clicks_store_name_idx").on(table.storeName),
+    index("outbound_clicks_product_idx").on(table.productType, table.productSlug),
+]).enableRLS();
+
+export const affiliateStoreSettings = pgTable("affiliate_store_settings", {
+    storeName: text("store_name").primaryKey(),
+    region: affiliateRegionEnum("region").notNull(),
+    currency: text("currency").notNull(),
+    affiliateParamName: text("affiliate_param_name"),
+    affiliateParamValue: text("affiliate_param_value"),
+    defaultCouponCode: text("default_coupon_code"),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}).enableRLS();
+
+export type AffiliateOfferRow = typeof affiliateOffers.$inferSelect;
+export type NewAffiliateOfferRow = typeof affiliateOffers.$inferInsert;
+export type OutboundClickRow = typeof outboundClicks.$inferSelect;
+export type NewOutboundClickRow = typeof outboundClicks.$inferInsert;
+export type AffiliateStoreSettingsRow = typeof affiliateStoreSettings.$inferSelect;
+export type NewAffiliateStoreSettingsRow = typeof affiliateStoreSettings.$inferInsert;
+
+export const affiliateOffersRelations = relations(affiliateOffers, ({ many }) => ({
+    clicks: many(outboundClicks),
+}));
+export const outboundClicksRelations = relations(outboundClicks, ({ one }) => ({
+    offer: one(affiliateOffers, { fields: [outboundClicks.offerId], references: [affiliateOffers.id] }),
+}));

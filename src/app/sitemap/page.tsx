@@ -47,6 +47,7 @@ const groups = [
     links: [
       { label: "Home", href: "/" },
       { label: "Editorial policy", href: "/editorial-policy" },
+      { label: "Affiliate disclosure", href: "/disclosure" },
       { label: "XML sitemap", href: "/sitemap.xml" },
     ],
   },

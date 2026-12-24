@@ -106,6 +106,16 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        source: "/admin",
+        destination: "/cms67",
+        permanent: false,
+      },
+      {
+        source: "/admin/:path*",
+        destination: "/cms67/:path*",
+        permanent: false,
+      },
+      {
         source: "/:path*",
         has: [{ type: "host", value: "www.fragbasic.fun" }],
         destination: "https://fragbasic.fun/:path*",
@@ -126,6 +136,21 @@ const nextConfig: NextConfig = {
       {
         source: "/cms67/:path*",
         headers: privateNoStoreHeaders,
+      },
+      {
+        source: "/admin",
+        headers: privateNoStoreHeaders,
+      },
+      {
+        source: "/admin/:path*",
+        headers: privateNoStoreHeaders,
+      },
+      {
+        source: "/go/:path*",
+        headers: [
+          { key: "Cache-Control", value: "no-store" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
       },
       {
         source: "/api/admin/:path*",
