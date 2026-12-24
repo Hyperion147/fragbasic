@@ -13,6 +13,8 @@ import {
 
 const ALL_PUBLIC_TABLES = [
   "accounts",
+  "affiliate_offers",
+  "affiliate_store_settings",
   "best_pages",
   "comparisons",
   "gear_models",
@@ -21,6 +23,7 @@ const ALL_PUBLIC_TABLES = [
   "iems",
   "mouse_skates",
   "mousepads",
+  "outbound_clicks",
   "setup_items",
   "setups",
 ] as const;
@@ -34,6 +37,14 @@ const CATALOG_TABLES = [
   "mouse_skates",
   "mousepads",
 ] as const;
+
+const SERVER_ONLY_TABLES = [
+  "affiliate_offers",
+  "affiliate_store_settings",
+  "outbound_clicks",
+] as const;
+
+const LOCKED_TABLES = [...CATALOG_TABLES, ...SERVER_ONLY_TABLES] as const;
 
 type AccountTable = "accounts" | "gear_models" | "setup_items" | "setups";
 
@@ -191,7 +202,7 @@ async function assertLockedDownPosture(
     existingDraftIemId?: string;
   },
 ) {
-  // 1. Verify RLS is enabled on EVERY table in schema public (all 11 tables),
+  // 1. Verify RLS is enabled on EVERY table in schema public (all 14 tables),
   //    not forced, and no client policies exist on catalog tables.
   const allPublicRlsRows = await sql<
     {
@@ -219,13 +230,13 @@ async function assertLockedDownPosture(
     select tablename, policyname
     from pg_policies
     where schemaname = 'public'
-      and tablename = any(${[...CATALOG_TABLES]})
+      and tablename = any(${[...LOCKED_TABLES]})
   `;
   expect(catalogPolicies).toEqual([]);
 
   // 2. Verify effective privileges (including inherited PUBLIC grants) are completely absent on catalog tables.
   for (const role of ["public", "anon", "authenticated"] as const) {
-    for (const table of CATALOG_TABLES) {
+    for (const table of LOCKED_TABLES) {
       for (const priv of TABLE_PRIVILEGES) {
         const [{ allowed }] = await sql<{ allowed: boolean }[]>`
           select has_table_privilege(${role}, ${`public.${table}`}, ${priv}) as allowed
@@ -351,9 +362,9 @@ async function assertLockedDownPosture(
       await sql`select set_config('request.jwt.claim.sub', ${userId}, true)`;
     }
 
-    for (const table of CATALOG_TABLES) {
+    for (const table of LOCKED_TABLES) {
       await expect(
-        sql.savepoint((sp) => sp`select id from public.${sp(table)} limit 1`),
+        sql.savepoint((sp) => sp`select * from public.${sp(table)} limit 1`),
         `${role} SELECT on public.${table}`,
       ).rejects.toMatchObject({ code: "42501" });
     }
@@ -594,7 +605,7 @@ test.skipIf(!isDbTestConfigured)(
       const applied = await upgradeClient<{ count: string }[]>`
         select count(*)::text as count from drizzle.__drizzle_migrations
       `;
-      expect(Number(applied[0]?.count)).toBe(4);
+      expect(Number(applied[0]?.count)).toBe(5);
 
       // AFTER 0002: verify all permissive direct + inherited PUBLIC grants are gone,
       // draft rows are unreadable to anon/authenticated, account RLS & trigger still work.
