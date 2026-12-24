@@ -81,7 +81,12 @@ export function IemBrowser({
     setQuery(params.get("q") ?? "");
     setBrand(params.get("brand") ?? allFilterValue);
     setSignature((params.get("signature") as IemSoundSignature | null) ?? allFilterValue);
-    setPrice((params.get("price") as PriceFilter | null) ?? allFilterValue);
+    const priceParam = params.get("price");
+    setPrice(
+      priceParam === "budget"
+        ? "under-5000"
+        : ((priceParam as PriceFilter | null) ?? allFilterValue),
+    );
     setSort((params.get("sort") as SortKey | null) ?? "score");
   }, []);
 

@@ -159,7 +159,7 @@ export const glasspadLinkGroups = [
       { label: "ATK Crimson vs Wallhack SP-005", href: "/mousepads/compare/atk-crimson-vs-wallhack-sp-005" },
       { label: "Tekkusai Phantom vs Singularity", href: "/mousepads/compare/tekkusai-phantom-vs-tekkusai-singularity" },
       { label: "Compare any two glasspads", href: "/mousepads/compare/universal" },
-      { label: "Cloth vs glass: which is better?", href: "/mousepads/guides/control-vs-speed-mousepads" },
+      { label: "Control vs speed mousepads", href: "/mousepads/guides/control-vs-speed-mousepads" },
     ],
   },
   {
@@ -208,10 +208,10 @@ export const iemLinkGroups = [
   {
     title: "IEMs by game",
     links: [
-      { label: "Best IEMs for VALORANT", href: "/iems" },
-      { label: "Best IEMs for CS2", href: "/iems" },
-      { label: "Best IEMs for Apex Legends", href: "/iems" },
-      { label: "Best IEMs for hearing footsteps", href: "/iems" },
+      { label: "IEMs ranked for VALORANT", href: "/iems?sort=fps" },
+      { label: "IEMs ranked for CS2", href: "/iems?sort=fps" },
+      { label: "IEMs ranked for Apex Legends", href: "/iems?sort=fps" },
+      { label: "IEMs ranked for footsteps", href: "/iems?sort=fps" },
     ],
   },
   {
@@ -230,8 +230,8 @@ export const iemLinkGroups = [
     title: "Compare and choose",
     links: [
       { label: "Compare gaming IEMs side by side", href: "/iems/compare" },
-      { label: "Best budget IEMs in India", href: "/iems" },
-      { label: "IEM vs gaming headset", href: "/iems" },
+      { label: "Budget IEMs under INR 5,000", href: "/iems?price=under-5000" },
+      { label: "Browse the IEM database", href: "/iems" },
       { label: "All FPS mousepad guides", href: "/mousepads/guides" },
     ],
   },
