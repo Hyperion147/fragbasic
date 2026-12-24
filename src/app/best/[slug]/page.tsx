@@ -1,4 +1,5 @@
 import { EditorialNote } from "@/components/editorial-note";
+import { NextSteps } from "@/components/next-steps";
 import type { Metadata } from "next";
 import Image from "@/components/optimized-image";
 import Link from "next/link";
@@ -230,6 +231,34 @@ export default async function BestMousepadsPage({ params }: Props) {
                     ))}
                 </div>
             </section>
+
+            <NextSteps
+                title="After this shortlist"
+                links={[
+                    {
+                        label: "Compare the top picks",
+                        href: picks.length >= 2
+                            ? `/mousepads/compare/universal?pads=${picks.slice(0, 3).map((pick) => pick.slug).join(",")}`
+                            : "/mousepads/compare/universal",
+                        description: "Open Universal Compare with the leading pads from this list.",
+                    },
+                    {
+                        label: "Other best lists",
+                        href: "/best",
+                        description: "See control, speed, glass, CS2, and humidity-focused shortlists.",
+                    },
+                    {
+                        label: "Pair it with these skates",
+                        href: "/accessories/mouse-skates",
+                        description: "Match skate material and shape to the pad surface you choose.",
+                    },
+                    {
+                        label: "Take the 30-second finder",
+                        href: "/mousepads/finder",
+                        description: "Answer a few feel questions and get three matching pads.",
+                    },
+                ]}
+            />
 
             <section className="page-section border-t border-border">
                 <EditorialNote createdAt={page.createdAt} updatedAt={page.updatedAt} variant="details" />
