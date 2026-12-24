@@ -22,6 +22,12 @@ import {
 } from "@/components/ui/card";
 import { IconTooltip } from "@/components/ui/tooltip";
 import { calibrationNote, comparePads } from "@/lib/compare";
+import {
+    MOUSEPAD_COMPARE_EVENT,
+    MOUSEPAD_COMPARE_LIMIT,
+    MOUSEPAD_COMPARE_STORAGE_KEY,
+    writeStoredCompareSlugs,
+} from "@/lib/compare-selection";
 import type { Mousepad } from "@/types/mousepad";
 
 type Props = {
@@ -29,8 +35,6 @@ type Props = {
 };
 
 const MAX_SELECTED = 3;
-const LAST_COMPARE_STORAGE_KEY = "fragbasic_last_mousepad_compare";
-
 const emptySearchParams = new URLSearchParams();
 
 export function UniversalCompare({ allMousepads }: Props) {
@@ -96,7 +100,7 @@ export function UniversalCompare({ allMousepads }: Props) {
         didCheckStoredSelection.current = true;
 
         try {
-            const stored = window.localStorage.getItem(LAST_COMPARE_STORAGE_KEY);
+            const stored = window.localStorage.getItem(MOUSEPAD_COMPARE_STORAGE_KEY);
             const parsed = stored ? JSON.parse(stored) : null;
             const storedSlugs = Array.isArray(parsed)
                 ? parsed
@@ -118,14 +122,12 @@ export function UniversalCompare({ allMousepads }: Props) {
             return;
         }
 
-        try {
-            window.localStorage.setItem(
-                LAST_COMPARE_STORAGE_KEY,
-                JSON.stringify(selectedSlugs),
-            );
-        } catch {
-            // localStorage can fail in private or restricted contexts.
-        }
+        writeStoredCompareSlugs(
+            MOUSEPAD_COMPARE_STORAGE_KEY,
+            MOUSEPAD_COMPARE_EVENT,
+            selectedSlugs,
+            MOUSEPAD_COMPARE_LIMIT,
+        );
     }, [hasPadsParam, selectedSlugs]);
 
     function handleAdd(mousepad: Mousepad) {

@@ -41,6 +41,12 @@ import {
   getIemScoreTone,
 } from "@/lib/iems";
 import { buildFrequencyPath, formatFrequencyTick, frequencyX, frequencyY } from "@/lib/iems/frequency-chart";
+import {
+  IEM_COMPARE_EVENT,
+  IEM_COMPARE_LIMIT,
+  IEM_COMPARE_STORAGE_KEY,
+  writeStoredCompareSlugs,
+} from "@/lib/compare-selection";
 import type { Iem, IemFrequencyPoint } from "@/types/iem";
 
 type Props = {
@@ -82,6 +88,16 @@ export function IemCompare({ iems }: Props) {
       replacePair(leftSlug, rightSlug);
     }
   }, [leftSlug, replacePair, requestedLeft, requestedRight, rightSlug, urlParams]);
+
+  useEffect(() => {
+    if (!leftSlug || !rightSlug) return;
+    writeStoredCompareSlugs(
+      IEM_COMPARE_STORAGE_KEY,
+      IEM_COMPARE_EVENT,
+      [leftSlug, rightSlug],
+      IEM_COMPARE_LIMIT,
+    );
+  }, [leftSlug, rightSlug]);
 
   const handleLeftChange = (nextLeft: string) => {
     const nextRight =

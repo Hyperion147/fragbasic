@@ -43,6 +43,7 @@ import {
     getIemFullName,
     getIemScoreTone,
 } from "@/lib/iems";
+import { AddIemToCompareButton } from "@/components/compare/add-to-compare-button";
 import { SimilarIems } from "@/components/iems/similar-iems";
 import { getSimilarIems } from "@/lib/iems/similar";
 import { getPublicIemBySlug, getPublicIemSlugs, getPublicIems } from "@/server/catalog/iems";
@@ -211,6 +212,7 @@ export default async function IemPage({ params }: Props) {
                                     Compare this IEM
                                 </Link>
                             </Button>
+                            <AddIemToCompareButton slug={iem.slug} />
                             {storeLinks(`iem/${iem.slug}`, iem.buying.stores).map((store) => (
                                 <StorePill
                                     key={store.label}

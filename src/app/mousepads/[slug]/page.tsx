@@ -12,7 +12,6 @@ import {
   CircleOff,
   Dot,
   Grid2x2,
-  Plus,
   ShieldCheck,
   Sparkles,
 } from "lucide-react"
@@ -33,6 +32,7 @@ import { Button } from "@/components/ui/button"
 import { MousepadFeelChart } from "@/components/mousepads/mousepad-feel-chart"
 import { MousepadSpecGrid } from "@/components/mousepads/mousepad-spec-grid"
 import { MousepadImageGallery } from "@/components/mousepads/mousepad-image-gallery"
+import { AddPadToCompareButton } from "@/components/compare/add-to-compare-button"
 import {
   RelatedAlternatives,
   type RelatedAlternativeGroup,
@@ -239,12 +239,7 @@ export default async function MousepadPage({ params }: PageProps) {
                 </Button>
 
                 <ClientShareButton href={`/mousepads/${pad.slug}`} label="Share pad" iconOnly />
-                <Button variant="outline" asChild>
-                  <Link href={`/mousepads/compare/universal?pads=${pad.slug}`}>
-                    <Plus className="size-4" />
-                    Add to compare
-                  </Link>
-                </Button>
+                <AddPadToCompareButton slug={pad.slug} />
               </div>
             </div>
 
@@ -518,11 +513,7 @@ function CompareLinksCard({
             {comparisonSlug ? "Open related comparison" : "Visit compare hub"}
           </Link>
         </Button>
-        <Button variant="outline" asChild className="w-full">
-          <Link href={`/mousepads/compare/universal?pads=${pad.slug}`}>
-            Start a custom compare set
-          </Link>
-        </Button>
+        <AddPadToCompareButton slug={pad.slug} label="Add to compare set" />
       </div>
     </Card>
   )
