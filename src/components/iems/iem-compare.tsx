@@ -151,15 +151,15 @@ export function IemCompare({ iems }: Props) {
       </Disclosure>
 
       <section className="grid gap-6 lg:grid-cols-2">
-        <Disclosure soft title={`${left.shortName} score breakdown`}>
+        <Disclosure soft title={`${left.shortName} score breakdown`} defaultOpen>
           <RatingBreakdown iem={left} color={leftColor} />
         </Disclosure>
-        <Disclosure soft title={`${right.shortName} score breakdown`}>
+        <Disclosure soft title={`${right.shortName} score breakdown`} defaultOpen>
           <RatingBreakdown iem={right} color={rightColor} />
         </Disclosure>
       </section>
 
-      <Disclosure soft title="Comparison matrix">
+      <Disclosure soft title="Comparison matrix" defaultOpen>
         <ComparisonMatrix left={left} right={right} />
       </Disclosure>
 
