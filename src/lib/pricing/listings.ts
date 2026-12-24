@@ -105,6 +105,41 @@ export const listings: Partial<Record<ProductKey, Listing[]>> = {
     ["IN", "Headphone Zone", 24999, "https://www.headphonezone.in/products/ziigaat-x-hangout-audio-odyssey-2", "", true],
     ["Global", "Linsoul", 211.65, "https://www.linsoul.com/products/ziigaat-x-hangout-audio-odyssey-2", "", true],
   ],
+  "iem/gk-kunten": [
+    ["IN", "Concept Kart", 1129, "https://conceptkart.com/products/gk-kunten-10mm-super-linear-dd-driver-iem", "3.5 mm / With Mic", true],
+    ["IN", "The Audio Store", 1129, "https://www.theaudiostore.in/products/gk-kunten-iem-with-mic", "3.5mm", true],
+    ["Global", "GK AudioLab", 12.9, "https://gkaudiolab.com/products/gk-kunten/", "", null],
+  ],
+  "iem/cca-phoenix": [
+    ["IN", "Concept Kart", 2030, "https://conceptkart.com/products/cca-phoenix-dual-magnet-dynamic-driver-iem", "Silver / 3.5 mm / Without mic", true],
+    ["IN", "The Audio Store", 2178, "https://www.theaudiostore.in/products/cca-phoenix-iem", "With Microphone / Silver / 3.5mm", true],
+    ["Global", "Linsoul", 28.9, "https://www.linsoul.com/products/cca-phoenix", "Silver / 3.5mm STD", true],
+  ],
+  "iem/tanchjim-bunny": [
+    ["IN", "Concept Kart", 2310, "https://conceptkart.com/products/tanchjim-bunny-dual-chamber-dynamic-driver-iem", "3.5MM", true],
+    ["IN", "The Audio Store", 2310, "https://www.theaudiostore.in/products/tanchjim-bunny-iem-with-mic-3-5mm", "", true],
+    ["Global", "Amazon", 22.99, "https://www.amazon.com/dp/B0HVZD6MRT", "3.5mm", true],
+  ],
+  "iem/truthear-gate": [
+    ["IN", "Concept Kart", 2520, "https://conceptkart.com/products/truthear-gate-iem", "Black", true],
+    ["IN", "The Audio Store", 2520, "https://www.theaudiostore.in/products/truthear-gate-iem-with-mic", "Black", true],
+    ["IN", "Headphone Zone", 1999, "https://www.headphonezone.in/products/truthear-gate", "Black / Without Mic", false],
+    ["Global", "TRUTHEAR", 21.99, "https://truthear.com/products/gate", "", null],
+  ],
+  "iem/tripowin-x-0dibi-vivace": [
+    ["IN", "Concept Kart", 3390, "https://conceptkart.com/products/tripowin-x-0dibi-vivace-iem", "", true],
+    ["Global", "Linsoul", 25.42, "https://www.linsoul.com/products/tripowin-x-0dibi-vivace", "", true],
+  ],
+  "iem/moondrop-position": [
+    ["IN", "The Audio Store", 3990, "https://www.theaudiostore.in/products/moondrop-position-professional-gaming-iem", "Black", true],
+    ["IN", "Headphone Zone", 3999, "https://www.headphonezone.in/products/moondrop-position", "Black", false],
+    ["Global", "Linsoul", 34.99, "https://www.linsoul.com/products/moondrop-position", "Black", true],
+  ],
+  "iem/ziigaat-x-vivir-digital-rumba": [
+    ["IN", "The Audio Store", 4499, "https://www.theaudiostore.in/products/ziigaat-x-vivir-digital-rumba-iem", "With Mic", true],
+    ["IN", "Concept Kart", 4500, "https://conceptkart.com/products/ziigaat-x-vivir-digital-rumba-10mm-graphene-dynamic-driver-iems", "", true],
+    ["Global", "Linsoul", 29.74, "https://www.linsoul.com/products/ziigaat-x-vivir-digital-rumba", "STD", true],
+  ],
   "pad/artisan-hayate-otsu-soft": [
     ["IN", "NMPC", 6699, "https://www.nmpc.in/products/artisan-ninja-fx-hayate-otsu-v2", "V2 · SOFT / XL (490mm x 420mm) / Black", true],
     ["US", "JP Gaming", 66.99, "https://jpgamingusa.com/products/artisan-fx-hayate-otsu-v2-mousepad", "V2 · SOFT / XL (490x420mm) / Black", true],
