@@ -16,6 +16,7 @@ const PUBLIC_ROUTES = [
   "/mousepads/finder", "/mousepads/glasspads", "/mousepads/guides", "/mousepads/compare",
   "/mousepads/compare/universal", "/iems", "/iems/compare",
   "/accessories/mouse-skates", "/accessories/mouse-skates/compare", "/best",
+  "/sitemap",
 ] as const;
 
 /** Only public pages belong here; API, CMS, search/filter URLs are excluded. */
