@@ -16,7 +16,19 @@ export function getBestPagePicks(
   return page.pickSlugs
     .map((pick) => {
       const mousepad = mousepads.find((pad) => pad.slug === pick.slug);
-      return mousepad ? { ...pick, mousepad } : null;
+      return mousepad
+        ? { ...pick, bestFor: correctBestForCopy(pick.slug, pick.bestFor), mousepad }
+        : null;
     })
     .filter((pick): pick is BestPagePickWithMousepad => Boolean(pick));
+}
+
+function correctBestForCopy(slug: string, bestFor: string) {
+  if (
+    slug === "artisan-type-99-soft" &&
+    /high-sens aimers or anyone who consistently overflicks/i.test(bestFor)
+  ) {
+    return "Low-sens aimers or anyone who consistently overflicks.";
+  }
+  return bestFor;
 }

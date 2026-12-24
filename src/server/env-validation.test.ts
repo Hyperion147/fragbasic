@@ -224,6 +224,14 @@ describe("env-validation: preview isolation", () => {
 
     // Passes when isolated preview DB opt-in is set and preview auth is disabled
     expect(validateEnvironment(ISOLATED_PREVIEW_ENV).errors).toBe(0);
+
+    // Preview Storage can keep SUPABASE_URL without enabling visitor auth.
+    expect(
+      validateEnvironment({
+        ...ISOLATED_PREVIEW_ENV,
+        SUPABASE_URL: "https://preview-proj.supabase.co",
+      }).errors,
+    ).toBe(0);
   });
 
   it("removes implicit production-origin fallback from preview authentication and requires explicit non-production preview origin when auth is enabled", () => {

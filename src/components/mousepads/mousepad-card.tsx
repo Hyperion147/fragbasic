@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { getBrandName } from "@/lib/brands";
 import {
     formatFeelLabel,
     formatMousepadValue,
@@ -74,7 +75,7 @@ export function MousepadCard({
                 </div>
 
                 <div className="space-y-1">
-                    <p className="text-sm text-muted-foreground">{pad.brand}</p>
+                    <p className="text-sm text-muted-foreground">{getBrandName(pad.brand)}</p>
                     <p className="panel-title text-foreground">{pad.name}</p>
                 </div>
 
@@ -160,7 +161,7 @@ function FeaturedMousepadCard({ pad }: { pad: Mousepad }) {
                         </div>
                         <div>
                             <p className="mt-4 text-sm text-muted-foreground">
-                                {pad.brand}
+                                {getBrandName(pad.brand)}
                             </p>
                             <h2 className="panel-title mt-1 text-2xl sm:text-3xl">
                                 {pad.name}

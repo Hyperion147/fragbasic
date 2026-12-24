@@ -43,7 +43,12 @@ import {
     getIemFullName,
     getIemScoreTone,
 } from "@/lib/iems";
-import { getPublicIemBySlug, getPublicIemSlugs } from "@/server/catalog/iems";
+import { formatAvoidIfList } from "@/lib/iems/copy";
+import { AddIemToCompareButton } from "@/components/compare/add-to-compare-button";
+import { NextSteps } from "@/components/next-steps";
+import { SimilarIems } from "@/components/iems/similar-iems";
+import { getSimilarIems } from "@/lib/iems/similar";
+import { getPublicIemBySlug, getPublicIemSlugs, getPublicIems } from "@/server/catalog/iems";
 import {
     buildFaqJsonLd,
     buildMetadata,
@@ -102,12 +107,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function IemPage({ params }: Props) {
     const { slug } = await params;
-    const iem = await getPublicIemBySlug(slug);
+    const [iem, catalog] = await Promise.all([
+        getPublicIemBySlug(slug),
+        getPublicIems(),
+    ]);
 
     if (!iem) {
         notFound();
     }
     const fullName = getIemFullName(iem);
+    const similarIems = getSimilarIems(iem, catalog);
     const iemFaqs = [
         {
             q: `Is ${fullName} good for Valorant and CS2?`,
@@ -115,7 +124,7 @@ export default async function IemPage({ params }: Props) {
         },
         {
             q: `What does ${fullName} sound like?`,
-            a: `${fullName} uses a ${formatIemDriverType(iem.driverType)} driver with a ${formatIemSoundSignature(iem.soundSignature).toLowerCase()} tuning. ${iem.communitySummary}`,
+            a: `${fullName} uses a ${formatIemDriverType(iem.driverType)} driver with a ${formatIemSoundSignature(iem.soundSignature)} tuning. ${iem.communitySummary}`,
         },
         {
             q: `What is the price of ${fullName} in India?`,
@@ -123,7 +132,7 @@ export default async function IemPage({ params }: Props) {
         },
         {
             q: `Should I buy ${fullName} for competitive FPS?`,
-            a: `${iem.officialReview.verdict} Avoid it if you need ${iem.avoidIf.slice(0, 2).join("; ") || "a different fit or tuning"}.`,
+            a: `${iem.officialReview.verdict} Avoid it if you need ${formatAvoidIfList(iem.avoidIf)}.`,
         },
     ];
 
@@ -166,7 +175,7 @@ export default async function IemPage({ params }: Props) {
                     id="overview"
                     className="grid w-full gap-8 px-4 py-8 md:px-6 md:py-10 lg:grid-cols-[minmax(0,0.92fr)_minmax(360px,0.88fr)] lg:px-8 xl:px-10"
                 >
-                    <div className="min-w-0 flex flex-col justify-end">
+                    <div className="order-2 min-w-0 flex flex-col justify-end lg:order-1">
                         <div className="flex flex-wrap gap-2">
                             <Badge variant="outline">
                                 {formatIemSoundSignature(iem.soundSignature)}
@@ -200,6 +209,12 @@ export default async function IemPage({ params }: Props) {
                         </div>
 
                         <div className="mt-6 flex flex-wrap gap-3">
+                            <Button asChild>
+                                <Link href={`/iems/compare?left=${iem.slug}`}>
+                                    Compare this IEM
+                                </Link>
+                            </Button>
+                            <AddIemToCompareButton slug={iem.slug} />
                             {storeLinks(`iem/${iem.slug}`, iem.buying.stores).map((store) => (
                                 <StorePill
                                     key={store.label}
@@ -220,7 +235,7 @@ export default async function IemPage({ params }: Props) {
                         </div>
                     </div>
 
-                    <div className="relative min-h-[360px] min-w-0 overflow-hidden rounded-xl soft-panel lg:min-h-[500px]">
+                    <div className="relative order-1 min-h-[360px] min-w-0 overflow-hidden rounded-xl soft-panel lg:order-2 lg:min-h-[500px]">
                         <Image
                             src={iem.images.main}
                             alt={getIemFullName(iem)}
@@ -237,7 +252,7 @@ export default async function IemPage({ params }: Props) {
             <div className="page-section space-y-6">
                 <AiDefinition
                     heading={`What is ${fullName}?`}
-                    definition={`${fullName} is a ${formatIemDriverType(iem.driverType)} IEM with a ${formatIemSoundSignature(iem.soundSignature).toLowerCase()} signature for FPS. ${iem.subtitle} ${iem.communitySummary}`}
+                    definition={`${fullName} is a ${formatIemDriverType(iem.driverType)} IEM with a ${formatIemSoundSignature(iem.soundSignature)} signature for FPS. ${iem.communitySummary}`}
                     bottomLine={`${iem.officialReview.verdict} Best for ${iem.bestFor.slice(0, 3).map(formatIemGame).join(", ")}.`}
                 />
                 <AiSpecTable
@@ -273,9 +288,11 @@ export default async function IemPage({ params }: Props) {
                     </Disclosure>
                 </section>
 
-                <Disclosure title="Frequency response" defaultOpen>
-                    <FrequencyGraphCard iem={iem} />
-                </Disclosure>
+                {iem.frequencyGraph ? (
+                    <Disclosure title="Frequency response" defaultOpen>
+                        <FrequencyGraphCard iem={iem} />
+                    </Disclosure>
+                ) : null}
 
                 <section
                     id="specs"
@@ -292,6 +309,42 @@ export default async function IemPage({ params }: Props) {
                 <Disclosure title="Fit guide">
                     <FinalFitPanel iem={iem} />
                 </Disclosure>
+
+                <SimilarIems source={iem} similar={similarIems} />
+
+                <NextSteps
+                    title="Build the rest of the setup"
+                    links={[
+                        {
+                            label: "Pads for the same games",
+                            href: "/best/valorant-mousepads",
+                            description: "Shortlist a mousepad that matches the FPS titles this IEM is rated for.",
+                        },
+                        {
+                            label: "Compare IEMs",
+                            href: `/iems/compare?left=${iem.slug}`,
+                            description: "Put this IEM next to another model for imaging, comfort, and value.",
+                        },
+                        {
+                            label: "Mousepad Finder",
+                            href: "/mousepads/finder",
+                            description: "Choose a pad after you lock in audio.",
+                        },
+                        {
+                            label: "Browse all IEMs",
+                            href: "/iems",
+                            description: "Return to the full FPS IEM database.",
+                        },
+                    ]}
+                />
+
+                <EditorialNote
+                    createdAt={iem.createdAt}
+                    updatedAt={iem.updatedAt}
+                    tested={iem.ratings.ratingConfidence === "personal-tested"}
+                    confidence={iem.ratings.ratingConfidence}
+                    variant="details"
+                />
 
                 <footer className="flex flex-col gap-4 pt-6 text-sm text-muted-foreground soft-divider-top md:flex-row md:items-center md:justify-between">
                     <p>Last updated: {formatReadableDate(iem.updatedAt)}</p>

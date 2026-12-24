@@ -1,4 +1,5 @@
 import { EditorialNote } from "@/components/editorial-note";
+import { NextSteps } from "@/components/next-steps";
 import type { Metadata } from "next";
 import Image from "@/components/optimized-image";
 import Link from "next/link";
@@ -276,6 +277,34 @@ export default async function GuidePage({ params }: Props) {
                     </div>
                 </div>
             </article>
+            <NextSteps
+                title="After this guide"
+                links={[
+                    {
+                        label: "Best lists",
+                        href: "/best",
+                        description: "Jump from the guide into ranked pad shortlists.",
+                    },
+                    {
+                        label: "Compare pads",
+                        href: "/mousepads/compare",
+                        description: "Open a published matchup or build your own.",
+                    },
+                    {
+                        label: "IEMs and skates",
+                        href: "/iems",
+                        description: "Finish the setup with audio and skate choices.",
+                    },
+                    {
+                        label: "Mousepad Finder",
+                        href: "/mousepads/finder",
+                        description: "Turn the guide into three concrete pad matches.",
+                    },
+                ]}
+            />
+            <div className="page-section border-t border-border">
+                <EditorialNote createdAt={guide.createdAt} updatedAt={guide.updatedAt} variant="details" />
+            </div>
         </main>
     );
 }

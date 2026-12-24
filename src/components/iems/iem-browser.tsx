@@ -81,7 +81,12 @@ export function IemBrowser({
     setQuery(params.get("q") ?? "");
     setBrand(params.get("brand") ?? allFilterValue);
     setSignature((params.get("signature") as IemSoundSignature | null) ?? allFilterValue);
-    setPrice((params.get("price") as PriceFilter | null) ?? allFilterValue);
+    const priceParam = params.get("price");
+    setPrice(
+      priceParam === "budget"
+        ? "under-5000"
+        : ((priceParam as PriceFilter | null) ?? allFilterValue),
+    );
     setSort((params.get("sort") as SortKey | null) ?? "score");
   }, []);
 
@@ -149,9 +154,10 @@ export function IemBrowser({
         }
 
         if (sort === "price") {
-          const a = getPrice(`iem/${left.slug}`, country);
-          const b = getPrice(`iem/${right.slug}`, country);
-          const local = Number(b?.market === country) - Number(a?.market === country);
+          const resolvedCountry = country ?? "";
+          const a = getPrice(`iem/${left.slug}`, resolvedCountry);
+          const b = getPrice(`iem/${right.slug}`, resolvedCountry);
+          const local = Number(b?.market === resolvedCountry) - Number(a?.market === resolvedCountry);
           return local || (a?.currency ?? "ZZZ").localeCompare(b?.currency ?? "ZZZ")
             || (a?.amount ?? left.buying.priceInr ?? Infinity) - (b?.amount ?? right.buying.priceInr ?? Infinity);
         }
@@ -345,7 +351,9 @@ export function IemBrowser({
         </section>
       ) : null}
 
-      <div role="region" aria-label="IEM specifications" tabIndex={0} className="data-scroll-container overflow-x-auto bg-card/35 shadow-[inset_0_1px_0_color-mix(in_srgb,var(--foreground)_5%,transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div>
+      <p className="mb-2 text-xs text-muted-foreground md:hidden">Swipe sideways to see every column.</p>
+      <div role="region" aria-label="IEM specifications" tabIndex={0} className="data-scroll-container overflow-x-auto bg-card/35 shadow-[inset_0_1px_0_color-mix(in_srgb,var(--foreground)_5%,transparent)] [scrollbar-width:thin]">
         <table className="data-table min-w-[1180px]">
           <thead>
             <tr>
@@ -413,6 +421,7 @@ export function IemBrowser({
             ))}
           </tbody>
         </table>
+      </div>
       </div>
     </div>
   );

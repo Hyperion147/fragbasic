@@ -12,7 +12,6 @@ import {
   CircleOff,
   Dot,
   Grid2x2,
-  Plus,
   ShieldCheck,
   Sparkles,
 } from "lucide-react"
@@ -22,17 +21,21 @@ import { AiDefinition, AiFaq, AiSpecTable } from "@/components/seo/ai-blocks"
 import { SiteBreadcrumbs } from "@/components/site-breadcrumbs"
 
 import { getRelatedComparisons } from "@/lib/comparisons"
+import { getBrandName } from "@/lib/brands"
 import {
   formatEnvironmentLabel,
   formatFeelLabel,
+  getMousepadFullName,
 } from "@/lib/mousepads"
-import { formatValue } from "@/lib/utils/format"
+import { formatControlPhrase, formatValue } from "@/lib/utils/format"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { MousepadFeelChart } from "@/components/mousepads/mousepad-feel-chart"
 import { MousepadSpecGrid } from "@/components/mousepads/mousepad-spec-grid"
 import { MousepadImageGallery } from "@/components/mousepads/mousepad-image-gallery"
+import { AddPadToCompareButton } from "@/components/compare/add-to-compare-button"
+import { NextSteps } from "@/components/next-steps"
 import {
   RelatedAlternatives,
   type RelatedAlternativeGroup,
@@ -74,7 +77,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   return buildMetadata({
-    title: `${pad.brand} ${pad.name} Review & Specs`,
+    title: `${getMousepadFullName(pad)} Review & Specs`,
     description: pad.communityConsensus.summary,
     path: `/mousepads/${pad.slug}`,
     keywords: [
@@ -147,7 +150,7 @@ export default async function MousepadPage({ params }: PageProps) {
       <section className="border-b border-border bg-background">
         <div className="page-hero">
           <div className="mx-auto max-w-7xl grid gap-8 md:grid-cols-[1.05fr_0.95fr]">
-            <div className="space-y-6">
+            <div className="order-2 space-y-6 md:order-1">
               <SiteBreadcrumbs
                 items={[
                   { label: "Home", href: "/" },
@@ -172,11 +175,11 @@ export default async function MousepadPage({ params }: PageProps) {
 
               <div>
                 <p className="compact-label">
-                  {pad.brand}
+                  {getBrandName(pad.brand)}
                 </p>
 
                 <h1 className="page-title mt-3 max-w-4xl">
-                  {pad.brand} {pad.name}
+                  {getMousepadFullName(pad)}
                 </h1>
 <EditorialNote createdAt={pad.createdAt} updatedAt={pad.updatedAt} tested={pad.personal.tested} confidence={pad.feel.ratingConfidence} />
 
@@ -239,16 +242,11 @@ export default async function MousepadPage({ params }: PageProps) {
                 </Button>
 
                 <ClientShareButton href={`/mousepads/${pad.slug}`} label="Share pad" iconOnly />
-                <Button variant="outline" asChild>
-                  <Link href={`/mousepads/compare/universal?pads=${pad.slug}`}>
-                    <Plus className="size-4" />
-                    Add to compare
-                  </Link>
-                </Button>
+                <AddPadToCompareButton slug={pad.slug} />
               </div>
             </div>
 
-            <Card className="overflow-hidden border-border bg-card/95 p-5 shadow-lg shadow-black/10">
+            <Card className="order-1 overflow-hidden border-border bg-card/95 p-5 shadow-lg shadow-black/10 md:order-2">
               <MousepadImageGallery
                 brand={pad.brand}
                 name={pad.name}
@@ -262,12 +260,12 @@ export default async function MousepadPage({ params }: PageProps) {
       <div className="page-section">
         <div className="mx-auto max-w-7xl space-y-6">
           <AiDefinition
-            heading={`What is ${pad.brand} ${pad.name}?`}
+            heading={`What is ${getMousepadFullName(pad)}?`}
             definition={productDescription}
             bottomLine={getBottomLine(pad)}
           />
           <AiSpecTable
-            heading={`${pad.brand} ${pad.name} specs at a glance`}
+            heading={`${getMousepadFullName(pad)} specs at a glance`}
             rows={getAiSpecRows(pad)}
           />
           <AiFaq items={getAiFaqs(pad)} />
@@ -314,14 +312,55 @@ export default async function MousepadPage({ params }: PageProps) {
                 relatedCount={relatedComparisons.length}
               />
             </ProductDisclosure>
-            <ProductDisclosure title="Related alternatives">
-              <RelatedAlternatives
-                source={pad}
-                groups={relatedAlternativeGroups}
-                publicPads={allMousepads}
-              />
-            </ProductDisclosure>
           </aside>
+        </div>
+      </div>
+
+      <section className="page-section border-t border-border">
+        <div className="mx-auto max-w-7xl">
+          <RelatedAlternatives
+            source={pad}
+            groups={relatedAlternativeGroups}
+            publicPads={allMousepads}
+          />
+        </div>
+      </section>
+
+      <NextSteps
+        title="Compare next"
+        links={[
+          {
+            label: pad.category === "glass" ? "Skates for glass pads" : "Mouse skates for this surface",
+            href: pad.category === "glass" ? "/accessories/mouse-skates?surface=glass" : "/accessories/mouse-skates?surface=cloth",
+            description: "Match skate material to the pad before you buy.",
+          },
+          {
+            label: "IEMs for the same games",
+            href: "/iems?sort=fps",
+            description: "Pair this pad with imaging-focused IEMs for footsteps and positioning.",
+          },
+          {
+            label: "Best lists",
+            href: "/best",
+            description: "See ranked pads for VALORANT, CS2, control, speed, and humidity.",
+          },
+          {
+            label: "30-second finder",
+            href: "/mousepads/finder",
+            description: "Get three alternatives matched to your aim style.",
+          },
+        ]}
+      />
+
+      <div className="page-section border-t border-border">
+        <div className="mx-auto max-w-7xl">
+          <EditorialNote
+            createdAt={pad.createdAt}
+            updatedAt={pad.updatedAt}
+            tested={pad.personal.tested}
+            confidence={pad.feel.ratingConfidence}
+            variant="details"
+          />
         </div>
       </div>
     </main>
@@ -515,11 +554,7 @@ function CompareLinksCard({
             {comparisonSlug ? "Open related comparison" : "Visit compare hub"}
           </Link>
         </Button>
-        <Button variant="outline" asChild className="w-full">
-          <Link href={`/mousepads/compare/universal?pads=${pad.slug}`}>
-            Start a custom compare set
-          </Link>
-        </Button>
+        <AddPadToCompareButton slug={pad.slug} label="Add to compare set" />
       </div>
     </Card>
   )
@@ -727,10 +762,9 @@ function getBottomLine(pad: Mousepad) {
     return `Check the surface and base against your preferences. Consider another option if: ${pad.avoidIf.join("; ")}.`
   }
   const games = pad.recommendedFor.games.slice(0, 2).map(formatValue).join(" and ")
-  return `Choose ${pad.brand} ${pad.name} if you play ${games} and want ${formatFeelLabel(
-    pad.feel.control,
-    "control"
-  ).toLowerCase()} control with ${formatEnvironmentLabel(
+  return `Choose ${pad.brand} ${pad.name} if you play ${games} and want ${formatControlPhrase(
+    formatFeelLabel(pad.feel.control, "control")
+  ).toLowerCase()} with ${formatEnvironmentLabel(
     pad.environment.humidityResistance
   ).toLowerCase()} humidity handling. Skip it if you want a faster tracking-first glide.`
 }
@@ -740,10 +774,9 @@ function getAiSpecRows(pad: Mousepad) {
     { feature: "Category", value: `${formatValue(pad.category)} / ${formatValue(pad.surface)}` },
     {
       feature: "Speed / Control / Stopping",
-      value: `${formatFeelLabel(pad.feel.speed, "speed")} glide, ${formatFeelLabel(
-        pad.feel.control,
-        "control"
-      ).toLowerCase()} control, ${formatFeelLabel(
+      value: `${formatFeelLabel(pad.feel.speed, "speed")} glide, ${formatControlPhrase(
+        formatFeelLabel(pad.feel.control, "control")
+      ).toLowerCase()}, ${formatFeelLabel(
         pad.feel.stoppingPower,
         "stoppingPower"
       ).toLowerCase()} stopping power.`,
@@ -773,10 +806,9 @@ function getAiFaqs(pad: Mousepad) {
   return [
     {
       q: `Is ${fullName} good for ${pad.recommendedFor.games.slice(0, 1).map(formatValue).join("") || "FPS"}?`,
-      a: `${fullName} suits ${games} players who want ${formatFeelLabel(
-        pad.feel.control,
-        "control"
-      ).toLowerCase()} control. It is listed for ${pad.recommendedFor.aimStyles
+      a: `${fullName} suits ${games} players who want ${formatControlPhrase(
+        formatFeelLabel(pad.feel.control, "control")
+      ).toLowerCase()}. It is listed for ${pad.recommendedFor.aimStyles
         .map(formatValue)
         .join(", ")} aim styles at ${pad.recommendedFor.sensitivity.map(formatValue).join("/")} sensitivity.`,
     },

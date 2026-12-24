@@ -4,6 +4,7 @@ import {
   formatMouseSkateShape,
 } from "@/lib/accessories/mouse-skates";
 import { formatIemSoundSignature, getIemFullName } from "@/lib/iems/format";
+import { getBrandName } from "@/lib/brands";
 import { formatMousepadValue } from "@/lib/utils/format";
 import type { MousepadComparison } from "@/types/comparison";
 import type { GuideDataInput } from "@/schemas/guide";
@@ -82,10 +83,10 @@ export function padSearchItems(pads: readonly Mousepad[]): SearchItem[] {
   return pads.map((pad) => ({
     id: `pad-${pad.slug}`,
     kind: pad.category === "glass" ? "glasspad" : "mousepad",
-    title: `${pad.brand} ${pad.name}`,
+    title: `${getBrandName(pad.brand)} ${pad.name}`,
     subtitle: `${formatMousepadValue(pad.category)} · ${formatMousepadValue(pad.surface)}`,
     href: `/mousepads/${pad.slug}`,
-    keywords: [pad.brand, pad.name, pad.series ?? "", pad.slug, pad.category, pad.surface],
+    keywords: [pad.brand, getBrandName(pad.brand), pad.name, pad.series ?? "", pad.slug, pad.category, pad.surface],
   }));
 }
 

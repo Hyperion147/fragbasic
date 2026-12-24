@@ -7,6 +7,7 @@ import { MetricCell } from "@/components/data-display";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { formatConfidenceLabel } from "@/lib/mousepads/calibration";
+import { getBrandName } from "@/lib/brands";
 import { formatValue } from "@/lib/utils/format";
 import { feels, type FinderMatch, type FinderPreferences } from "@/lib/mousepads/finder";
 import { MatchesHeading } from "./finder-navigation";
@@ -27,10 +28,10 @@ function ResultCard({ match, rank, budget }: { match: FinderMatch; rank: number;
       </div>
       <div className={styles.resultBody}>
         <div className={styles.productMeta}>
-          <span>{pad.brand} · {formatValue(pad.surface)}</span>
+          <span>{getBrandName(pad.brand)} · {formatValue(pad.surface)}</span>
           <strong>{budget !== null && inr ? rupees.format(inr) : <RegionalPrice product={`pad/${pad.slug}`} inr={pad.price.inr} usd={pad.price.usd} />}</strong>
         </div>
-        <h3><Link href={url}>{pad.name}<span className="sr-only"> by {pad.brand}, product profile</span></Link></h3>
+        <h3><Link href={url}>{pad.name}<span className="sr-only"> by {getBrandName(pad.brand)}, product profile</span></Link></h3>
         <p className={styles.reason}>{reasons.join(" ")}</p>
         <div className={styles.actions}>
           <div className={styles.metrics} aria-label="Feel ratings">

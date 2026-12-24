@@ -7,7 +7,7 @@ type RouteConfig = {
   dynamic: Array<{ path: string; type: "page" | "layout" }>;
 };
 
-const SHARED_PATHS = ["/", "/sitemap.xml", "/api/search-index"];
+const SHARED_PATHS = ["/", "/sitemap", "/sitemap.xml", "/api/search-index"];
 
 const PAD_ROUTES: RouteConfig = {
   literals: [

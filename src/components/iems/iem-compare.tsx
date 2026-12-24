@@ -41,6 +41,12 @@ import {
   getIemScoreTone,
 } from "@/lib/iems";
 import { buildFrequencyPath, formatFrequencyTick, frequencyX, frequencyY } from "@/lib/iems/frequency-chart";
+import {
+  IEM_COMPARE_EVENT,
+  IEM_COMPARE_LIMIT,
+  IEM_COMPARE_STORAGE_KEY,
+  writeStoredCompareSlugs,
+} from "@/lib/compare-selection";
 import type { Iem, IemFrequencyPoint } from "@/types/iem";
 
 type Props = {
@@ -83,6 +89,16 @@ export function IemCompare({ iems }: Props) {
     }
   }, [leftSlug, replacePair, requestedLeft, requestedRight, rightSlug, urlParams]);
 
+  useEffect(() => {
+    if (!leftSlug || !rightSlug || leftSlug === rightSlug) return;
+    writeStoredCompareSlugs(
+      IEM_COMPARE_STORAGE_KEY,
+      IEM_COMPARE_EVENT,
+      [leftSlug, rightSlug],
+      IEM_COMPARE_LIMIT,
+    );
+  }, [leftSlug, rightSlug]);
+
   const handleLeftChange = (nextLeft: string) => {
     const nextRight =
       nextLeft === rightSlug
@@ -96,7 +112,12 @@ export function IemCompare({ iems }: Props) {
   };
 
   if (!left || !right) {
-    return null;
+    return (
+      <p className="rounded-lg border border-border bg-card/70 px-4 py-5 text-sm text-muted-foreground">
+        Compare needs two published IEMs. Add another IEM to the catalog, then
+        pick a pair here.
+      </p>
+    );
   }
 
   return (
@@ -135,15 +156,15 @@ export function IemCompare({ iems }: Props) {
       </Disclosure>
 
       <section className="grid gap-6 lg:grid-cols-2">
-        <Disclosure soft title={`${left.shortName} score breakdown`}>
+        <Disclosure soft title={`${left.shortName} score breakdown`} defaultOpen>
           <RatingBreakdown iem={left} color={leftColor} />
         </Disclosure>
-        <Disclosure soft title={`${right.shortName} score breakdown`}>
+        <Disclosure soft title={`${right.shortName} score breakdown`} defaultOpen>
           <RatingBreakdown iem={right} color={rightColor} />
         </Disclosure>
       </section>
 
-      <Disclosure soft title="Comparison matrix">
+      <Disclosure soft title="Comparison matrix" defaultOpen>
         <ComparisonMatrix left={left} right={right} />
       </Disclosure>
 

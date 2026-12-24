@@ -4,6 +4,7 @@ import {
   formatFeelLabel,
   getCalibratedFeelValue,
   type FeelScaleMode,
+  getMousepadFullName,
   getMousepadSpeedControlPosition,
   getSpeedControlZoneLabel,
 } from "@/lib/mousepads"
@@ -114,7 +115,7 @@ function PositionSummary({
       <div className="flex items-center justify-between gap-4">
         <div>
           <p className="text-sm font-medium">
-            {pad.brand} {pad.name}
+            {getMousepadFullName(pad)}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             {getSpeedControlZoneLabel(position)}

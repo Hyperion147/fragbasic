@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CompareStarterPanel } from "@/components/compare/compare-starter-panel";
 import { ComparisonBrowser } from "@/components/compare/comparison-browser";
 import { JsonLd } from "@/components/json-ld";
 import { SiteBreadcrumbs } from "@/components/site-breadcrumbs";
@@ -104,6 +105,10 @@ export default async function CompareIndexPage() {
                         </p>
                     </div>
                 </div>
+            </section>
+
+            <section className="page-section">
+                <CompareStarterPanel pads={pads} />
             </section>
 
             <section className="page-section">

@@ -83,7 +83,7 @@ export function SiteFooter() {
                     <span>No sponsored rankings</span>
                     <span>Built in India</span>
                     <Link
-                        href="/sitemap.xml"
+                        href="/sitemap"
                         className="transition-colors hover:text-white"
                     >
                         Sitemap

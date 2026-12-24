@@ -69,6 +69,12 @@ test("canonical host redirect, private indexing and missing pages @http-only", a
   for (const path of ["/mousepads/nonexistent-audit-product", "/iems/nonexistent-audit-product", "/best/nonexistent-audit-guide"]) {
     expect((await request.get(path)).status()).toBe(404);
   }
+  const guidesRedirect = await request.get("/guides", { maxRedirects: 0 });
+  expect(guidesRedirect.status()).toBe(308);
+  expect(guidesRedirect.headers().location).toBe("/mousepads/guides");
+  const glasspadsRedirect = await request.get("/glasspads", { maxRedirects: 0 });
+  expect(glasspadsRedirect.status()).toBe(308);
+  expect(glasspadsRedirect.headers().location).toBe("/mousepads/glasspads");
 });
 
 test("website responses include baseline HTTP security headers and private route directives @http-only", async ({ request }) => {
@@ -133,8 +139,9 @@ test("matchups link to both profiles and profiles link to alternatives", async (
   const control = titles.filter({ hasText: "Control Pad" });
   await expect(control).toHaveAttribute("href", "/mousepads/test-pad");
   await control.click();
-  const alternatives = page.locator("details").filter({ hasText: "Related alternatives" });
-  await alternatives.locator("summary").click();
-  await expect(alternatives.locator('a[href="/mousepads/test-fast-pad"]')).toBeVisible();
-  await expect(alternatives.locator('a[href="/mousepads/test-pad"], a[href="/mousepads/test-glass"]')).toHaveCount(0);
+  await expect(page.getByText("Related alternatives", { exact: true })).toBeVisible();
+  await expect(page.locator('article a[href="/mousepads/test-fast-pad"]').first()).toBeVisible();
+  await expect(
+    page.locator('article a[href="/mousepads/test-pad"], article a[href="/mousepads/test-glass"]'),
+  ).toHaveCount(0);
 });

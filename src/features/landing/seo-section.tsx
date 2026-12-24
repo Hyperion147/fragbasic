@@ -34,7 +34,7 @@ const linkGroups = [
     links: [
       { label: "Best mousepads for VALORANT", href: "/best/valorant-mousepads" },
       { label: "Best mousepads for CS2", href: "/best/cs2-mousepads" },
-      { label: "Best mousepad for Apex Legends", href: "/mousepads" },
+      { label: "Best mousepad for Apex Legends", href: "/best/speed-mousepads" },
       { label: "Best mousepad for tracking", href: "/best/speed-mousepads" },
       { label: "Best mousepads for Fortnite", href: "/best/speed-mousepads" },
       { label: "Best mousepads for Warzone", href: "/best/control-mousepads" },
@@ -50,7 +50,7 @@ const linkGroups = [
         label: "Best humidity-resistant mousepads",
         href: "/best/humidity-resistant-mousepads",
       },
-      { label: "Glass mousepad vs cloth", href: "/mousepads/guides/control-vs-speed-mousepads" },
+      { label: "Control vs speed mousepads", href: "/mousepads/guides/control-vs-speed-mousepads" },
       { label: "Compare mousepads side by side", href: "/mousepads/compare/universal" },
     ],
   },
@@ -97,10 +97,10 @@ const linkGroups = [
   {
     title: "Gaming IEMs and mouse skates",
     links: [
-      { label: "Best IEMs for FPS gaming", href: "/iems" },
-      { label: "Best IEMs for VALORANT", href: "/iems" },
-      { label: "Best IEMs for CS2", href: "/iems" },
-      { label: "Best budget IEMs in India", href: "/iems" },
+      { label: "Best IEMs for FPS gaming", href: "/iems?sort=fps" },
+      { label: "IEMs ranked for VALORANT", href: "/iems?sort=fps" },
+      { label: "IEMs ranked for CS2", href: "/iems?sort=fps" },
+      { label: "Budget IEMs under INR 5,000", href: "/iems?price=under-5000" },
       { label: "Compare gaming IEMs", href: "/iems/compare" },
       { label: "Best mouse skates for glass pads", href: "/accessories/mouse-skates" },
       { label: "Browse mouse skates", href: "/accessories/mouse-skates/browse" },

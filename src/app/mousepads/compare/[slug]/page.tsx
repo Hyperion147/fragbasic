@@ -10,6 +10,7 @@ import { SpeedControlPosition } from "@/components/compare/speed-control-positio
 import { SpecRows } from "@/components/compare/spec-rows";
 import { VerdictPanel } from "@/components/compare/verdict-panel";
 import { SiteBreadcrumbs } from "@/components/site-breadcrumbs";
+import { NextSteps } from "@/components/next-steps";
 import { AiFaq } from "@/components/seo/ai-blocks";
 import { getMousepadFullName } from "@/lib/mousepads";
 import {
@@ -125,6 +126,32 @@ export default async function ComparePage({ params }: PageProps) {
       <div className="page-section border-t border-border">
         <AiFaq items={faqs} />
       </div>
+
+      <NextSteps
+        title="After this matchup"
+        links={[
+          {
+            label: "Build a custom comparison",
+            href: `/mousepads/compare/universal?pads=${left.slug},${right.slug}`,
+            description: "Add a third pad or swap one side in Universal Compare.",
+          },
+          {
+            label: "More published matchups",
+            href: "/mousepads/compare",
+            description: "Browse other written head-to-heads.",
+          },
+          {
+            label: "Best lists",
+            href: "/best",
+            description: "See ranked shortlists if you are still choosing a first pad.",
+          },
+          {
+            label: "Mousepad Finder",
+            href: "/mousepads/finder",
+            description: "Get three pads matched to your game and aim style.",
+          },
+        ]}
+      />
     </main>
   );
 }

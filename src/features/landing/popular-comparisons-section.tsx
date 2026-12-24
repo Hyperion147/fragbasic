@@ -177,7 +177,7 @@ function ProductPreview({
     color: string;
 }) {
     return (
-        <div className="relative aspect-square overflow-hidden">
+        <div className="relative aspect-square overflow-hidden rounded-lg bg-background/40">
             <div
                 className="absolute inset-x-5 top-8 bottom-4 rounded-full opacity-55 blur-2xl"
                 style={{
@@ -189,8 +189,11 @@ function ProductPreview({
                 alt={name}
                 fill
                 sizes="(max-width: 1024px) 42vw, 12vw"
-                className="object-contain p-4 drop-shadow-[0_18px_24px_rgba(0,0,0,0.45)] transition-transform duration-300"
+                className="object-cover object-center p-1 drop-shadow-[0_18px_24px_rgba(0,0,0,0.45)] transition-transform duration-300 group-hover:scale-[1.04]"
             />
+            <span className="absolute inset-x-2 bottom-2 truncate rounded bg-background/80 px-2 py-1 text-[10px] font-semibold text-foreground backdrop-blur-sm">
+                {name}
+            </span>
         </div>
     );
 }
