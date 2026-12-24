@@ -28,12 +28,6 @@ type Props = {
     allMousepads: Mousepad[];
 };
 
-const DEFAULT_SELECTED_SLUGS = [
-    "artisan-zero-soft",
-    "pulsar-lgg-hyperion-soft",
-    "lgg-saturn-pro-soft",
-] as const;
-
 const MAX_SELECTED = 3;
 const LAST_COMPARE_STORAGE_KEY = "fragbasic_last_mousepad_compare";
 
@@ -67,11 +61,8 @@ export function UniversalCompare({ allMousepads }: Props) {
 
     const [query, setQuery] = useState("");
     const selectedSlugs = useMemo(
-        () =>
-            hasPadsParam
-                ? urlSelectedSlugs
-                : DEFAULT_SELECTED_SLUGS.filter((slug) => availableSlugs.has(slug)),
-        [availableSlugs, hasPadsParam, urlSelectedSlugs],
+        () => (hasPadsParam ? urlSelectedSlugs : []),
+        [hasPadsParam, urlSelectedSlugs],
     );
 
     const selectedMousepads = useMemo(
@@ -116,15 +107,10 @@ export function UniversalCompare({ allMousepads }: Props) {
 
             if (storedSlugs.length > 0) {
                 replaceUrl(storedSlugs);
-                return;
             }
         } catch {
-            // Ignore malformed localStorage and fall back to starter pads.
+            // Ignore malformed localStorage and leave the builder empty.
         }
-
-        replaceUrl(
-            DEFAULT_SELECTED_SLUGS.filter((slug) => availableSlugs.has(slug)),
-        );
     }, [availableSlugs, hasPadsParam, replaceUrl, urlParams]);
 
     useEffect(() => {
@@ -193,18 +179,29 @@ export function UniversalCompare({ allMousepads }: Props) {
                         </div>
                         <div className="flex flex-wrap gap-2">
                             {selectionCount > 0 && (
-                                <IconTooltip label="Clear comparison set">
+                                <>
                                     <Button
-                                        size="icon-sm"
-                                        variant="ghost"
+                                        size="sm"
+                                        variant="outline"
                                         onClick={() => {
                                             replaceUrl([]);
                                         }}
-                                        aria-label="Clear comparison set"
                                     >
-                                        <X className="size-4" />
+                                        Clear all
                                     </Button>
-                                </IconTooltip>
+                                    <IconTooltip label="Clear comparison set">
+                                        <Button
+                                            size="icon-sm"
+                                            variant="ghost"
+                                            onClick={() => {
+                                                replaceUrl([]);
+                                            }}
+                                            aria-label="Clear comparison set"
+                                        >
+                                            <X className="size-4" />
+                                        </Button>
+                                    </IconTooltip>
+                                </>
                             )}
                             {canCompare && (
                                 <IconTooltip label={copied ? "Link copied" : "Copy link to this set"}>
