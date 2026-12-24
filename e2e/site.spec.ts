@@ -139,10 +139,9 @@ test("matchups link to both profiles and profiles link to alternatives", async (
   const control = titles.filter({ hasText: "Control Pad" });
   await expect(control).toHaveAttribute("href", "/mousepads/test-pad");
   await control.click();
-  const alternatives = page.locator("main").filter({ hasText: "Related alternatives" });
   await expect(page.getByText("Related alternatives", { exact: true })).toBeVisible();
-  await expect(alternatives.locator('a[href="/mousepads/test-fast-pad"]').first()).toBeVisible();
+  await expect(page.locator('article a[href="/mousepads/test-fast-pad"]').first()).toBeVisible();
   await expect(
-    alternatives.locator('article a[href="/mousepads/test-pad"], article a[href="/mousepads/test-glass"]'),
+    page.locator('article a[href="/mousepads/test-pad"], article a[href="/mousepads/test-glass"]'),
   ).toHaveCount(0);
 });

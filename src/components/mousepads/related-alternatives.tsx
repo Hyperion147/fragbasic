@@ -50,14 +50,20 @@ export function RelatedAlternatives({ source, groups, publicPads }: Props) {
     if (!closest.length) return null;
 
     return (
-      <div className="space-y-2">
-        <p className="text-sm text-muted-foreground">
-          Closest by speed, control, and stopping power ratings
-        </p>
-        {closest.map((pad) => (
-          <RelatedAlternativeItem key={pad.slug} sourceSlug={source.slug} mousepad={pad} />
-        ))}
-      </div>
+      <Card className="border-border bg-card p-5 md:p-6">
+        <div>
+          <p className="text-sm text-muted-foreground">Related alternatives</p>
+          <h2 className="panel-title mt-1">Around {source.name}</h2>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">
+            Closest by speed, control, and stopping power ratings.
+          </p>
+        </div>
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          {closest.map((pad) => (
+            <RelatedAlternativeItem key={pad.slug} sourceSlug={source.slug} mousepad={pad} />
+          ))}
+        </div>
+      </Card>
     );
   }
 
