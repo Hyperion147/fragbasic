@@ -42,8 +42,8 @@ export function MetricCell({
 }) {
   return (
     <div className="min-w-36">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-        <span className="truncate text-xs text-muted-foreground">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+        <span className="text-xs leading-5 text-muted-foreground">
           {label}
           {hint ? <span className="text-muted-foreground/80"> · {hint}</span> : null}
         </span>
