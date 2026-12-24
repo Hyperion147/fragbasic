@@ -68,6 +68,43 @@ export const listings: Partial<Record<ProductKey, Listing[]>> = {
     ["IN", "Headphone Zone", 17499, "https://www.headphonezone.in/products/simgot-supermix-4", "", true],
     ["Global", "Linsoul", 144.49, "https://www.linsoul.com/products/simgot-supermix-4", "", true],
   ],
+  "iem/kefine-klean": [
+    ["IN", "The Audio Store", 3990, "https://www.theaudiostore.in/products/kefine-klean-iem", "3.5mm", true],
+    ["IN", "Headphone Zone", 3999, "https://www.headphonezone.in/products/kefine-klean", "3.5mm / Without Mic", true],
+    ["IN", "Concept Kart", 4130, "https://conceptkart.com/products/kefine-klean-dynamic-driver-iem", "No Mic / 3.5mm", true],
+    ["Global", "Linsoul", 56.99, "https://www.linsoul.com/products/kefine-klean", "Black / 3.5MM no Mic", true],
+  ],
+  "iem/simgot-eg280": [
+    ["IN", "Concept Kart", 7790, "https://conceptkart.com/products/simgot-eg280-1-dd-1-planar-iem", "", true],
+    ["IN", "The Audio Store", 7790, "https://www.theaudiostore.in/products/simgot-eg280-iem", "", true],
+    ["IN", "Headphone Zone", 7790, "https://www.headphonezone.in/products/simgot-eg280", "", false],
+    ["Global", "Linsoul", 67.99, "https://www.linsoul.com/products/simgot-eg280", "", true],
+  ],
+  "iem/moondrop-rays": [
+    ["IN", "Concept Kart", 9290, "https://conceptkart.com/products/moondrop-rays-hybrid-gaming-in-ear-monitor", "", true],
+    ["IN", "Headphone Zone", 9299, "https://www.headphonezone.in/products/moondrop-rays", "", true],
+    ["Global", "Linsoul", 99.99, "https://www.linsoul.com/products/moondrop-rays", "", true],
+  ],
+  "iem/letshuoer-s08": [
+    ["IN", "Concept Kart", 11759, "https://conceptkart.com/products/letshuoer-s08-4th-gen-iem", "Silver", true],
+    ["IN", "The Audio Store", 12140, "https://www.theaudiostore.in/products/letshuoer-s08-planar-driver-iem", "Silver", true],
+    ["Global", "Linsoul", 99, "https://www.linsoul.com/products/letshuoer-s08", "Silver", true],
+  ],
+  "iem/simgot-em6l": [
+    ["IN", "Concept Kart", 14290, "https://conceptkart.com/products/simgot-em6l-iem", "", true],
+    ["IN", "Headphone Zone", 14299, "https://www.headphonezone.in/products/simgot-em6l", "", false],
+    ["Global", "Linsoul", 106.24, "https://www.linsoul.com/products/simgot-em6l", "", true],
+  ],
+  "iem/simgot-supermix-5": [
+    ["IN", "Headphone Zone", 20999, "https://www.headphonezone.in/products/simgot-supermix-5", "", true],
+    ["IN", "Concept Kart", 22990, "https://conceptkart.com/products/simgot-supermix-5-1bc-1dd-2ba-1mp-quadbrid-in-ear-monitor", "", true],
+    ["IN", "The Audio Store", 22990, "https://www.theaudiostore.in/products/simgot-supermix-5-quadbrid-iem", "", true],
+    ["Global", "Linsoul", 186.99, "https://www.linsoul.com/products/simgot-supermix-5", "", true],
+  ],
+  "iem/ziigaat-odyssey-2": [
+    ["IN", "Headphone Zone", 24999, "https://www.headphonezone.in/products/ziigaat-x-hangout-audio-odyssey-2", "", true],
+    ["Global", "Linsoul", 211.65, "https://www.linsoul.com/products/ziigaat-x-hangout-audio-odyssey-2", "", true],
+  ],
   "pad/artisan-hayate-otsu-soft": [
     ["IN", "NMPC", 6699, "https://www.nmpc.in/products/artisan-ninja-fx-hayate-otsu-v2", "V2 · SOFT / XL (490mm x 420mm) / Black", true],
     ["US", "JP Gaming", 66.99, "https://jpgamingusa.com/products/artisan-fx-hayate-otsu-v2-mousepad", "V2 · SOFT / XL (490x420mm) / Black", true],
