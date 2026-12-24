@@ -25,58 +25,101 @@ function toPublicOffer(row: AffiliateOfferRow): PublicAffiliateOffer {
   };
 }
 
+function errorCode(value: unknown): string | undefined {
+  if (!value || typeof value !== "object" || !("code" in value)) return undefined;
+  return typeof value.code === "string" ? value.code : undefined;
+}
+
+export function isMissingRelationError(err: unknown): boolean {
+  if (errorCode(err) === "42P01") return true;
+  if (!err || typeof err !== "object" || !("cause" in err)) return false;
+  if (errorCode(err.cause) === "42P01") return true;
+  return Boolean(
+    err.cause &&
+      typeof err.cause === "object" &&
+      "cause" in err.cause &&
+      errorCode(err.cause.cause) === "42P01",
+  );
+}
+
+async function ignoreMissingRelation<T>(fallback: T, run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    if (isMissingRelationError(error)) return fallback;
+    throw error;
+  }
+}
+
+const EMPTY_CLICK_SUMMARY = {
+  totals: { "7d": 0, "30d": 0, all: 0 },
+  stores: { "7d": [] as Array<{ key: string; clicks: number }>, "30d": [] as Array<{ key: string; clicks: number }>, all: [] as Array<{ key: string; clicks: number }> },
+  products: { "7d": [] as Array<{ key: string; clicks: number }>, "30d": [] as Array<{ key: string; clicks: number }>, all: [] as Array<{ key: string; clicks: number }> },
+  countries: { "7d": [] as Array<{ key: string; clicks: number }>, "30d": [] as Array<{ key: string; clicks: number }>, all: [] as Array<{ key: string; clicks: number }> },
+};
+
 export async function listAffiliateOffers() {
-  return db
-    .select()
-    .from(affiliateOffers)
-    .orderBy(asc(affiliateOffers.productType), asc(affiliateOffers.productSlug), asc(affiliateOffers.priority), asc(affiliateOffers.storeName));
+  return ignoreMissingRelation([], () =>
+    db
+      .select()
+      .from(affiliateOffers)
+      .orderBy(asc(affiliateOffers.productType), asc(affiliateOffers.productSlug), asc(affiliateOffers.priority), asc(affiliateOffers.storeName)),
+  );
 }
 
 export async function getAffiliateOfferById(id: string) {
-  const rows = await db.select().from(affiliateOffers).where(eq(affiliateOffers.id, id)).limit(1);
-  return rows[0] ?? null;
+  return ignoreMissingRelation(null, async () => {
+    const rows = await db.select().from(affiliateOffers).where(eq(affiliateOffers.id, id)).limit(1);
+    return rows[0] ?? null;
+  });
 }
 
 export async function getActiveAffiliateOfferById(id: string) {
-  const rows = await db
-    .select()
-    .from(affiliateOffers)
-    .where(and(eq(affiliateOffers.id, id), eq(affiliateOffers.isActive, true)))
-    .limit(1);
-  return rows[0] ?? null;
+  return ignoreMissingRelation(null, async () => {
+    const rows = await db
+      .select()
+      .from(affiliateOffers)
+      .where(and(eq(affiliateOffers.id, id), eq(affiliateOffers.isActive, true)))
+      .limit(1);
+    return rows[0] ?? null;
+  });
 }
 
 export async function listActiveOffersForProduct(
   productType: AffiliateProductType,
   productSlug: string,
 ) {
-  const rows = await db
-    .select()
-    .from(affiliateOffers)
-    .where(
-      and(
-        eq(affiliateOffers.productType, productType),
-        eq(affiliateOffers.productSlug, productSlug),
-        eq(affiliateOffers.isActive, true),
-      ),
-    )
-    .orderBy(asc(affiliateOffers.priority), asc(affiliateOffers.storeName));
-  return rows.map(toPublicOffer);
+  return ignoreMissingRelation([] as PublicAffiliateOffer[], async () => {
+    const rows = await db
+      .select()
+      .from(affiliateOffers)
+      .where(
+        and(
+          eq(affiliateOffers.productType, productType),
+          eq(affiliateOffers.productSlug, productSlug),
+          eq(affiliateOffers.isActive, true),
+        ),
+      )
+      .orderBy(asc(affiliateOffers.priority), asc(affiliateOffers.storeName));
+    return rows.map(toPublicOffer);
+  });
 }
 
 export async function listActiveOffersByType(productType: AffiliateProductType) {
-  const rows = await db
-    .select()
-    .from(affiliateOffers)
-    .where(and(eq(affiliateOffers.productType, productType), eq(affiliateOffers.isActive, true)))
-    .orderBy(asc(affiliateOffers.priority), asc(affiliateOffers.storeName));
-  const grouped: Record<string, PublicAffiliateOffer[]> = {};
-  for (const row of rows) {
-    const key = affiliateProductKey(row.productType, row.productSlug);
-    grouped[key] ??= [];
-    grouped[key].push(toPublicOffer(row));
-  }
-  return grouped;
+  return ignoreMissingRelation({} as Record<string, PublicAffiliateOffer[]>, async () => {
+    const rows = await db
+      .select()
+      .from(affiliateOffers)
+      .where(and(eq(affiliateOffers.productType, productType), eq(affiliateOffers.isActive, true)))
+      .orderBy(asc(affiliateOffers.priority), asc(affiliateOffers.storeName));
+    const grouped: Record<string, PublicAffiliateOffer[]> = {};
+    for (const row of rows) {
+      const key = affiliateProductKey(row.productType, row.productSlug);
+      grouped[key] ??= [];
+      grouped[key].push(toPublicOffer(row));
+    }
+    return grouped;
+  });
 }
 
 export async function insertAffiliateOffer(row: NewAffiliateOfferRow) {
@@ -98,7 +141,9 @@ export async function deleteAffiliateOffer(id: string) {
 }
 
 export async function listOffersByStore(storeName: string) {
-  return db.select().from(affiliateOffers).where(eq(affiliateOffers.storeName, storeName));
+  return ignoreMissingRelation([], () =>
+    db.select().from(affiliateOffers).where(eq(affiliateOffers.storeName, storeName)),
+  );
 }
 
 export async function insertOutboundClick(row: {
@@ -109,20 +154,29 @@ export async function insertOutboundClick(row: {
   country: string | null;
   sourcePath: string | null;
 }) {
-  await db.insert(outboundClicks).values(row);
+  try {
+    await db.insert(outboundClicks).values(row);
+  } catch (error) {
+    if (isMissingRelationError(error)) return;
+    throw error;
+  }
 }
 
 export async function listStoreSettings() {
-  return db.select().from(affiliateStoreSettings).orderBy(asc(affiliateStoreSettings.storeName));
+  return ignoreMissingRelation([], () =>
+    db.select().from(affiliateStoreSettings).orderBy(asc(affiliateStoreSettings.storeName)),
+  );
 }
 
 export async function getStoreSettings(storeName: string) {
-  const rows = await db
-    .select()
-    .from(affiliateStoreSettings)
-    .where(eq(affiliateStoreSettings.storeName, storeName))
-    .limit(1);
-  return rows[0] ?? null;
+  return ignoreMissingRelation(null, async () => {
+    const rows = await db
+      .select()
+      .from(affiliateStoreSettings)
+      .where(eq(affiliateStoreSettings.storeName, storeName))
+      .limit(1);
+    return rows[0] ?? null;
+  });
 }
 
 export async function upsertStoreSettings(row: NewAffiliateStoreSettingsRow) {
@@ -146,14 +200,16 @@ export async function upsertStoreSettings(row: NewAffiliateStoreSettingsRow) {
 }
 
 export async function clickCountsByOffer() {
-  const rows = await db
-    .select({
-      offerId: outboundClicks.offerId,
-      clicks: sql<number>`count(*)::int`,
-    })
-    .from(outboundClicks)
-    .groupBy(outboundClicks.offerId);
-  return new Map(rows.map((row) => [row.offerId, Number(row.clicks)]));
+  return ignoreMissingRelation(new Map<string, number>(), async () => {
+    const rows = await db
+      .select({
+        offerId: outboundClicks.offerId,
+        clicks: sql<number>`count(*)::int`,
+      })
+      .from(outboundClicks)
+      .groupBy(outboundClicks.offerId);
+    return new Map(rows.map((row) => [row.offerId, Number(row.clicks)]));
+  });
 }
 
 type ClickWindow = "7d" | "30d" | "all";
@@ -182,6 +238,10 @@ async function groupedClicks(
 }
 
 export async function getClickSummary() {
+  return ignoreMissingRelation(EMPTY_CLICK_SUMMARY, () => loadClickSummary());
+}
+
+async function loadClickSummary() {
   const windows: ClickWindow[] = ["7d", "30d", "all"];
   const summary = {
     totals: { "7d": 0, "30d": 0, all: 0 },
