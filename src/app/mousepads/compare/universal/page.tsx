@@ -10,6 +10,7 @@ import {
   seoKeywords,
 } from "@/lib/seo";
 import { getPublicPads } from "@/server/catalog/pads";
+import { listActiveOffersByType } from "@/server/affiliates/repo";
 
 export const revalidate = 300;
 
@@ -26,7 +27,10 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default async function UniversalComparePage() {
-  const allMousepads = await getPublicPads();
+  const [allMousepads, offersByProduct] = await Promise.all([
+    getPublicPads(),
+    listActiveOffersByType("mousepad"),
+  ]);
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -48,7 +52,7 @@ export default async function UniversalComparePage() {
           stopping power, texture, and humidity resistance. Select your pads below
           to see their specs and feel ratings together.
         </p>
-        <UniversalCompare allMousepads={allMousepads} />
+        <UniversalCompare allMousepads={allMousepads} offersByProduct={offersByProduct} />
       </section>
 
       <section className="page-section border-t border-border">

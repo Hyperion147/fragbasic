@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const routes = ["/", "/mousepads", "/mousepads/compare/universal", "/iems", "/accessories/mouse-skates/browse", "/best", "/mousepads/guides", "/editorial-policy", "/cms67"];
+const routes = ["/", "/mousepads", "/mousepads/compare/universal", "/iems", "/accessories/mouse-skates/browse", "/best", "/mousepads/guides", "/editorial-policy", "/disclosure", "/cms67"];
 for (const route of routes) {
   test(`accessible responsive route ${route}`, async ({ page }) => {
     const response = await page.goto(route);
@@ -42,7 +42,7 @@ test("product details preserve evidence, links and structured data", async ({ pa
 });
 
 test("admin reads and writes reject anonymous requests @http-only", async ({ request }) => {
-  for (const catalogModule of ["mousepads", "glasspads", "iems", "accessories", "comparisons", "best-pages", "guides"]) {
+  for (const catalogModule of ["mousepads", "glasspads", "iems", "accessories", "comparisons", "best-pages", "guides", "affiliates"]) {
     const base = `/api/admin/${catalogModule}`;
     expect((await request.get(base)).status()).toBe(401);
     expect((await request.post(base, { data: {} })).status()).toBe(401);

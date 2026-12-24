@@ -53,6 +53,8 @@ import {
   getPublicPadSlugs,
   getPublicPads,
 } from "@/server/catalog/pads";
+import { WhereToBuy } from "@/components/affiliates/where-to-buy";
+import { listActiveOffersForProduct } from "@/server/affiliates/repo";
 
 export const revalidate = 300;
 
@@ -109,9 +111,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function MousepadPage({ params }: PageProps) {
   const { slug } = await params
-  const [allMousepads, comparisons] = await Promise.all([
+  const [allMousepads, comparisons, offers] = await Promise.all([
     getPublicPads(),
     getPublicComparisons(),
+    listActiveOffersForProduct("mousepad", slug),
   ])
   const pad = allMousepads.find((mousepad) => mousepad.slug === slug)
 
@@ -302,6 +305,7 @@ export default async function MousepadPage({ params }: PageProps) {
             <ProductDisclosure title="Availability">
               <AvailabilityCard pad={pad} />
             </ProductDisclosure>
+            <WhereToBuy offers={offers} />
             <ProductDisclosure title="Colorways">
               <ColorwaysCard pad={pad} />
             </ProductDisclosure>

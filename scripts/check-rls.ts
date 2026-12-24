@@ -1,6 +1,8 @@
 import postgres from "postgres";
 
 const CATALOG_TABLES = [
+  "affiliate_offers",
+  "affiliate_store_settings",
   "best_pages",
   "comparisons",
   "glasspads",
@@ -8,6 +10,7 @@ const CATALOG_TABLES = [
   "iems",
   "mouse_skates",
   "mousepads",
+  "outbound_clicks",
 ] as const;
 
 const ACCOUNT_TABLES = [

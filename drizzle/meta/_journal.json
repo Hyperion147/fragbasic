@@ -29,6 +29,13 @@
       "when": 1798026427488,
       "tag": "0003_enforce_all_tables_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798119527175,
+      "tag": "0004_affiliate_offers",
+      "breakpoints": true
     }
   ]
 }

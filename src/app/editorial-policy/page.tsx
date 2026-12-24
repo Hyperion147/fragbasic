@@ -37,7 +37,7 @@ export default function EditorialPolicyPage() {
         <p>Use the <a href="https://forms.gle/5b1QejGptx63eQHw9">community submission form</a> to report a correction. Include the product, the disputed field and a source link. Existing claims remain subject to correction when better evidence appears.</p>
       </section>
       <section><h2>Commercial links and independence</h2>
-        <p>A store or manufacturer link is a research or buying reference, not a claim that FragBasic sells the product. Prices and offers belong to the linked seller. Commercial relationships, including affiliate commissions or supplied review samples, must be disclosed next to the relevant recommendation when applicable. An undisclosed relationship must not be inferred from a link alone. Paid placement must not determine a score or an editorial ranking.</p>
+        <p>A store or manufacturer link is a research or buying reference, not a claim that FragBasic sells the product. Prices and offers belong to the linked seller. Commercial relationships, including affiliate commissions or supplied review samples, must be disclosed next to the relevant recommendation when applicable. An undisclosed relationship must not be inferred from a link alone. Paid placement must not determine a score or an editorial ranking. See the <Link href="/disclosure">affiliate disclosure</Link> for Amazon Associates, Impact, and specialty-retailer details.</p>
       </section>
       <section><h2>Review history</h2>
         <p><time dateTime="2026-11-14">14 November 2026</time>: published this policy, clarified evidence labels and catalog edit dates, and removed automatic year rollover from buying-guide titles.</p>

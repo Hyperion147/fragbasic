@@ -117,7 +117,7 @@ Never connect local dev scripts or test suites to production. Apply production m
 1. Confirm pre-migration full database backup is available.
 2. Inspect current migration history and effective privileges read-only (`drizzle.__drizzle_migrations`, `pg_class.relrowsecurity`, `pg_policies`, `has_table_privilege`, `has_function_privilege`).
 3. Apply backward-compatible pending migrations (`npm run db:migrate`) against the target database.
-4. Re-verify `drizzle.__drizzle_migrations`, RLS flags (`relrowsecurity = true` on all 11 `public` tables), active policies on `setups`/`setup_items`, and effective `PUBLIC`/`anon`/`authenticated` privileges.
+4. Re-verify `drizzle.__drizzle_migrations`, RLS flags (`relrowsecurity = true` on all 14 `public` tables), active policies on `setups`/`setup_items`, and effective `PUBLIC`/`anon`/`authenticated` privileges.
 5. Confirm Vercel Production environment variables and Supabase Auth URL/SMTP settings, then deploy the application release.
 
 ### 5. Application Rollback
