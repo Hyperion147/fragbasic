@@ -311,6 +311,14 @@ export default async function IemPage({ params }: Props) {
 
                 <SimilarIems source={iem} similar={similarIems} />
 
+                <EditorialNote
+                    createdAt={iem.createdAt}
+                    updatedAt={iem.updatedAt}
+                    tested={iem.ratings.ratingConfidence === "personal-tested"}
+                    confidence={iem.ratings.ratingConfidence}
+                    variant="details"
+                />
+
                 <footer className="flex flex-col gap-4 pt-6 text-sm text-muted-foreground soft-divider-top md:flex-row md:items-center md:justify-between">
                     <p>Last updated: {formatReadableDate(iem.updatedAt)}</p>
                     <div className="flex flex-wrap items-center gap-3">

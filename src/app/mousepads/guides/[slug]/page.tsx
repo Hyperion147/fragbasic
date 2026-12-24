@@ -276,6 +276,9 @@ export default async function GuidePage({ params }: Props) {
                     </div>
                 </div>
             </article>
+            <div className="page-section border-t border-border">
+                <EditorialNote createdAt={guide.createdAt} updatedAt={guide.updatedAt} variant="details" />
+            </div>
         </main>
     );
 }

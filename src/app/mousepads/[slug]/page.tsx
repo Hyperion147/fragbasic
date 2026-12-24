@@ -324,6 +324,18 @@ export default async function MousepadPage({ params }: PageProps) {
           />
         </div>
       </section>
+
+      <div className="page-section border-t border-border">
+        <div className="mx-auto max-w-7xl">
+          <EditorialNote
+            createdAt={pad.createdAt}
+            updatedAt={pad.updatedAt}
+            tested={pad.personal.tested}
+            confidence={pad.feel.ratingConfidence}
+            variant="details"
+          />
+        </div>
+      </div>
     </main>
   )
 }

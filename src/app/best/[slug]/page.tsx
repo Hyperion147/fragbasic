@@ -230,6 +230,10 @@ export default async function BestMousepadsPage({ params }: Props) {
                     ))}
                 </div>
             </section>
+
+            <section className="page-section border-t border-border">
+                <EditorialNote createdAt={page.createdAt} updatedAt={page.updatedAt} variant="details" />
+            </section>
         </main>
     );
 }
