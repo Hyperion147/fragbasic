@@ -25,6 +25,7 @@ export function formatIemDriverType(type: IemDriverType) {
     planar: "Planar",
     ba: "Balanced Armature",
     tribrid: "Tribrid",
+    quadbrid: "Quadbrid",
   };
 
   return labels[type];

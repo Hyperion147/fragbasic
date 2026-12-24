@@ -51,6 +51,23 @@ export const listings: Partial<Record<ProductKey, Listing[]>> = {
     ["IN", "Headphone Zone", 5999, "https://www.headphonezone.in/products/truthear-x-crinacle-zero-red", "", false],
     ["IN", "Concept Kart", 4990, "https://conceptkart.com/products/truthear-x-crinacle-zero-iem-red", "", false],
   ],
+  "iem/kefine-delci-ae": [
+    ["IN", "Concept Kart", 7920, "https://conceptkart.com/products/kefine-x-angel-ears-delci-ae", "3.5mm", true],
+    ["IN", "The Audio Store", 7920, "https://www.theaudiostore.in/products/kefine-delci-ae-iem", "3.5mm", true],
+    ["Global", "KEFINE", 89.99, "https://www.kefineelec.com/collections/all", "Delci AE", true],
+  ],
+  "iem/truthear-hexa": [
+    ["IN", "The Audio Store", 8990, "https://www.theaudiostore.in/products/truthear-hexa-triple-driver-iem", "", true],
+    ["IN", "Concept Kart", 9210, "https://conceptkart.com/products/truthear-hexa-hybrid-drivers-iem", "", true],
+    ["IN", "Headphone Zone", 8999, "https://www.headphonezone.in/products/truthear-hexa", "", false],
+    ["Global", "TRUTHEAR", 89.99, "https://truthear.com/products/hexa", "", true],
+  ],
+  "iem/simgot-supermix-4": [
+    ["IN", "Concept Kart", 17490, "https://conceptkart.com/products/simgot-supermix-4-hybrid-iem", "", true],
+    ["IN", "The Audio Store", 17490, "https://www.theaudiostore.in/products/simgot-supermix-4-iem", "", true],
+    ["IN", "Headphone Zone", 17499, "https://www.headphonezone.in/products/simgot-supermix-4", "", true],
+    ["Global", "Linsoul", 144.49, "https://www.linsoul.com/products/simgot-supermix-4", "", true],
+  ],
   "pad/artisan-hayate-otsu-soft": [
     ["IN", "NMPC", 6699, "https://www.nmpc.in/products/artisan-ninja-fx-hayate-otsu-v2", "V2 · SOFT / XL (490mm x 420mm) / Black", true],
     ["US", "JP Gaming", 66.99, "https://jpgamingusa.com/products/artisan-fx-hayate-otsu-v2-mousepad", "V2 · SOFT / XL (490x420mm) / Black", true],

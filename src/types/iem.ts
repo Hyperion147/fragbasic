@@ -4,7 +4,8 @@ export type IemDriverType =
   | "hybrid"
   | "planar"
   | "ba"
-  | "tribrid";
+  | "tribrid"
+  | "quadbrid";
 
 export type IemSoundSignature =
   | "neutral-bright"

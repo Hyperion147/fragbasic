@@ -8,6 +8,7 @@ export const iemDriverTypeSchema = z.enum([
   "planar",
   "ba",
   "tribrid",
+  "quadbrid",
 ]);
 
 export const iemSoundSignatureSchema = z.enum([
