@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { estimateLabel, getPrice } from "@/lib/pricing/prices";
 import type { ProductKey } from "@/lib/pricing/listings";
 
-let request: Promise<string> | undefined;
-
 const COUNTRY_STORAGE_KEY = "fragbasic_country";
+const COUNTRY_EVENT = "fragbasic-country";
+
+let country: string | null = null;
+let request: Promise<string> | undefined;
 
 function readStoredCountry() {
   if (typeof window === "undefined") return "";
@@ -18,31 +20,52 @@ function readStoredCountry() {
   }
 }
 
-export function useCountry() {
-  const [country, setCountry] = useState<string | null>(null);
-  useEffect(() => {
+function writeStoredCountry(next: string) {
+  try {
+    window.sessionStorage.setItem(COUNTRY_STORAGE_KEY, next);
+  } catch {
+    // Ignore storage failures in restricted browsing modes.
+  }
+}
+
+function setCountry(next: string) {
+  if (country === next) return;
+  country = next;
+  if (next) writeStoredCountry(next);
+  window.dispatchEvent(new Event(COUNTRY_EVENT));
+}
+
+function ensureCountry() {
+  if (typeof window === "undefined") return;
+  if (country === null) {
     const stored = readStoredCountry();
-    if (stored) setCountry(stored);
-    request ??= fetch("/api/country", { cache: "no-store" })
-      .then((response) => (response.ok ? response.text() : ""))
-      .catch(() => "");
-    let active = true;
-    request.then((value) => {
-      const next = /^[A-Z]{2}$/.test(value) ? value : stored;
-      if (next) {
-        try {
-          window.sessionStorage.setItem(COUNTRY_STORAGE_KEY, next);
-        } catch {
-          // Ignore storage failures in restricted browsing modes.
-        }
-      }
-      if (active) setCountry(next);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
+    if (stored) country = stored;
+  }
+  request ??= fetch("/api/country", { cache: "no-store" })
+    .then((response) => (response.ok ? response.text() : ""))
+    .catch(() => "");
+  void request.then((value) => {
+    const next = /^[A-Z]{2}$/.test(value) ? value : (country ?? "");
+    setCountry(next);
+  });
+}
+
+function subscribe(callback: () => void) {
+  ensureCountry();
+  window.addEventListener(COUNTRY_EVENT, callback);
+  return () => window.removeEventListener(COUNTRY_EVENT, callback);
+}
+
+function getSnapshot() {
+  if (country === null) {
+    const stored = readStoredCountry();
+    if (stored) country = stored;
+  }
   return country;
+}
+
+export function useCountry() {
+  return useSyncExternalStore(subscribe, getSnapshot, () => null);
 }
 
 type Props = {
