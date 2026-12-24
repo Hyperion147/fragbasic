@@ -25,7 +25,7 @@ import {
   formatEnvironmentLabel,
   formatFeelLabel,
 } from "@/lib/mousepads"
-import { formatValue } from "@/lib/utils/format"
+import { formatControlPhrase, formatValue } from "@/lib/utils/format"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -721,10 +721,9 @@ function getBottomLine(pad: Mousepad) {
     return `Check the surface and base against your preferences. Consider another option if: ${pad.avoidIf.join("; ")}.`
   }
   const games = pad.recommendedFor.games.slice(0, 2).map(formatValue).join(" and ")
-  return `Choose ${pad.brand} ${pad.name} if you play ${games} and want ${formatFeelLabel(
-    pad.feel.control,
-    "control"
-  ).toLowerCase()} control with ${formatEnvironmentLabel(
+  return `Choose ${pad.brand} ${pad.name} if you play ${games} and want ${formatControlPhrase(
+    formatFeelLabel(pad.feel.control, "control")
+  ).toLowerCase()} with ${formatEnvironmentLabel(
     pad.environment.humidityResistance
   ).toLowerCase()} humidity handling. Skip it if you want a faster tracking-first glide.`
 }
@@ -734,10 +733,9 @@ function getAiSpecRows(pad: Mousepad) {
     { feature: "Category", value: `${formatValue(pad.category)} / ${formatValue(pad.surface)}` },
     {
       feature: "Speed / Control / Stopping",
-      value: `${formatFeelLabel(pad.feel.speed, "speed")} glide, ${formatFeelLabel(
-        pad.feel.control,
-        "control"
-      ).toLowerCase()} control, ${formatFeelLabel(
+      value: `${formatFeelLabel(pad.feel.speed, "speed")} glide, ${formatControlPhrase(
+        formatFeelLabel(pad.feel.control, "control")
+      ).toLowerCase()}, ${formatFeelLabel(
         pad.feel.stoppingPower,
         "stoppingPower"
       ).toLowerCase()} stopping power.`,
@@ -767,10 +765,9 @@ function getAiFaqs(pad: Mousepad) {
   return [
     {
       q: `Is ${fullName} good for ${pad.recommendedFor.games.slice(0, 1).map(formatValue).join("") || "FPS"}?`,
-      a: `${fullName} suits ${games} players who want ${formatFeelLabel(
-        pad.feel.control,
-        "control"
-      ).toLowerCase()} control. It is listed for ${pad.recommendedFor.aimStyles
+      a: `${fullName} suits ${games} players who want ${formatControlPhrase(
+        formatFeelLabel(pad.feel.control, "control")
+      ).toLowerCase()}. It is listed for ${pad.recommendedFor.aimStyles
         .map(formatValue)
         .join(", ")} aim styles at ${pad.recommendedFor.sensitivity.map(formatValue).join("/")} sensitivity.`,
     },

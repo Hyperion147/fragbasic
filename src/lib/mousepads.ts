@@ -5,6 +5,7 @@ import type { Mousepad } from "@/types/mousepad";
 export {
   formatMousepadValue,
   formatValue,
+  formatControlPhrase,
   formatPrice,
   formatSize,
 } from "./utils/format";
