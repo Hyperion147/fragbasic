@@ -80,7 +80,7 @@ export function RegionalPrice({ product, inr, usd, details }: Props) {
   if (country === null) {
     return (
       <span
-        className="inline-block min-h-[1.25em] min-w-[7.5rem] text-muted-foreground"
+        className="inline-block min-h-[1.25em] min-w-[11.5rem] whitespace-nowrap text-muted-foreground"
         aria-live="polite"
       >
         Checking local price
@@ -95,7 +95,7 @@ export function RegionalPrice({ product, inr, usd, details }: Props) {
   const price = getPrice(product, country ?? "");
   if (!price) return <>{estimateLabel(inr, usd)}</>;
   return (
-    <span title={price.detail}>
+    <span className="inline-block min-h-[1.25em] min-w-[11.5rem] whitespace-nowrap" title={price.detail}>
       {price.label}
       {details && (
         <span className="mt-1 block text-xs font-normal leading-5 text-muted-foreground">
