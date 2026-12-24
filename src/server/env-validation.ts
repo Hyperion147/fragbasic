@@ -259,8 +259,12 @@ export function validateEnvironment(
   const rawPublishableKey = (
     env.SUPABASE_PUBLISHABLE_KEY || env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
   )?.trim();
+  // SUPABASE_URL alone can be present on preview for Storage. Visitor auth
+  // is enabled only when the publishable key is also configured.
   const previewAuthEnabled =
-    mode === "preview" && Boolean(rawSupabaseUrl || rawPublishableKey);
+    mode === "preview" &&
+    Boolean(rawSupabaseUrl) &&
+    Boolean(rawPublishableKey);
 
   if (!rawAuthUrl) {
     if (mode === "production") {
