@@ -5,6 +5,18 @@ import { checkedOn, listings, type Market, type ProductKey } from "./listings";
 const currencies = { IN: "INR", US: "USD", AU: "AUD", Global: "USD" };
 const names = { IN: "India", US: "US", AU: "Australia", Global: "Global" };
 
+type Listing = NonNullable<(typeof listings)[ProductKey]>[number];
+
+type IndiaResolution = {
+  amount: number;
+  store: string;
+  url: string;
+  variant: string;
+  inStock: boolean | null;
+  listingCount: number;
+  kind: "median" | "listing";
+};
+
 function money(amount: number, currency: string) {
   return new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", {
     style: "currency",
@@ -14,7 +26,112 @@ function money(amount: number, currency: string) {
   }).format(amount);
 }
 
+function isMarketplaceStore(store: string) {
+  const name = store.trim().toLowerCase();
+  return name.includes("amazon") || name.includes("flipkart");
+}
+
+export function medianInr(amounts: number[]) {
+  if (!amounts.length) return;
+  const sorted = [...amounts].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  const value =
+    sorted.length % 2 === 1
+      ? sorted[mid]
+      : (sorted[mid - 1] + sorted[mid]) / 2;
+  return Math.round(value);
+}
+
+function onePerRetailer(rows: Listing[]) {
+  const chosen = new Map<string, Listing>();
+  for (const row of rows) {
+    const existing = chosen.get(row[1]);
+    if (!existing) {
+      chosen.set(row[1], row);
+      continue;
+    }
+    // Keep the first catalog-reference listing unless a later row is in stock.
+    if (existing[5] !== true && row[5] === true) chosen.set(row[1], row);
+  }
+  return Array.from(chosen.values());
+}
+
+function preferredSpecialtyListings(rows: Listing[]) {
+  const specialty = rows.filter((row) => !isMarketplaceStore(row[1]));
+  const inStock = specialty.filter((row) => row[5] === true);
+  return onePerRetailer(inStock.length ? inStock : specialty);
+}
+
+function cheapestMarketplaceListing(rows: Listing[]) {
+  return rows
+    .filter((row) => isMarketplaceStore(row[1]))
+    .sort(
+      (a, b) => Number(b[5] === true) - Number(a[5] === true) || a[2] - b[2],
+    )[0];
+}
+
+function listingResolution(listing: Listing): IndiaResolution {
+  return {
+    amount: listing[2],
+    store: listing[1],
+    url: listing[3],
+    variant: listing[4],
+    inStock: listing[5],
+    listingCount: 1,
+    kind: "listing",
+  };
+}
+
+function resolveIndia(key: ProductKey): IndiaResolution | undefined {
+  const rows = listings[key]?.filter(([region]) => region === "IN") ?? [];
+  if (!rows.length) return;
+
+  const specialty = preferredSpecialtyListings(rows);
+  const marketplace = cheapestMarketplaceListing(rows);
+
+  if (specialty.length) {
+    const amount = medianInr(specialty.map((row) => row[2]));
+    if (amount == null) return;
+    const marketplaceCheaper =
+      marketplace && marketplace[5] !== false && marketplace[2] < amount;
+    if (marketplaceCheaper) return listingResolution(marketplace);
+
+    if (specialty.length === 1) return listingResolution(specialty[0]);
+
+    const representative =
+      specialty.find((row) => row[5] === true) ?? specialty[0];
+    const inStock = specialty.some((row) => row[5] === true)
+      ? true
+      : specialty.every((row) => row[5] === false)
+        ? false
+        : null;
+    return {
+      amount,
+      store: `Median across ${specialty.length} Indian stores`,
+      url: representative[3],
+      variant: "",
+      inStock,
+      listingCount: specialty.length,
+      kind: "median",
+    };
+  }
+
+  return marketplace ? listingResolution(marketplace) : undefined;
+}
+
 function listingFor(key: ProductKey, market: string) {
+  if (market === "IN") {
+    const resolved = resolveIndia(key);
+    if (!resolved) return;
+    return [
+      "IN",
+      resolved.store,
+      resolved.amount,
+      resolved.url,
+      resolved.variant,
+      resolved.inStock,
+    ] as Listing;
+  }
   return listings[key]
     ?.filter(([region]) => region === market)
     .sort(
@@ -24,7 +141,7 @@ function listingFor(key: ProductKey, market: string) {
 
 export function indiaPrice(key: ProductKey, estimate?: number) {
   return (
-    listingFor(key, "IN")?.[2] ??
+    resolveIndia(key)?.amount ??
     (estimate && estimate > 0 ? estimate : undefined)
   );
 }
@@ -38,22 +155,24 @@ export function indiaTier(iem: Iem): Iem["priceTier"] {
 }
 
 export function indiaPriceNote(key: ProductKey, estimate?: number) {
-  const listing = listingFor(key, "IN");
-  if (!listing) {
+  const resolved = resolveIndia(key);
+  if (!resolved) {
     return estimate && estimate > 0
       ? `The India catalog estimate is ${money(estimate, "INR")}. Confirm pricing with the seller.`
       : "We have no verified India price yet.";
   }
-  const [, store, amount, , variant, available] = listing;
-  return `${store} listed ${money(amount, "INR")}${variant ? ` for ${variant}` : ""} on ${checkedOn}.${available === false ? " That variant was sold out." : " Check the listing for current stock."}`;
+  if (resolved.kind === "median") {
+    return `Median across ${resolved.listingCount} Indian stores is ${money(resolved.amount, "INR")} on ${checkedOn}.${resolved.inStock === false ? " Those listings were sold out." : " Check the listings for current stock."}`;
+  }
+  return `${resolved.store} listed ${money(resolved.amount, "INR")}${resolved.variant ? ` for ${resolved.variant}` : ""} on ${checkedOn}.${resolved.inStock === false ? " That variant was sold out." : " Check the listing for current stock."}`;
 }
 
 export function indiaOffer(key: ProductKey) {
-  const listing = listingFor(key, "IN");
-  if (!listing || listing[5] === null) return {};
+  const resolved = resolveIndia(key);
+  if (!resolved || resolved.inStock === null) return {};
   return {
-    price: listing[2],
-    availability: listing[5] ? "InStock" : "OutOfStock",
+    price: resolved.amount,
+    availability: resolved.inStock ? "InStock" : "OutOfStock",
   };
 }
 

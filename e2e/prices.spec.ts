@@ -6,7 +6,7 @@ test("regional prices change without changing the product or retailer links", as
   const path = "/mousepads/artisan-zero-soft";
   let links: string[] | undefined;
   for (const [country, price] of [
-    ["IN", "INR 5,699"],
+    ["IN", "INR 5,700"],
     ["US", "USD 56.99"],
     ["AU", "AUD 99.95"],
     ["GB", "USD 56.99 · US reference"],
@@ -20,7 +20,7 @@ test("regional prices change without changing the product or retailer links", as
     const current = await stores
       .locator("a")
       .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href") ?? ""));
-    expect(current).toHaveLength(3);
+    expect(current).toHaveLength(4);
     expect(current).toEqual(links ?? current);
     links = current;
     expect(
