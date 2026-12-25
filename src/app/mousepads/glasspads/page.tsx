@@ -6,6 +6,7 @@ import { MousepadBrowser } from "@/components/mousepads/mousepad-browser";
 import { SiteSection } from "@/components/SiteSection";
 import { AiFaq } from "@/components/seo/ai-blocks";
 import { PopularSearches } from "@/components/seo/related-links";
+import { getGlasspadBrandOptions } from "@/lib/mousepads";
 import { glasspadFaqs, glasspadLinkGroups } from "@/lib/seo-content";
 import {
   buildCollectionJsonLd,
@@ -31,13 +32,27 @@ export const metadata: Metadata = buildMetadata({
   ],
 });
 
-const glasspadExtraFaqs = glasspadFaqs.slice(3);
+const glasspadNotes = [
+  {
+    q: "Are glasspads good for FPS games?",
+    a: "Glasspads are strong for tracking-heavy FPS games because they offer very low friction, consistent glide, and excellent humidity resistance. Tactical FPS players should check whether they can handle the lower stopping power.",
+  },
+  {
+    q: "How are they different from cloth?",
+    a: "Glass mousepads use a hard surface that stays fast and easy to clean. Cloth mousepads usually provide more natural stopping power, softness, and surface feedback under the hand.",
+  },
+  {
+    q: "Do glasspads need special skates?",
+    a: "Glasspads work best with skates suited to hard surfaces. Skate choice changes speed, noise, stopping power, and comfort more noticeably than it does on many cloth pads.",
+  },
+];
 
 export default async function GlasspadsPage() {
   const [glasspads, latestAdded] = await Promise.all([
     getPublicGlasspads(),
     getPublicLatestAddedFor("glasspads"),
   ]);
+  const brands = getGlasspadBrandOptions(glasspads);
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -62,13 +77,14 @@ export default async function GlasspadsPage() {
               ]}
             />
             <div className="flex flex-wrap gap-2">
-              <Badge className="bg-sky-300 text-slate-950">Glasspads</Badge>
+              <Badge className="text-black">Glasspad database</Badge>
               <Badge variant="outline">
                 {glasspads.length} model{glasspads.length === 1 ? "" : "s"} tracked
               </Badge>
+              <Badge variant="outline">Hard surface</Badge>
             </div>
 
-            <h1 className="page-title mt-5">
+            <h1 className="page-title mt-5 max-w-5xl">
               Browse dedicated glass mousepads in one place.
             </h1>
           </div>
@@ -79,62 +95,18 @@ export default async function GlasspadsPage() {
         <SiteSection>
           <MousepadBrowser
             mousepads={glasspads}
+            brands={brands}
             categories={[]}
-            searchOnly
+            catalog="glasspads"
             latestAddedSlugs={latestAdded}
           />
         </SiteSection>
       </section>
 
       <section className="page-section border-t border-border">
-        <div className="max-w-4xl">
-          <Badge variant="outline">Glasspad review notes</Badge>
-          <h2 className="section-title mt-4">
-            What to know before choosing a glasspad.
-          </h2>
-        </div>
-
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
-          <article className="border border-border bg-card/70 p-5">
-            <h3 className="text-lg font-semibold">
-              Are glasspads good for FPS games?
-            </h3>
-            <p className="mt-3 text-sm leading-6 text-muted-foreground">
-              Glasspads are strong for tracking-heavy FPS games because they
-              offer very low friction, consistent glide, and excellent humidity
-              resistance. Tactical FPS players should check whether they can
-              handle the lower stopping power.
-            </p>
-          </article>
-
-          <article className="border border-border bg-card/70 p-5">
-            <h3 className="text-lg font-semibold">
-              How are they different from cloth?
-            </h3>
-            <p className="mt-3 text-sm leading-6 text-muted-foreground">
-              Glass mousepads use a hard surface that stays fast and easy to
-              clean. Cloth mousepads usually provide more natural stopping
-              power, softness, and surface feedback under the hand.
-            </p>
-          </article>
-
-          <article className="border border-border bg-card/70 p-5">
-            <h3 className="text-lg font-semibold">
-              Do glasspads need special skates?
-            </h3>
-            <p className="mt-3 text-sm leading-6 text-muted-foreground">
-              Glasspads work best with skates suited to hard surfaces. Skate
-              choice changes speed, noise, stopping power, and comfort more
-              noticeably than it does on many cloth pads.
-            </p>
-          </article>
-        </div>
-      </section>
-
-      <section className="page-section border-t border-border">
         <SiteSection>
           <div className="space-y-6">
-            <AiFaq items={glasspadExtraFaqs} />
+            <AiFaq items={[...glasspadNotes, ...glasspadFaqs.slice(3)]} />
             <PopularSearches
               title="Popular glasspad searches"
               description="Go from the glass-vs-cloth question to a specific review, matchup, or skate recommendation."

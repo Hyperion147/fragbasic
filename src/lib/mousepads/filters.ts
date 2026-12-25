@@ -106,6 +106,53 @@ export function getMousepadCategoryOptions(
     }));
 }
 
+const surfaceOrder: MousepadSurface[] = ["cloth", "hybrid", "glass", "hard"];
+
+export function getMousepadSurfaceOptions(
+  pads: Mousepad[]
+): FilterOption<MousepadSurface>[] {
+  const surfaces = new Set(pads.map((pad) => pad.surface));
+
+  return surfaceOrder
+    .filter((surface) => surfaces.has(surface))
+    .map((surface) => ({
+      label: formatValue(surface),
+      value: surface,
+    }));
+}
+
+const availabilityOrder: IndiaAvailability[] = [
+  "available",
+  "limited",
+  "import-only",
+  "unavailable",
+  "unknown",
+];
+
+export function getMousepadAvailabilityOptions(
+  pads: Mousepad[]
+): FilterOption<IndiaAvailability>[] {
+  const availability = new Set(pads.map((pad) => pad.availability.india));
+
+  return availabilityOrder
+    .filter((value) => availability.has(value))
+    .map((value) => ({
+      label: formatValue(value),
+      value,
+    }));
+}
+
+export function getGlasspadBrandOptions(
+  pads: Mousepad[]
+): FilterOption<string>[] {
+  return Array.from(new Set(pads.map((pad) => getMousepadCompany(pad))))
+    .sort((left, right) => left.localeCompare(right))
+    .map((brand) => ({
+      label: brand,
+      value: brand,
+    }));
+}
+
 export function getDefaultMousepadFilters(): MousepadFilters {
   return {
     brand: ALL_FILTER_VALUE,

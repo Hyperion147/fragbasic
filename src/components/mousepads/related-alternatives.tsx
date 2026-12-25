@@ -4,7 +4,6 @@ import { ArrowRight, Gauge, Scale, SlidersHorizontal } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import {
   formatFeelLabel,
   formatMousepadValue,
@@ -50,7 +49,7 @@ export function RelatedAlternatives({ source, groups, publicPads }: Props) {
     if (!closest.length) return null;
 
     return (
-      <Card className="border-border bg-card p-5 md:p-6">
+      <section className="soft-panel p-4 sm:p-5">
         <div>
           <p className="text-sm text-muted-foreground">Related alternatives</p>
           <h2 className="panel-title mt-1">Around {source.name}</h2>
@@ -63,12 +62,12 @@ export function RelatedAlternatives({ source, groups, publicPads }: Props) {
             <RelatedAlternativeItem key={pad.slug} sourceSlug={source.slug} mousepad={pad} />
           ))}
         </div>
-      </Card>
+      </section>
     );
   }
 
   return (
-    <Card className="border-border bg-card p-5 md:p-6">
+    <section className="soft-panel p-4 sm:p-5">
       <div>
         <p className="text-sm text-muted-foreground">Related alternatives</p>
         <h2 className="panel-title mt-1">
@@ -119,7 +118,7 @@ export function RelatedAlternatives({ source, groups, publicPads }: Props) {
           );
         })}
       </div>
-    </Card>
+    </section>
   );
 }
 
@@ -134,7 +133,7 @@ function RelatedAlternativeItem({
   const fullName = getMousepadFullName(mousepad);
 
   return (
-    <article className="rounded-lg border border-border bg-background/70 p-3">
+    <article className="bg-background/70 p-3 shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--foreground)_6%,transparent)]">
       <Link
         href={`/mousepads/${mousepad.slug}`}
         className="group flex items-start gap-3"
