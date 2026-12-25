@@ -16,6 +16,8 @@ import {
   formatFeelLabel,
   formatMousepadValue,
   getDefaultMousepadFilters,
+  getMousepadAvailabilityOptions,
+  getMousepadSurfaceOptions,
   type MousepadCategory,
   type MousepadFilters as MousepadFilterState,
 } from "@/lib/mousepads";
@@ -41,7 +43,7 @@ type Props = {
   brands?: Array<{ label: string; value: string }>;
   categories: Array<{ label: string; value: MousepadCategory }>;
   initialCategory?: MousepadCategory;
-  searchOnly?: boolean;
+  catalog?: "mousepads" | "glasspads";
   latestAddedSlugs?: readonly string[];
 };
 
@@ -50,7 +52,7 @@ export function MousepadBrowser({
   brands,
   categories,
   initialCategory,
-  searchOnly = false,
+  catalog = "mousepads",
   latestAddedSlugs = [],
 }: Props) {
   const pathname = usePathname();
@@ -75,13 +77,17 @@ export function MousepadBrowser({
     const params = new URLSearchParams();
 
     if (nextQuery.trim()) params.set("q", nextQuery);
-    if (!searchOnly && nextFilters.brand !== defaults.brand) params.set("brand", nextFilters.brand);
-    if (!searchOnly && nextFilters.category !== defaults.category) params.set("category", nextFilters.category);
-    if (!searchOnly && nextFilters.surface !== defaults.surface) params.set("surface", nextFilters.surface);
-    if (!searchOnly && nextFilters.indiaAvailability !== defaults.indiaAvailability) {
+    if (nextFilters.brand !== defaults.brand) params.set("brand", nextFilters.brand);
+    if (catalog !== "glasspads" && nextFilters.category !== defaults.category) {
+      params.set("category", nextFilters.category);
+    }
+    if (catalog !== "glasspads" && nextFilters.surface !== defaults.surface) {
+      params.set("surface", nextFilters.surface);
+    }
+    if (nextFilters.indiaAvailability !== defaults.indiaAvailability) {
       params.set("availability", nextFilters.indiaAvailability);
     }
-    if (!searchOnly && nextFilters.sort !== defaults.sort) params.set("sort", nextFilters.sort);
+    if (nextFilters.sort !== defaults.sort) params.set("sort", nextFilters.sort);
 
     const serialized = params.toString();
     replaceCatalogUrl(serialized ? `${pathname}?${serialized}` : pathname);
@@ -147,22 +153,24 @@ export function MousepadBrowser({
     : filteredMousepads;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <CatalogQuerySync onChange={syncQuery} />
       <MousepadFilters
         brands={brands}
         categories={categories}
+        surfaces={getMousepadSurfaceOptions(mousepads)}
+        availability={getMousepadAvailabilityOptions(mousepads)}
         resultCount={filteredMousepads.length}
         value={filters}
         query={query}
-        searchOnly={searchOnly}
+        catalog={catalog}
         onChange={handleFiltersChange}
         onQueryChange={handleQueryChange}
         onReset={handleReset}
       />
 
       {showFeatured ? (
-        <section aria-label="Latest mousepads">
+        <section aria-label={catalog === "glasspads" ? "Latest glasspads" : "Latest mousepads"}>
           <div className="">
             {latestMousepads.map((pad) => (
               <div key={pad.slug}>
@@ -177,14 +185,14 @@ export function MousepadBrowser({
         tableMousepads.length > 0 ? (
           <div>
           <p className="mb-2 text-xs text-muted-foreground md:hidden">Swipe sideways to see every column.</p>
-          <div className="data-scroll-container relative min-w-0 max-w-full overflow-x-auto bg-card/35 shadow-[inset_0_1px_0_color-mix(in_srgb,var(--foreground)_5%,transparent)] [scrollbar-width:thin]">
+          <div role="region" aria-label={catalog === "glasspads" ? "Glasspad specifications" : "Mousepad specifications"} tabIndex={0} className="data-scroll-container relative min-w-0 max-w-full overflow-x-auto bg-card/35 shadow-[inset_0_1px_0_color-mix(in_srgb,var(--foreground)_5%,transparent)] [scrollbar-width:thin]">
           <table className="data-table min-w-[1280px]">
             <thead>
               <tr>
                 <th className="w-[340px]">
                   <TableHeadLabel
                     icon={<Crosshair className="size-3.5" />}
-                    label="Mousepad"
+                    label={catalog === "glasspads" ? "Glasspad" : "Mousepad"}
                     tooltip="Model, category, and primary game fit"
                   />
                 </th>
@@ -253,12 +261,14 @@ export function MousepadBrowser({
           <div className="mx-auto max-w-xs space-y-3">
             <SearchX className="mx-auto size-8 text-muted-foreground" />
             <p className="panel-title text-foreground">
-              No mousepads match these filters
+              {catalog === "glasspads"
+                ? "No glasspads match these filters"
+                : "No mousepads match these filters"}
             </p>
             <p className="text-sm text-muted-foreground">
-              {searchOnly
-                ? "Try a different search term, or clear the search to see every glasspad again."
-                : "Try adjusting the search or Speed / Control filters, or start fresh."}
+              {catalog === "glasspads"
+                ? "Try a different search, brand, or availability filter, or start fresh."
+                : "Try adjusting the search or feel, surface, and availability filters, or start fresh."}
             </p>
             <Button variant="outline" onClick={handleReset}>
               <RotateCcw className="size-4" />
@@ -318,10 +328,15 @@ function MousepadTableRow({
       <td>
         <div className="space-y-1">
           <p className="text-sm font-semibold leading-5 text-foreground">
-            {formatMousepadValue(pad.surface)}
+            {pad.category === "glass" && pad.glassSurfaceFinish && pad.glassSurfaceFinish !== "unknown"
+              ? `${formatMousepadValue(pad.glassSurfaceFinish)} glass`
+              : formatMousepadValue(pad.surface)}
           </p>
           <p className="text-sm leading-5 text-muted-foreground">
             {formatMousepadValue(pad.softness)} / {formatMousepadValue(pad.base)}
+          </p>
+          <p className="text-xs leading-5 text-muted-foreground">
+            {formatPadDimensions(pad)}
           </p>
         </div>
       </td>
@@ -381,6 +396,13 @@ function getInitialMousepadFilters(
       (searchParams.get("sort") as MousepadFilterState["sort"] | null) ??
       defaults.sort,
   };
+}
+
+function formatPadDimensions(pad: Mousepad) {
+  const size = pad.sizes[0];
+  if (!size) return "Size unknown";
+  const thickness = size.thickness ? ` · ${size.thickness} mm` : "";
+  return `${size.width} × ${size.height} mm${thickness}`;
 }
 
 function pinLatestMousepads(

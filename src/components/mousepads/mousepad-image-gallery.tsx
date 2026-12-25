@@ -12,17 +12,15 @@ export function MousepadImageGallery({ brand, name, image }: Props) {
   }
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-border bg-background/60">
-      <div className="relative aspect-square">
-        <Image
-          src={image}
-          alt={`${brand} ${name}`}
-          fill
-          sizes="(min-width: 768px) 42vw, 100vw"
-          className="object-contain p-4"
-          preload
-        />
-      </div>
+    <div className="relative min-h-[360px] min-w-0 overflow-hidden rounded-xl soft-panel lg:min-h-[500px]">
+      <Image
+        src={image}
+        alt={`${brand} ${name}`}
+        fill
+        sizes="(max-width: 1024px) 100vw, 52vw"
+        className="object-contain p-4 md:p-6"
+        preload
+      />
     </div>
   )
 }

@@ -74,13 +74,14 @@ export default async function MousepadsPage() {
                             <Badge variant="outline">
                                 {mousepads.length} models tracked
                             </Badge>
+                            <Badge variant="outline">FPS focused</Badge>
                         </div>
 
-                        <h1 className="page-title mt-5">
+                        <h1 className="page-title mt-5 max-w-5xl">
                             Browse gaming mousepads by feel, surface, and India
                             availability.
                         </h1>
-                        <Button asChild variant="secondary" className="mt-5 min-h-11">
+                        <Button asChild variant="outline" className="mt-5 min-h-11">
                             <Link href="/mousepads/finder"><Crosshair aria-hidden="true" /> Find my mousepad</Link>
                         </Button>
                     </div>
