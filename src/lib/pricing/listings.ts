@@ -1,5 +1,5 @@
 // Product-page observations. Keep the model, variant and market together when updating.
-export const checkedOn = "2026-12-21";
+export const checkedOn = "2026-12-25";
 export type Market = "IN" | "US" | "AU" | "Global";
 export type ProductKey = `${"iem" | "pad" | "skate"}/${string}`;
 type Listing = [market: Market, store: string, amount: number, url: string, variant: string, inStock: boolean | null];
@@ -273,9 +273,11 @@ export const listings: Partial<Record<ProductKey, Listing[]>> = {
     ["IN", "NMPC", 2399, "https://www.nmpc.in/products/x-raypad-equate-plus-v2-kiwami-gaming-mouse-pad-eq-v2-kiwami", "Blue / XL (450mm x 400mm x 4mm)", true],
   ],
   "pad/xraypad-nod-cr-x1": [
+    ["IN", "NMPC", 10599, "https://www.nmpc.in/products/x-raypad-nod-2mm-slim-glass-mousepad-control-or-speed-edition", "CR (Control)", true],
     ["US", "JP Gaming", 114.99, "https://jpgamingusa.com/products/x-raypad-nod-glass-mousepad", "Standard (Bloom Box) / CR (Control) / 490x420mm (19.3\"x16.5\")", false],
   ],
   "pad/xraypad-nod-sp-x1": [
+    ["IN", "NMPC", 10599, "https://www.nmpc.in/products/x-raypad-nod-2mm-slim-glass-mousepad-control-or-speed-edition", "SP (Speed)", true],
     ["US", "JP Gaming", 114.99, "https://jpgamingusa.com/products/x-raypad-nod-glass-mousepad", "Standard (Bloom Box) / SP (Speed) / 490x420mm (19.3\"x16.5\")", false],
   ],
   "pad/xraypad-origin-pro-cerberus-soft": [
@@ -307,6 +309,71 @@ export const listings: Partial<Record<ProductKey, Listing[]>> = {
   ],
   "pad/zpad-v1-xl": [
     ["IN", "ZPAD", 2799, "https://zpad.in/product/custom-glass-mouse-pad-xl-size/", "XL (V1)", false],
+  ],
+  "pad/tekkusai-kohaku": [
+    ["IN", "NMPC", 5999, "https://www.nmpc.in/products/kohaku-by-tekkusai", "", true],
+  ],
+  "pad/abyssgaming-veil": [
+    ["IN", "Waimers", 7499, "https://www.waimers.in/products/abyss-gaming-veil-glasspad", "", true],
+  ],
+  "pad/atk-riffle": [
+    ["IN", "NMPC", 8899, "https://www.nmpc.in/products/atk-riffle-esports-glass-mouse-pad", "", true],
+  ],
+  "pad/hachiware-elisa": [
+    ["IN", "Waimers", 8999, "https://www.waimers.in/products/hachiware-elisa-glasspad", "", true],
+  ],
+  "pad/pulsar-superglide-3-type-s": [
+    ["IN", "Waimers", 9199, "https://www.waimers.in/products/superglide-glass-mousepad-v2", "Pre-order", true],
+  ],
+  "pad/asus-rog-moonstone-ace-l": [
+    ["IN", "EliteHubs", 9399, "https://elitehubs.com/products/asus-rog-moonstone-ace-large-mousepad-tempered-glass-black", "", true],
+  ],
+  "pad/statice-seraph": [
+    ["IN", "CtrlShiftStore", 10199, "https://ctrlshiftstore.com/products/seraph-glasspad", "", true],
+  ],
+  "pad/tekkusai-apex": [
+    ["IN", "NMPC", 10499, "https://www.nmpc.in/products/apex-glasspad-by-tekkusai", "", true],
+    ["IN", "Waimers", 10499, "https://www.waimers.in/products/tekkusai-apex-glasspad", "", true],
+    ["IN", "RyuGear", 10899, "https://ryugear.in/products/tekkusai-apex-glasspad", "", true],
+  ],
+  "pad/hachiware-higanbana-hades": [
+    ["IN", "Waimers", 10499, "https://www.waimers.in/products/hachiware-olymplex-higanbana-hades-limited-edition-glasspad", "", true],
+  ],
+  "pad/talongames-ultrapad-s3-mayo": [
+    ["IN", "RyuGear", 10899, "https://ryugear.in/products/talongames-ultrapad-s3-mayo-glass-mouse-pad", "", true],
+  ],
+  "pad/talongames-s4-zero-day": [
+    ["IN", "RyuGear", 10999, "https://ryugear.in/products/talongames-s4-zero-day-glass-mousepad", "", true],
+  ],
+  "pad/dysphoria-aria": [
+    ["IN", "Waimers", 11499, "https://www.waimers.in/products/dysphoria-aria-glasspad", "", true],
+  ],
+  "pad/dysphoria-r-r": [
+    ["IN", "Waimers", 11499, "https://www.waimers.in/products/dysphoria-r-r-glasspad", "", true],
+  ],
+  "pad/glsswrks-zofia": [
+    ["IN", "NMPC", 11499, "https://www.nmpc.in/products/zofia-glasspads-by-glsswrks", "", true],
+  ],
+  "pad/corsair-mm-glass-large": [
+    ["IN", "Amazon India", 11948, "https://www.amazon.in/dp/B0GNSCTQL3", "", true],
+  ],
+  "pad/kyomi-jane": [
+    ["IN", "Waimers", 11999, "https://www.waimers.in/products/kyomi-jane-glasspad", "", true],
+  ],
+  "pad/yuki-aim-demon1": [
+    ["IN", "Waimers", 11999, "https://www.waimers.in/products/yuki-aim-x-demon1-glass-mousepad-limited", "", true],
+  ],
+  "pad/razer-atlas": [
+    ["IN", "Amazon India", 12730, "https://www.amazon.in/dp/B0BT1ZNDSQ", "", true],
+  ],
+  "pad/midori-sojourn": [
+    ["IN", "Waimers", 13499, "https://www.waimers.in/products/midori-sojourn-glasspad", "", true],
+  ],
+  "pad/razer-atlas-pro": [
+    ["IN", "Amazon India", 14388, "https://www.amazon.in/dp/B0GVQJ366M", "", true],
+  ],
+  "pad/statice-mizuki": [
+    ["IN", "CtrlShiftStore", 15099, "https://ctrlshiftstore.com/products/mizuki-limited-edition-glasspad", "", true],
   ],
   "skate/corepad-skatez-ctrl": [
     ["US", "Lethal Gaming Gear", 9.99, "https://lethal.gg/products/corepad-skatez-ctrl-4-universal-diy-dots-0-85mm-thick-copy", "CTRL #4 dots", true],

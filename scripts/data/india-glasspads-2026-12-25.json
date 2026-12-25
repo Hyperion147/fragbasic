@@ -1,0 +1,3221 @@
+{
+  "researchedAt": "2026-12-25",
+  "notes": [
+    "India-available glasspads researched 25 Dec 2026.",
+    "Rows seed as draft with images.main=/product-placeholder.svg, matching CMS defaults and unpublished research imports.",
+    "Feel scores are estimated placeholders pending editorial review.",
+    "Yuki Aim Demon1 is a distinct limited edition from Yuki Aim Monokuro (different slug, 1.5 mm glass, 2.8 mm total thickness, purple silicone base)."
+  ],
+  "existingGlasspadSlugs": [
+    "atk-crimson",
+    "dysphoria-maki",
+    "dysphoria-rin",
+    "infinitymice-tora",
+    "midori-the-return-glass",
+    "tekkusai-phantom",
+    "tekkusai-singularity",
+    "wallhack-sp-005",
+    "xraypad-nod-cr-x1",
+    "xraypad-nod-sp-x1",
+    "yuki-aim-monokuro",
+    "zpad-v1-xl"
+  ],
+  "glasspads": [
+    {
+      "id": "tekkusai-kohaku",
+      "slug": "tekkusai-kohaku",
+      "brand": "Tekkusai",
+      "name": "Kohaku",
+      "status": "draft",
+      "data": {
+        "id": "tekkusai-kohaku",
+        "slug": "tekkusai-kohaku",
+        "brand": "Tekkusai",
+        "name": "Kohaku",
+        "series": "Glasspad",
+        "category": "glass",
+        "surface": "glass",
+        "glassSurfaceFinish": "coated",
+        "glassSurfaceFinishNotes": "NMPC describes Kohaku as nano-coated to reduce skin stick and friction.",
+        "base": "silicone",
+        "softness": "hard",
+        "communityConsensus": {
+          "summary": "Tekkusai Kohaku is a nano-coated tempered glass pad positioned as a smooth, ultra-fast glide option, with original artwork made with AIMCORE. It is the lowest-priced in-stock glasspad found in this India research pass.",
+          "commonComparisons": [
+            "Tekkusai Singularity",
+            "Tekkusai Apex",
+            "Z PAD V1 XL"
+          ],
+          "strengths": [
+            "Lowest verified India price among in-stock glasspads in this pass",
+            "Nano coating intended to reduce skin stick",
+            "Edge-to-edge silicone base"
+          ],
+          "weaknesses": [
+            "No independent feel testing recorded yet",
+            "Overall thickness not stated by the retailer"
+          ]
+        },
+        "sizes": [
+          {
+            "label": "Standard",
+            "width": 500,
+            "height": 450,
+            "unit": "mm"
+          }
+        ],
+        "feel": {
+          "speed": 5,
+          "control": 5,
+          "stoppingPower": 5,
+          "staticFriction": 5,
+          "dynamicFriction": 5,
+          "microAdjustments": 5,
+          "ratingConfidence": "estimated"
+        },
+        "environment": {
+          "humidityResistance": 5,
+          "sweatResistance": 5,
+          "dustHairResistance": 5,
+          "washable": true,
+          "notes": "Neutral placeholder scores; not measured."
+        },
+        "texture": {
+          "feel": "smooth",
+          "skinComfort": 5,
+          "sleeveFriendly": true,
+          "noiseLevel": "medium"
+        },
+        "recommendedFor": {
+          "games": [
+            "general-fps"
+          ],
+          "aimStyles": [
+            "hybrid"
+          ],
+          "sensitivity": [
+            "medium"
+          ]
+        },
+        "avoidIf": [],
+        "price": {
+          "inr": 5999
+        },
+        "availability": {
+          "global": true,
+          "india": "available",
+          "stores": [
+            "NMPC India"
+          ],
+          "notes": "NMPC India listed it at Rs. 5,999 (in stock) on 25 Dec 2026."
+        },
+        "visuals": {
+          "defaultColorway": "default",
+          "colorways": [
+            {
+              "name": "Default",
+              "slug": "default",
+              "color": "#888888",
+              "available": true
+            }
+          ]
+        },
+        "images": {
+          "main": "/product-placeholder.svg"
+        },
+        "personal": {
+          "owned": false,
+          "tested": false,
+          "notes": "Researched from Indian retailer listings on 25 Dec 2026; not hands-on tested. Feel, texture comfort and environment scores are placeholders pending editorial review.",
+          "pros": [
+            "Affordable entry into Tekkusai glass",
+            "Large 500 x 450 mm surface"
+          ],
+          "cons": [
+            "Feel ratings not yet tested"
+          ]
+        },
+        "sources": [
+          {
+            "label": "NMPC India Kohaku by Tekkusai product page",
+            "type": "store",
+            "url": "https://www.nmpc.in/products/kohaku-by-tekkusai"
+          }
+        ]
+      }
+    },
+    {
+      "id": "abyssgaming-veil",
+      "slug": "abyssgaming-veil",
+      "brand": "AbyssGaming",
+      "name": "Veil",
+      "status": "draft",
+      "data": {
+        "id": "abyssgaming-veil",
+        "slug": "abyssgaming-veil",
+        "brand": "AbyssGaming",
+        "name": "Veil",
+        "series": "Glasspad",
+        "category": "glass",
+        "surface": "glass",
+        "glassSurfaceFinish": "coated",
+        "glassSurfaceFinishNotes": "Waimers lists 2.0 mm ultra-thin tempered glass with a coating.",
+        "base": "silicone",
+        "softness": "hard",
+        "communityConsensus": {
+          "summary": "AbyssGaming Veil is a coated speed glass pad whose retailer describes the glide as balanced / medium-fast with stopping ability, on a full-coverage custom silicone base with 2.5D seamless edges.",
+          "commonComparisons": [
+            "ATK Crimson",
+            "Xraypad NOD SP-X1"
+          ],
+          "strengths": [
+            "Mid-budget India price",
+            "Full-coverage silicone base",
+            "Three sets of skates included"
+          ],
+          "weaknesses": [
+            "No independent feel testing recorded yet"
+          ]
+        },
+        "sizes": [
+          {
+            "label": "Standard",
+            "width": 490,
+            "height": 420,
+            "thickness": 3.0,
+            "unit": "mm"
+          }
+        ],
+        "feel": {
+          "speed": 5,
+          "control": 5,
+          "stoppingPower": 5,
+          "staticFriction": 5,
+          "dynamicFriction": 5,
+          "microAdjustments": 5,
+          "ratingConfidence": "estimated"
+        },
+        "environment": {
+          "humidityResistance": 5,
+          "sweatResistance": 5,
+          "dustHairResistance": 5,
+          "washable": true,
+          "notes": "Neutral placeholder scores; not measured."
+        },
+        "texture": {
+          "feel": "smooth",
+          "skinComfort": 5,
+          "sleeveFriendly": true,
+          "noiseLevel": "medium"
+        },
+        "recommendedFor": {
+          "games": [
+            "general-fps"
+          ],
+          "aimStyles": [
+            "hybrid"
+          ],
+          "sensitivity": [
+            "medium"
+          ]
+        },
+        "avoidIf": [],
+        "price": {
+          "inr": 7499
+        },
+        "availability": {
+          "global": true,
+          "india": "available",
+          "stores": [
+            "Waimers"
+          ],
+          "notes": "Waimers listed it at Rs. 7,499 (in stock) on 25 Dec 2026."
+        },
+        "visuals": {
+          "defaultColorway": "default",
+          "colorways": [
+            {
+              "name": "Default",
+              "slug": "default",
+              "color": "#888888",
+              "available": true
+            }
+          ]
+        },
+        "images": {
+          "main": "/product-placeholder.svg"
+        },
+        "personal": {
+          "owned": false,
+          "tested": false,
+          "notes": "Researched from Indian retailer listings on 25 Dec 2026; not hands-on tested. Feel, texture comfort and environment scores are placeholders pending editorial review.",
+          "pros": [
+            "Balanced medium-fast glide per retailer",
+            "Good included accessories"
+          ],
+          "cons": [
+            "Feel ratings not yet tested"
+          ]
+        },
+        "sources": [
+          {
+            "label": "Waimers AbyssGaming Veil Glasspad product page",
+            "type": "store",
+            "url": "https://www.waimers.in/products/abyss-gaming-veil-glasspad"
+          }
+        ],
+        "includedAccessories": [
+          "3 sets of skates",
+          "Commemorative art card",
+          "Microfibre cloth"
+        ]
+      }
+    },
+    {
+      "id": "atk-riffle",
+      "slug": "atk-riffle",
+      "brand": "ATK",
+      "name": "Riffle",
+      "status": "draft",
+      "data": {
+        "id": "atk-riffle",
+        "slug": "atk-riffle",
+        "brand": "ATK",
+        "name": "Riffle",
+        "series": "Esports Glass Mouse Pad",
+        "category": "glass",
+        "surface": "glass",
+        "glassSurfaceFinish": "uncoated",
+        "glassSurfaceFinishNotes": "NMPC describes a coating-free micro-etched tempered glass surface.",
+        "base": "silicone",
+        "softness": "hard",
+        "communityConsensus": {
+          "summary": "ATK Riffle is a coating-free micro-etched tempered glass pad with CNC-chamfered edges and a silicone base, described by the retailer as suitable for both speed-focused and control-focused play.",
+          "commonComparisons": [
+            "ATK Crimson",
+            "Xraypad NOD CR-X1"
+          ],
+          "strengths": [
+            "Coating-free surface will not wear off",
+            "Black and white colourways",
+            "In stock at NMPC India"
+          ],
+          "weaknesses": [
+            "No independent feel testing recorded yet",
+            "Same brand family as the existing ATK Crimson"
+          ]
+        },
+        "sizes": [
+          {
+            "label": "Standard",
+            "width": 490,
+            "height": 420,
+            "thickness": 2.5,
+            "unit": "mm"
+          }
+        ],
+        "feel": {
+          "speed": 5,
+          "control": 5,
+          "stoppingPower": 5,
+          "staticFriction": 5,
+          "dynamicFriction": 5,
+          "microAdjustments": 5,
+          "ratingConfidence": "estimated"
+        },
+        "environment": {
+          "humidityResistance": 5,
+          "sweatResistance": 5,
+          "dustHairResistance": 5,
+          "washable": true,
+          "notes": "Neutral placeholder scores; not measured."
+        },
+        "texture": {
+          "feel": "slightly-textured",
+          "skinComfort": 5,
+          "sleeveFriendly": true,
+          "noiseLevel": "medium"
+        },
+        "recommendedFor": {
+          "games": [
+            "general-fps"
+          ],
+          "aimStyles": [
+            "hybrid"
+          ],
+          "sensitivity": [
+            "medium"
+          ]
+        },
+        "avoidIf": [],
+        "price": {
+          "inr": 8899
+        },
+        "availability": {
+          "global": true,
+          "india": "available",
+          "stores": [
+            "NMPC India"
+          ],
+          "notes": "NMPC India listed it at Rs. 8,899 (in stock) on 25 Dec 2026."
+        },
+        "visuals": {
+          "defaultColorway": "black",
+          "colorways": [
+            {
+              "name": "Black",
+              "slug": "black",
+              "color": "#111111",
+              "available": true
+            },
+            {
+              "name": "White",
+              "slug": "white",
+              "color": "#f2f2f2",
+              "available": true
+            }
+          ]
+        },
+        "images": {
+          "main": "/product-placeholder.svg"
+        },
+        "personal": {
+          "owned": false,
+          "tested": false,
+          "notes": "Researched from Indian retailer listings on 25 Dec 2026; not hands-on tested. Feel, texture comfort and environment scores are placeholders pending editorial review.",
+          "pros": [
+            "Coating-free micro-etched surface",
+            "Two colourways"
+          ],
+          "cons": [
+            "Feel ratings not yet tested"
+          ]
+        },
+        "sources": [
+          {
+            "label": "NMPC India ATK Riffle Esports Glass Mouse Pad product page",
+            "type": "store",
+            "url": "https://www.nmpc.in/products/atk-riffle-esports-glass-mouse-pad"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hachiware-elisa",
+      "slug": "hachiware-elisa",
+      "brand": "Hachiware",
+      "name": "Elisa",
+      "status": "draft",
+      "data": {
+        "id": "hachiware-elisa",
+        "slug": "hachiware-elisa",
+        "brand": "Hachiware",
+        "name": "Elisa",
+        "series": "Glasspad",
+        "category": "glass",
+        "surface": "glass",
+        "glassSurfaceFinish": "coated",
+        "glassSurfaceFinishNotes": "Waimers lists 1.5 mm glass with a coated speed surface.",
+        "base": "silicone",
+        "softness": "hard",
+        "communityConsensus": {
+          "summary": "Hachiware Elisa is a coated speed glass pad with a 2.5D edge and a full-coverage anti-slip silicone base.",
+          "commonComparisons": [
+            "Dysphoria Aria",
+            "Tekkusai Phantom"
+          ],
+          "strengths": [
+            "Coated speed surface",
+            "Full silicone base",
+            "Includes dot skates, cleaning cloth and acrylic character stand"
+          ],
+          "weaknesses": [
+            "Overall thickness not stated",
+            "No independent feel testing recorded yet"
+          ]
+        },
+        "sizes": [
+          {
+            "label": "Standard",
+            "width": 490,
+            "height": 420,
+            "unit": "mm"
+          }
+        ],
+        "feel": {
+          "speed": 5,
+          "control": 5,
+          "stoppingPower": 5,
+          "staticFriction": 5,
+          "dynamicFriction": 5,
+          "microAdjustments": 5,
+          "ratingConfidence": "estimated"
+        },
+        "environment": {
+          "humidityResistance": 5,
+          "sweatResistance": 5,
+          "dustHairResistance": 5,
+          "washable": true,
+          "notes": "Neutral placeholder scores; not measured."
+        },
+        "texture": {
+          "feel": "smooth",
+          "skinComfort": 5,
+          "sleeveFriendly": true,
+          "noiseLevel": "medium"
+        },
+        "recommendedFor": {
+          "games": [
+            "general-fps"
+          ],
+          "aimStyles": [
+            "hybrid"
+          ],
+          "sensitivity": [
+            "medium"
+          ]
+        },
+        "avoidIf": [],
+        "price": {
+          "inr": 8999
+        },
+        "availability": {
+          "global": true,
+          "india": "available",
+          "stores": [
+            "Waimers"
+          ],
+          "notes": "Waimers listed it at Rs. 8,999 (in stock) on 25 Dec 2026."
+        },
+        "visuals": {
+          "defaultColorway": "default",
+          "colorways": [
+            {
+              "name": "Default",
+              "slug": "default",
+              "color": "#888888",
+              "available": true
+            }
+          ]
+        },
+        "images": {
+          "main": "/product-placeholder.svg"
+        },
+        "personal": {
+          "owned": false,
+          "tested": false,
+          "notes": "Researched from Indian retailer listings on 25 Dec 2026; not hands-on tested. Feel, texture comfort and environment scores are placeholders pending editorial review.",
+          "pros": [
+            "Speed-oriented coated surface",
+            "Accessories included"
+          ],
+          "cons": [
+            "Feel ratings not yet tested"
+          ]
+        },
+        "sources": [
+          {
+            "label": "Waimers Hachiware Elisa Glasspad product page",
+            "type": "store",
+            "url": "https://www.waimers.in/products/hachiware-elisa-glasspad"
+          }
+        ],
+        "includedAccessories": [
+          "Dot skates",
+          "Cleaning cloth",
+          "Acrylic character stand"
+        ]
+      }
+    },
+    {
+      "id": "pulsar-superglide-3-type-s",
+      "slug": "pulsar-superglide-3-type-s",
+      "brand": "Pulsar",
+      "name": "Superglide 3 Type S",
+      "status": "draft",
+      "data": {
+        "id": "pulsar-superglide-3-type-s",
+        "slug": "pulsar-superglide-3-type-s",
+        "brand": "Pulsar",
+        "name": "Superglide 3 Type S",
+        "series": "Superglide",
+        "category": "glass",
+        "surface": "glass",
+        "glassSurfaceFinish": "unknown",
+        "glassSurfaceFinishNotes": "Retailer describes aluminosilicate glass with a refined surface texture; coating status not stated.",
+        "base": "silicone",
+        "softness": "hard",
+        "communityConsensus": {
+          "summary": "Pulsar Superglide 3 Type S is an aluminosilicate glass pad on a full molded high-density silicone base, with rounded edges and corners. In India it is currently a pre-order at Waimers, expected around the end of January 2027.",
+          "commonComparisons": [
+            "Pulsar Superglide v2",
+            "Wallhack SP-005"
+          ],
+          "strengths": [
+            "Well-known mainstream glass brand",
+            "Three sizes and four colours",
+            "Full edge-to-edge silicone base"
+          ],
+          "weaknesses": [
+            "Pre-order only in India right now",
+            "No independent feel testing recorded yet"
+          ]
+        },
+        "sizes": [
+          {
+            "label": "L",
+            "width": 420,
+            "height": 330,
+            "thickness": 2.5,
+            "unit": "mm"
+          },
+          {
+            "label": "XL",
+            "width": 490,
+            "height": 420,
+            "thickness": 2.5,
+            "unit": "mm"
+          },
+          {
+            "label": "XLE",
+            "width": 500,
+            "height": 450,
+            "thickness": 2.5,
+            "unit": "mm"
+          }
+        ],
+        "feel": {
+          "speed": 5,
+          "control": 5,
+          "stoppingPower": 5,
+          "staticFriction": 5,
+          "dynamicFriction": 5,
+          "microAdjustments": 5,
+          "ratingConfidence": "estimated"
+        },
+        "environment": {
+          "humidityResistance": 5,
+          "sweatResistance": 5,
+          "dustHairResistance": 5,
+          "washable": true,
+          "notes": "Neutral placeholder scores; not measured."
+        },
+        "texture": {
+          "feel": "slightly-textured",
+          "skinComfort": 5,
+          "sleeveFriendly": true,
+          "noiseLevel": "medium"
+        },
+        "recommendedFor": {
+          "games": [
+            "general-fps"
+          ],
+          "aimStyles": [
+            "hybrid"
+          ],
+          "sensitivity": [
+            "medium"
+          ]
+        },
+        "avoidIf": [],
+        "price": {
+          "inr": 9199
+        },
+        "availability": {
+          "global": true,
+          "india": "limited",
+          "stores": [
+            "Waimers"
+          ],
+          "notes": "Waimers listed it at Rs. 9,199 (pre-order) on 25 Dec 2026."
+        },
+        "visuals": {
+          "defaultColorway": "black",
+          "colorways": [
+            {
+              "name": "Black",
+              "slug": "black",
+              "color": "#111111",
+              "available": true
+            },
+            {
+              "name": "Red",
+              "slug": "red",
+              "color": "#b3202a",
+              "available": true
+            },
+            {
+              "name": "Green",
+              "slug": "green",
+              "color": "#2e7d4f",
+              "available": true
+            },
+            {
+              "name": "White",
+              "slug": "white",
+              "color": "#f2f2f2",
+              "available": true
+            }
+          ]
+        },
+        "images": {
+          "main": "/product-placeholder.svg"
+        },
+        "personal": {
+          "owned": false,
+          "tested": false,
+          "notes": "Researched from Indian retailer listings on 25 Dec 2026; not hands-on tested. Feel, texture comfort and environment scores are placeholders pending editorial review.",
+          "pros": [
+            "Multiple sizes",
+            "Chemically strengthened aluminosilicate glass"
+          ],
+          "cons": [
+            "Pre-order, ships around end of January 2027"
+          ]
+        },
+        "sources": [
+          {
+            "label": "Waimers Superglide 3 Glass Mousepad - Type S product page",
+            "type": "store",
+            "url": "https://www.waimers.in/products/superglide-glass-mousepad-v2"
+          }
+        ]
+      }
+    },
+    {
+      "id": "asus-rog-moonstone-ace-l",
+      "slug": "asus-rog-moonstone-ace-l",
+      "brand": "ASUS ROG",
+      "name": "Moonstone Ace L",
+      "status": "draft",
+      "data": {
+        "id": "asus-rog-moonstone-ace-l",
+        "slug": "asus-rog-moonstone-ace-l",
+        "brand": "ASUS ROG",
+        "name": "Moonstone Ace L",
+        "series": "Moonstone Ace",
+        "category": "glass",
+        "surface": "glass",
+        "glassSurfaceFinish": "coated",
+        "glassSurfaceFinishNotes": "EliteHubs says an additional coating on the glass reduces sound; ASUS describes a specially treated surface.",
+        "base": "silicone",
+        "softness": "hard",
+        "communityConsensus": {
+          "summary": "ASUS ROG Moonstone Ace L is a 9H tempered glass pad with a smooth matte, specially treated surface for fast glides, a noise-reducing coating and a full anti-slip silicone base.",
+          "commonComparisons": [
+            "Razer Atlas",
+            "Corsair MM Glass Large"
+          ],
+          "strengths": [
+            "Mainstream brand with wide Indian retail presence",
+            "Quiet glide",
+            "Full silicone base"
+          ],
+          "weaknesses": [
+            "No independent feel testing recorded yet"
+          ]
+        },
+        "sizes": [
+          {
+            "label": "L",
+            "width": 500,
+            "height": 400,
+            "thickness": 4,
+            "unit": "mm"
+          }
+        ],
+        "feel": {
+          "speed": 5,
+          "control": 5,
+          "stoppingPower": 5,
+          "staticFriction": 5,
+          "dynamicFriction": 5,
+          "microAdjustments": 5,
+          "ratingConfidence": "estimated"
+        },
+        "environment": {
+          "humidityResistance": 5,
+          "sweatResistance": 5,
+          "dustHairResistance": 5,
+          "washable": true,
+          "notes": "Neutral placeholder scores; not measured."
+        },
+        "texture": {
+          "feel": "smooth",
+          "skinComfort": 5,
+          "sleeveFriendly": true,
+          "noiseLevel": "quiet"
+        },
+        "recommendedFor": {
+          "games": [
+            "general-fps"
+          ],
+          "aimStyles": [
+            "hybrid"
+          ],
+          "sensitivity": [
+            "medium"
+          ]
+        },
+        "avoidIf": [],
+        "price": {
+          "inr": 9399
+        },
+        "availability": {
+          "global": true,
+          "india": "available",
+          "stores": [
+            "EliteHubs"
+          ],
+          "notes": "EliteHubs listed it at Rs. 9,399 (in stock) on 25 Dec 2026."
+        },
+        "visuals": {
+          "defaultColorway": "default",
+          "colorways": [
+            {
+              "name": "Default",
+              "slug": "default",
+              "color": "#888888",
+              "available": true
+            }
+          ]
+        },
+        "images": {
+          "main": "/product-placeholder.svg"
+        },
+        "personal": {
+          "owned": false,
+          "tested": false,
+          "notes": "Researched from Indian retailer listings on 25 Dec 2026; not hands-on tested. Feel, texture comfort and environment scores are placeholders pending editorial review.",
+          "pros": [
+            "Quiet, smooth matte surface",
+            "Durable tempered glass"
+          ],
+          "cons": [
+            "Feel ratings not yet tested"
+          ]
+        },
+        "sources": [
+          {
+            "label": "EliteHubs ASUS ROG Moonstone Ace Large product page",
+            "type": "store",
+            "url": "https://elitehubs.com/products/asus-rog-moonstone-ace-large-mousepad-tempered-glass-black"
+          },
+          {
+            "label": "ASUS ROG Moonstone Ace L specifications",
+            "type": "official",
+            "url": "https://rog.asus.com/mice-mouse-pads/mouse-pads/rog-moonstone-ace-l/spec/"
+          }
+        ]
+      }
+    },
+    {
+      "id": "statice-seraph",
+      "slug": "statice-seraph",
+      "brand": "Statice",
+      "name": "Seraph",
+      "status": "draft",
+      "data": {
+        "id": "statice-seraph",
+        "slug": "statice-seraph",
+        "brand": "Statice",
+        "name": "Seraph",
+        "series": "SERAPH",
+        "category": "glass",
+        "surface": "glass",
+        "glassSurfaceFinish": "uncoated",
+        "glassSurfaceFinishNotes": "The in-stock CtrlShiftStore variant is 'Purple / Uncoated'. Retailer lists surface options Coated / Uncoated.",
+        "base": "silicone",
+        "softness": "hard",
+        "communityConsensus": {
+          "summary": "Statice Seraph is an ultra speed glasspad with 1.5 mm glass on a 0.8 mm silicone base, offered in coated and uncoated versions.",
+          "commonComparisons": [
+            "Statice Mizuki",
+            "Tekkusai Phantom"
+          ],
+          "strengths": [
+            "Ultra speed surface",
+            "Includes skates and arm sleeve"
+          ],
+          "weaknesses": [
+            "Only the Purple / Uncoated variant was seen",
+            "No independent feel testing recorded yet"
+          ]
+        },
+        "sizes": [
+          {
+            "label": "Standard",
+            "width": 490,
+            "height": 420,
+            "unit": "mm"
+          }
+        ],
+        "feel": {
+          "speed": 5,
+          "control": 5,
+          "stoppingPower": 5,
+          "staticFriction": 5,
+          "dynamicFriction": 5,
+          "microAdjustments": 5,
+          "ratingConfidence": "estimated"
+        },
+        "environment": {
+          "humidityResistance": 5,
+          "sweatResistance": 5,
+          "dustHairResistance": 5,
+          "washable": true,
+          "notes": "Neutral placeholder scores; not measured."
+        },
+        "texture": {
+          "feel": "smooth",
+          "skinComfort": 5,
+          "sleeveFriendly": true,
+          "noiseLevel": "medium"
+        },
+        "recommendedFor": {
+          "games": [
+            "general-fps"
+          ],
+          "aimStyles": [
+            "hybrid"
+          ],
+          "sensitivity": [
+            "medium"
+          ]
+        },
+        "avoidIf": [],
+        "price": {
+          "inr": 10199
+        },
+        "availability": {
+          "global": true,
+          "india": "available",
+          "stores": [
+            "CtrlShiftStore"
+          ],
+          "notes": "CtrlShiftStore listed it at Rs. 10,199 (in stock) on 25 Dec 2026."
+        },
+        "visuals": {
+          "defaultColorway": "purple",
+          "colorways": [
+            {
+              "name": "Purple",
+              "slug": "purple",
+              "color": "#6b4fa0",
+              "available": true
+            }
+          ]
+        },
+        "images": {
+          "main": "/product-placeholder.svg"
+        },
+        "personal": {
+          "owned": false,
+          "tested": false,
+          "notes": "Researched from Indian retailer listings on 25 Dec 2026; not hands-on tested. Feel, texture comfort and environment scores are placeholders pending editorial review.",
+          "pros": [
+            "Ultra speed glide",
+            "Accessories included"
+          ],
+          "cons": [
+            "Thin 1.5 mm glass"
+          ]
+        },
+        "sources": [
+          {
+            "label": "CtrlShiftStore Seraph Glasspad product page",
+            "type": "store",
+            "url": "https://ctrlshiftstore.com/products/seraph-glasspad"
+          }
+        ],
+        "includedAccessories": [
+          "WestLab Black & Orange skates",
+          "Arm sleeve"
+        ]
+      }
+    },
+    {
+      "id": "tekkusai-apex",
+      "slug": "tekkusai-apex",
+      "brand": "Tekkusai",
+      "name": "Apex",
+      "status": "draft",
+      "data": {
+        "id": "tekkusai-apex",
+        "slug": "tekkusai-apex",
+        "brand": "Tekkusai",
+        "name": "Apex",
+        "series": "Glasspad",
+        "category": "glass",
+        "surface": "glass",
+        "glassSurfaceFinish": "coated",
+        "glassSurfaceFinishNotes": "Retailers describe a dual-layer coating: a nano friction-lowering layer embedded in the glass plus an ion coating.",
+        "base": "silicone",
+        "softness": "hard",
+        "communityConsensus": {
+          "summary": "Tekkusai Apex is a double-etched, plateau-sculpted glass pad with a dual-layer coating, described as fast with added tactility under pressure, and an edgeless design.",
+          "commonComparisons": [
+            "Tekkusai Phantom",
+            "Tekkusai Singularity",
+            "Tekkusai Kohaku"
+          ],
+          "strengths": [
+            "In stock at three Indian retailers",
+            "Tactile yet fast surface",
+            "Edgeless design"
+          ],
+          "weaknesses": [
+            "RyuGear description says 'edge-to-edge rubber base' while Waimers says silicone; base recorded as silicone per Waimers spec",
+            "No independent feel testing recorded yet"
+          ]
+        },
+        "sizes": [
+          {
+            "label": "Standard",
+            "width": 500,
+            "height": 450,
+            "thickness": 2.5,
+            "unit": "mm"
+          }
+        ],
+        "feel": {
+          "speed": 5,
+          "control": 5,
+          "stoppingPower": 5,
+          "staticFriction": 5,
+          "dynamicFriction": 5,
+          "microAdjustments": 5,
+          "ratingConfidence": "estimated"
+        },
+        "environment": {
+          "humidityResistance": 5,
+          "sweatResistance": 5,
+          "dustHairResistance": 5,
+          "washable": true,
+          "notes": "Neutral placeholder scores; not measured."
+        },
+        "texture": {
+          "feel": "slightly-textured",
+          "skinComfort": 5,
+          "sleeveFriendly": true,
+          "noiseLevel": "medium"
+        },
+        "recommendedFor": {
+          "games": [
+            "general-fps"
+          ],
+          "aimStyles": [
+            "hybrid"
+          ],
+          "sensitivity": [
+            "medium"
+          ]
+        },
+        "avoidIf": [],
+        "price": {
+          "inr": 10499
+        },
+        "availability": {
+          "global": true,
+          "india": "available",
+          "stores": [
+            "NMPC India",
+            "Waimers",
+            "RyuGear"
+          ],
+          "notes": "NMPC India listed it at Rs. 10,499 (in stock) on 25 Dec 2026; Waimers listed it at Rs. 10,499 (in stock) on 25 Dec 2026; RyuGear listed it at Rs. 10,899 (in stock) on 25 Dec 2026."
+        },
+        "visuals": {
+          "defaultColorway": "default",
+          "colorways": [
+            {
+              "name": "Default",
+              "slug": "default",
+              "color": "#888888",
+              "available": true
+            }
+          ]
+        },
+        "images": {
+          "main": "/product-placeholder.svg"
+        },
+        "personal": {
+          "owned": false,
+          "tested": false,
+          "notes": "Researched from Indian retailer listings on 25 Dec 2026; not hands-on tested. Feel, texture comfort and environment scores are placeholders pending editorial review.",
+          "pros": [
+            "Speed with tactility under pressure",
+            "Widely stocked in India"
+          ],
+          "cons": [
+            "Base material described inconsistently across retailers"
+          ]
+        },
+        "sources": [
+          {
+            "label": "NMPC India Apex Glasspad by Tekkusai product page",
+            "type": "store",
+            "url": "https://www.nmpc.in/products/apex-glasspad-by-tekkusai"
+          },
+          {
+            "label": "Waimers Tekkusai Apex Glasspad product page",
+            "type": "store",
+            "url": "https://www.waimers.in/products/tekkusai-apex-glasspad"
+          },
+          {
+            "label": "RyuGear Tekkusai Apex Glasspad product page",
+            "type": "store",
+            "url": "https://ryugear.in/products/tekkusai-apex-glasspad"
+          }
+        ],
+        "includedAccessories": [
+          "20 UWS Magic Ice Plus dot skates"
+        ]
+      }
+    },
+    {
+      "id": "hachiware-higanbana-hades",
+      "slug": "hachiware-higanbana-hades",
+      "brand": "Hachiware",
+      "name": "Higanbana Hades",
+      "status": "draft",
+      "data": {
+        "id": "hachiware-higanbana-hades",
+        "slug": "hachiware-higanbana-hades",
+        "brand": "Hachiware",
+        "name": "Higanbana Hades",
+        "series": "Hachiware x OLYMPLEX",
+        "category": "glass",
+        "surface": "glass",
+        "glassSurfaceFinish": "coated",
+        "glassSurfaceFinishNotes": "Waimers lists a medium-large grain Hyper Speed coating.",
+        "base": "silicone",
+        "softness": "hard",
+        "communityConsensus": {
+          "summary": "Hachiware x OLYMPLEX Higanbana Hades is a limited edition (1,000 numbered units) glasspad with a medium-large grain Hyper Speed coating on 1.5 mm tempered glass.",
+          "commonComparisons": [
+            "Hachiware Elisa",
+            "Dysphoria R&R"
+          ],
+          "strengths": [
+            "Hyper speed coated surface",
+            "Numbered limited edition"
+          ],
+          "weaknesses": [
+            "Limited availability",
+            "No independent feel testing recorded yet"
+          ]
+        },
+        "sizes": [
+          {
+            "label": "Standard",
+            "width": 490,
+            "height": 420,
+            "unit": "mm"
+          }
+        ],
+        "feel": {
+          "speed": 5,
+          "control": 5,
+          "stoppingPower": 5,
+          "staticFriction": 5,
+          "dynamicFriction": 5,
+          "microAdjustments": 5,
+          "ratingConfidence": "estimated"
+        },
+        "environment": {
+          "humidityResistance": 5,
+          "sweatResistance": 5,
+          "dustHairResistance": 5,
+          "washable": true,
+          "notes": "Neutral placeholder scores; not measured."
+        },
+        "texture": {
+          "feel": "textured",
+          "skinComfort": 5,
+          "sleeveFriendly": true,
+          "noiseLevel": "medium"
+        },
+        "recommendedFor": {
+          "games": [
+            "general-fps"
+          ],
+          "aimStyles": [
+            "hybrid"
+          ],
+          "sensitivity": [
+            "medium"
+          ]
+        },
+        "avoidIf": [],
+        "price": {
+          "inr": 10499
+        },
+        "availability": {
+          "global": true,
+          "india": "available",
+          "stores": [
+            "Waimers"
+          ],
+          "notes": "Waimers listed it at Rs. 10,499 (in stock) on 25 Dec 2026."
+        },
+        "visuals": {
+          "defaultColorway": "default",
+          "colorways": [
+            {
+              "name": "Default",
+              "slug": "default",
+              "color": "#888888",
+              "available": true
+            }
+          ]
+        },
+        "images": {
+          "main": "/product-placeholder.svg"
+        },
+        "personal": {
+          "owned": false,
+          "tested": false,
+          "notes": "Researched from Indian retailer listings on 25 Dec 2026; not hands-on tested. Feel, texture comfort and environment scores are placeholders pending editorial review.",
+          "pros": [
+            "Fast textured coating"
+          ],
+          "cons": [
+            "Limited edition may sell out"
+          ]
+        },
+        "sources": [
+          {
+            "label": "Waimers Hachiware x OLYMPLEX Higanbana Hades product page",
+            "type": "store",
+            "url": "https://www.waimers.in/products/hachiware-olymplex-higanbana-hades-limited-edition-glasspad"
+          }
+        ]
+      }
+    },
+    {
+      "id": "talongames-ultrapad-s3-mayo",
+      "slug": "talongames-ultrapad-s3-mayo",
+      "brand": "TALONGAMES",
+      "name": "ULTRAPAD S3 MAYO",
+      "status": "draft",
+      "data": {
+        "id": "talongames-ultrapad-s3-mayo",
+        "slug": "talongames-ultrapad-s3-mayo",
+        "brand": "TALONGAMES",
+        "name": "ULTRAPAD S3 MAYO",
+        "series": "ULTRAPAD S3",
+        "category": "glass",
+        "surface": "glass",
+        "glassSurfaceFinish": "coated",
+        "glassSurfaceFinishNotes": "FeatherGlide nano coating.",
+        "base": "silicone",
+        "softness": "hard",
+        "communityConsensus": {
+          "summary": "TALONGAMES ULTRAPAD S3 MAYO is a speed glass pad on 1.5 mm AGC tempered glass with a coarse, sand-textured FeatherGlide nano-coated surface and a full-coverage silicone base.",
+          "commonComparisons": [
+            "TALONGAMES S4 Zero Day",
+            "Dysphoria R&R"
+          ],
+          "strengths": [
+            "Textured speed surface with feedback",
+            "Full-coverage silicone base",
+            "Two skate types included"
+          ],
+          "weaknesses": [
+            "No independent feel testing recorded yet"
+          ]
+        },
+        "sizes": [
+          {
+            "label": "XL",
+            "width": 490,
+            "height": 420,
+            "unit": "mm"
+          }
+        ],
+        "feel": {
+          "speed": 5,
+          "control": 5,
+          "stoppingPower": 5,
+          "staticFriction": 5,
+          "dynamicFriction": 5,
+          "microAdjustments": 5,
+          "ratingConfidence": "estimated"
+        },
+        "environment": {
+          "humidityResistance": 5,
+          "sweatResistance": 5,
+          "dustHairResistance": 5,
+          "washable": true,
+          "notes": "Neutral placeholder scores; not measured."
+        },
+        "texture": {
+          "feel": "textured",
+          "skinComfort": 5,
+          "sleeveFriendly": true,
+          "noiseLevel": "medium"
+        },
+        "recommendedFor": {
+          "games": [
+            "general-fps"
+          ],
+          "aimStyles": [
+            "hybrid"
+          ],
+          "sensitivity": [
+            "medium"
+          ]
+        },
+        "avoidIf": [],
+        "price": {
+          "inr": 10899
+        },
+        "availability": {
+          "global": true,
+          "india": "available",
+          "stores": [
+            "RyuGear"
+          ],
+          "notes": "RyuGear listed it at Rs. 10,899 (in stock) on 25 Dec 2026."
+        },
+        "visuals": {
+          "defaultColorway": "default",
+          "colorways": [
+            {
+              "name": "Default",
+              "slug": "default",
+              "color": "#888888",
+              "available": true
+            }
+          ]
+        },
+        "images": {
+          "main": "/product-placeholder.svg"
+        },
+        "personal": {
+          "owned": false,
+          "tested": false,
+          "notes": "Researched from Indian retailer listings on 25 Dec 2026; not hands-on tested. Feel, texture comfort and environment scores are placeholders pending editorial review.",
+          "pros": [
+            "Fast glide with tactile feedback"
+          ],
+          "cons": [
+            "Coarse texture may feel rough on skin"
+          ]
+        },
+        "sources": [
+          {
+            "label": "RyuGear TALONGAMES ULTRAPAD S3 MAYO product page",
+            "type": "store",
+            "url": "https://ryugear.in/products/talongames-ultrapad-s3-mayo-glass-mouse-pad"
+          }
+        ],
+        "includedAccessories": [
+          "Iwa (Control) skates",
+          "Kumo (Speed) skates"
+        ]
+      }
+    },
+    {
+      "id": "talongames-s4-zero-day",
+      "slug": "talongames-s4-zero-day",
+      "brand": "TALONGAMES",
+      "name": "S4 Zero Day",
+      "status": "draft",
+      "data": {
+        "id": "talongames-s4-zero-day",
+        "slug": "talongames-s4-zero-day",
+        "brand": "TALONGAMES",
+        "name": "S4 Zero Day",
+        "series": "ULTRAPAD-S",
+        "category": "glass",
+        "surface": "glass",
+        "glassSurfaceFinish": "coated",
+        "glassSurfaceFinishNotes": "FeatherGlide lightweight coating, designed to withstand alcohol-wipe cleaning.",
+        "base": "silicone",
+        "softness": "hard",
+        "communityConsensus": {
+          "summary": "TALONGAMES S4 Zero Day is an ultra-thin glass pad with 1.0 mm Japanese AGC glass and about 2.0 mm overall thickness, using a finely textured FeatherGlide coating for fast, smooth glide with controlled feedback.",
+          "commonComparisons": [
+            "TALONGAMES ULTRAPAD S3 MAYO",
+            "GLSSWRKS Zofia"
+          ],
+          "strengths": [
+            "Very thin profile",
+            "Coating tolerates alcohol-wipe cleaning",
+            "Fast with controlled feedback"
+          ],
+          "weaknesses": [
+            "No independent feel testing recorded yet"
+          ]
+        },
+        "sizes": [
+          {
+            "label": "Standard",
+            "width": 490,
+            "height": 420,
+            "thickness": 2.0,
+            "unit": "mm"
+          }
+        ],
+        "feel": {
+          "speed": 5,
+          "control": 5,
+          "stoppingPower": 5,
+          "staticFriction": 5,
+          "dynamicFriction": 5,
+          "microAdjustments": 5,
+          "ratingConfidence": "estimated"
+        },
+        "environment": {
+          "humidityResistance": 5,
+          "sweatResistance": 5,
+          "dustHairResistance": 5,
+          "washable": true,
+          "notes": "Neutral placeholder scores; not measured."
+        },
+        "texture": {
+          "feel": "slightly-textured",
+          "skinComfort": 5,
+          "sleeveFriendly": true,
+          "noiseLevel": "medium"
+        },
+        "recommendedFor": {
+          "games": [
+            "general-fps"
+          ],
+          "aimStyles": [
+            "hybrid"
+          ],
+          "sensitivity": [
+            "medium"
+          ]
+        },
+        "avoidIf": [],
+        "price": {
+          "inr": 10999
+        },
+        "availability": {
+          "global": true,
+          "india": "available",
+          "stores": [
+            "RyuGear"
+          ],
+          "notes": "RyuGear listed it at Rs. 10,999 (in stock) on 25 Dec 2026."
+        },
+        "visuals": {
+          "defaultColorway": "default",
+          "colorways": [
+            {
+              "name": "Default",
+              "slug": "default",
+              "color": "#888888",
+              "available": true
+            }
+          ]
+        },
+        "images": {
+          "main": "/product-placeholder.svg"
+        },
+        "personal": {
+          "owned": false,
+          "tested": false,
+          "notes": "Researched from Indian retailer listings on 25 Dec 2026; not hands-on tested. Feel, texture comfort and environment scores are placeholders pending editorial review.",
+          "pros": [
+            "Low edge transition",
+            "Fast, smooth, controlled"
+          ],
+          "cons": [
+            "Feel ratings not yet tested"
+          ]
+        },
+        "sources": [
+          {
+            "label": "RyuGear TALONGAMES S4 ZERO DAY product page",
+            "type": "store",
+            "url": "https://ryugear.in/products/talongames-s4-zero-day-glass-mousepad"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dysphoria-aria",
+      "slug": "dysphoria-aria",
+      "brand": "Dysphoria",
+      "name": "Aria",
+      "status": "draft",
+      "data": {
+        "id": "dysphoria-aria",
+        "slug": "dysphoria-aria",
+        "brand": "Dysphoria",
+        "name": "Aria",
+        "series": "Glasspad",
+        "category": "glass",
+        "surface": "glass",
+        "glassSurfaceFinish": "coated",
+        "glassSurfaceFinishNotes": "Waimers lists 1.5 mm glass with a coated speed surface.",
+        "base": "silicone",
+        "softness": "hard",
+        "communityConsensus": {
+          "summary": "Dysphoria Aria is described by the retailer as the smooth one: a coated speed surface with minimal texture for the least resistance.",
+          "commonComparisons": [
+            "Dysphoria Rin",
+            "Dysphoria Maki",
+            "Dysphoria R&R"
+          ],
+          "strengths": [
+            "Smooth low-resistance surface",
+            "Manta Ray dots included"
+          ],
+          "weaknesses": [
+            "Overall thickness not stated",
+            "No independent feel testing recorded yet"
+          ]
+        },
+        "sizes": [
+          {
+            "label": "Standard",
+            "width": 490,
+            "height": 420,
+            "unit": "mm"
+          }
+        ],
+        "feel": {
+          "speed": 5,
+          "control": 5,
+          "stoppingPower": 5,
+          "staticFriction": 5,
+          "dynamicFriction": 5,
+          "microAdjustments": 5,
+          "ratingConfidence": "estimated"
+        },
+        "environment": {
+          "humidityResistance": 5,
+          "sweatResistance": 5,
+          "dustHairResistance": 5,
+          "washable": true,
+          "notes": "Neutral placeholder scores; not measured."
+        },
+        "texture": {
+          "feel": "smooth",
+          "skinComfort": 5,
+          "sleeveFriendly": true,
+          "noiseLevel": "medium"
+        },
+        "recommendedFor": {
+          "games": [
+            "general-fps"
+          ],
+          "aimStyles": [
+            "hybrid"
+          ],
+          "sensitivity": [
+            "medium"
+          ]
+        },
+        "avoidIf": [],
+        "price": {
+          "inr": 11499
+        },
+        "availability": {
+          "global": true,
+          "india": "available",
+          "stores": [
+            "Waimers"
+          ],
+          "notes": "Waimers listed it at Rs. 11,499 (in stock) on 25 Dec 2026."
+        },
+        "visuals": {
+          "defaultColorway": "default",
+          "colorways": [
+            {
+              "name": "Default",
+              "slug": "default",
+              "color": "#888888",
+              "available": true
+            }
+          ]
+        },
+        "images": {
+          "main": "/product-placeholder.svg"
+        },
+        "personal": {
+          "owned": false,
+          "tested": false,
+          "notes": "Researched from Indian retailer listings on 25 Dec 2026; not hands-on tested. Feel, texture comfort and environment scores are placeholders pending editorial review.",
+          "pros": [
+            "Smooth, minimal texture"
+          ],
+          "cons": [
+            "Low stopping power typical of smooth speed glass"
+          ]
+        },
+        "sources": [
+          {
+            "label": "Waimers DYSPHORIA ARIA Glasspad product page",
+            "type": "store",
+            "url": "https://www.waimers.in/products/dysphoria-aria-glasspad"
+          }
+        ],
+        "includedAccessories": [
+          "Manta Ray dot skates",
+          "Cleaning cloth",
+          "Laser card",
+          "Scented sachet",
+          "Badge"
+        ]
+      }
+    },
+    {
+      "id": "dysphoria-r-r",
+      "slug": "dysphoria-r-r",
+      "brand": "Dysphoria",
+      "name": "R&R",
+      "status": "draft",
+      "data": {
+        "id": "dysphoria-r-r",
+        "slug": "dysphoria-r-r",
+        "brand": "Dysphoria",
+        "name": "R&R",
+        "series": "Glasspad (Limited Edition)",
+        "category": "glass",
+        "surface": "glass",
+        "glassSurfaceFinish": "coated",
+        "glassSurfaceFinishNotes": "Waimers lists 1.5 mm glass, coated ultra-speed, textured.",
+        "base": "silicone",
+        "softness": "hard",
+        "communityConsensus": {
+          "summary": "Dysphoria R&R is described by the retailer as the fastest pad Dysphoria makes, with a pronounced surface texture and the lowest friction in the range, in a numbered limited edition.",
+          "commonComparisons": [
+            "Dysphoria Rin",
+            "Dysphoria Aria"
+          ],
+          "strengths": [
+            "Fastest Dysphoria surface per retailer",
+            "Large 500 x 450 mm"
+          ],
+          "weaknesses": [
+            "Limited edition",
+            "No independent feel testing recorded yet"
+          ]
+        },
+        "sizes": [
+          {
+            "label": "Standard",
+            "width": 500,
+            "height": 450,
+            "unit": "mm"
+          }
+        ],
+        "feel": {
+          "speed": 5,
+          "control": 5,
+          "stoppingPower": 5,
+          "staticFriction": 5,
+          "dynamicFriction": 5,
+          "microAdjustments": 5,
+          "ratingConfidence": "estimated"
+        },
+        "environment": {
+          "humidityResistance": 5,
+          "sweatResistance": 5,
+          "dustHairResistance": 5,
+          "washable": true,
+          "notes": "Neutral placeholder scores; not measured."
+        },
+        "texture": {
+          "feel": "textured",
+          "skinComfort": 5,
+          "sleeveFriendly": true,
+          "noiseLevel": "medium"
+        },
+        "recommendedFor": {
+          "games": [
+            "general-fps"
+          ],
+          "aimStyles": [
+            "hybrid"
+          ],
+          "sensitivity": [
+            "medium"
+          ]
+        },
+        "avoidIf": [],
+        "price": {
+          "inr": 11499
+        },
+        "availability": {
+          "global": true,
+          "india": "available",
+          "stores": [
+            "Waimers"
+          ],
+          "notes": "Waimers listed it at Rs. 11,499 (in stock) on 25 Dec 2026."
+        },
+        "visuals": {
+          "defaultColorway": "default",
+          "colorways": [
+            {
+              "name": "Default",
+              "slug": "default",
+              "color": "#888888",
+              "available": true
+            }
+          ]
+        },
+        "images": {
+          "main": "/product-placeholder.svg"
+        },
+        "personal": {
+          "owned": false,
+          "tested": false,
+          "notes": "Researched from Indian retailer listings on 25 Dec 2026; not hands-on tested. Feel, texture comfort and environment scores are placeholders pending editorial review.",
+          "pros": [
+            "Very low friction",
+            "Textured feedback"
+          ],
+          "cons": [
+            "Limited edition"
+          ]
+        },
+        "sources": [
+          {
+            "label": "Waimers DYSPHORIA R&R Glasspad product page",
+            "type": "store",
+            "url": "https://www.waimers.in/products/dysphoria-r-r-glasspad"
+          }
+        ],
+        "includedAccessories": [
+          "Jellyfish dot skates",
+          "Cleaning cloth",
+          "Numbered metal card",
+          "Scented sachet",
+          "Badge"
+        ]
+      }
+    },
+    {
+      "id": "glsswrks-zofia",
+      "slug": "glsswrks-zofia",
+      "brand": "GLSSWRKS",
+      "name": "Zofia",
+      "status": "draft",
+      "data": {
+        "id": "glsswrks-zofia",
+        "slug": "glsswrks-zofia",
+        "brand": "GLSSWRKS",
+        "name": "Zofia",
+        "series": "Glasspad",
+        "category": "glass",
+        "surface": "glass",
+        "glassSurfaceFinish": "coated",
+        "glassSurfaceFinishNotes": "NMPC describes an ion-assisted deposition coating that keeps friction consistent.",
+        "base": "silicone",
+        "softness": "hard",
+        "communityConsensus": {
+          "summary": "GLSSWRKS Zofia is a limited, individually numbered glasspad using Polarity's glass and coating, tuned towards smoother control with strong stopping power that responds to grip pressure.",
+          "commonComparisons": [
+            "GLSSWRKS Polarity",
+            "ATK Crimson"
+          ],
+          "strengths": [
+            "Control-leaning glass",
+            "Large 525 x 450 mm",
+            "Thin 2.25 mm profile"
+          ],
+          "weaknesses": [
+            "Limited edition",
+            "No independent feel testing recorded yet"
+          ]
+        },
+        "sizes": [
+          {
+            "label": "Standard",
+            "width": 525,
+            "height": 450,
+            "thickness": 2.25,
+            "unit": "mm"
+          }
+        ],
+        "feel": {
+          "speed": 5,
+          "control": 5,
+          "stoppingPower": 5,
+          "staticFriction": 5,
+          "dynamicFriction": 5,
+          "microAdjustments": 5,
+          "ratingConfidence": "estimated"
+        },
+        "environment": {
+          "humidityResistance": 5,
+          "sweatResistance": 5,
+          "dustHairResistance": 5,
+          "washable": true,
+          "notes": "Neutral placeholder scores; not measured."
+        },
+        "texture": {
+          "feel": "smooth",
+          "skinComfort": 5,
+          "sleeveFriendly": true,
+          "noiseLevel": "medium"
+        },
+        "recommendedFor": {
+          "games": [
+            "general-fps"
+          ],
+          "aimStyles": [
+            "hybrid"
+          ],
+          "sensitivity": [
+            "medium"
+          ]
+        },
+        "avoidIf": [],
+        "price": {
+          "inr": 11499
+        },
+        "availability": {
+          "global": true,
+          "india": "available",
+          "stores": [
+            "NMPC India"
+          ],
+          "notes": "NMPC India listed it at Rs. 11,499 (in stock) on 25 Dec 2026."
+        },
+        "visuals": {
+          "defaultColorway": "default",
+          "colorways": [
+            {
+              "name": "Default",
+              "slug": "default",
+              "color": "#888888",
+              "available": true
+            }
+          ]
+        },
+        "images": {
+          "main": "/product-placeholder.svg"
+        },
+        "personal": {
+          "owned": false,
+          "tested": false,
+          "notes": "Researched from Indian retailer listings on 25 Dec 2026; not hands-on tested. Feel, texture comfort and environment scores are placeholders pending editorial review.",
+          "pros": [
+            "Controlled glide with strong stopping power",
+            "Edgeless design"
+          ],
+          "cons": [
+            "Premium price"
+          ]
+        },
+        "sources": [
+          {
+            "label": "NMPC India Zofia Glasspads by GLSSWRKS product page",
+            "type": "store",
+            "url": "https://www.nmpc.in/products/zofia-glasspads-by-glsswrks"
+          }
+        ],
+        "includedAccessories": [
+          "20 universal GLSSWRKS mouse skates"
+        ]
+      }
+    },
+    {
+      "id": "corsair-mm-glass-large",
+      "slug": "corsair-mm-glass-large",
+      "brand": "Corsair",
+      "name": "MM Glass Large",
+      "status": "draft",
+      "data": {
+        "id": "corsair-mm-glass-large",
+        "slug": "corsair-mm-glass-large",
+        "brand": "Corsair",
+        "name": "MM Glass Large",
+        "series": "MM Glass",
+        "category": "glass",
+        "surface": "glass",
+        "glassSurfaceFinish": "coated",
+        "glassSurfaceFinishNotes": "Corsair describes a precision matte treatment and sound dampening coating with 0.2 micron micro-etching.",
+        "base": "polyurethane",
+        "softness": "hard",
+        "communityConsensus": {
+          "summary": "Corsair MM Glass Large is a matte-treated, micro-etched glass pad with a sound dampening coating and a hex-patterned anti-slip polyurethane base.",
+          "commonComparisons": [
+            "ASUS ROG Moonstone Ace L",
+            "Razer Atlas"
+          ],
+          "strengths": [
+            "Mainstream brand",
+            "Quiet",
+            "Stable polyurethane base"
+          ],
+          "weaknesses": [
+            "No independent feel testing recorded yet"
+          ]
+        },
+        "sizes": [
+          {
+            "label": "Large",
+            "width": 500,
+            "height": 400,
+            "thickness": 3,
+            "unit": "mm"
+          }
+        ],
+        "feel": {
+          "speed": 5,
+          "control": 5,
+          "stoppingPower": 5,
+          "staticFriction": 5,
+          "dynamicFriction": 5,
+          "microAdjustments": 5,
+          "ratingConfidence": "estimated"
+        },
+        "environment": {
+          "humidityResistance": 5,
+          "sweatResistance": 5,
+          "dustHairResistance": 5,
+          "washable": true,
+          "notes": "Neutral placeholder scores; not measured."
+        },
+        "texture": {
+          "feel": "smooth",
+          "skinComfort": 5,
+          "sleeveFriendly": true,
+          "noiseLevel": "quiet"
+        },
+        "recommendedFor": {
+          "games": [
+            "general-fps"
+          ],
+          "aimStyles": [
+            "hybrid"
+          ],
+          "sensitivity": [
+            "medium"
+          ]
+        },
+        "avoidIf": [],
+        "price": {
+          "inr": 11948
+        },
+        "availability": {
+          "global": true,
+          "india": "available",
+          "stores": [
+            "Amazon India"
+          ],
+          "notes": "Amazon India listed it at Rs. 11,948 (in stock) on 25 Dec 2026."
+        },
+        "visuals": {
+          "defaultColorway": "default",
+          "colorways": [
+            {
+              "name": "Default",
+              "slug": "default",
+              "color": "#888888",
+              "available": true
+            }
+          ]
+        },
+        "images": {
+          "main": "/product-placeholder.svg"
+        },
+        "personal": {
+          "owned": false,
+          "tested": false,
+          "notes": "Researched from Indian retailer listings on 25 Dec 2026; not hands-on tested. Feel, texture comfort and environment scores are placeholders pending editorial review.",
+          "pros": [
+            "Smooth matte surface",
+            "Sound dampening"
+          ],
+          "cons": [
+            "Feel ratings not yet tested"
+          ]
+        },
+        "sources": [
+          {
+            "label": "Amazon India Corsair MM Glass Precision Gaming Mouse Pad listing",
+            "type": "store",
+            "url": "https://www.amazon.in/dp/B0GNSCTQL3"
+          },
+          {
+            "label": "Corsair MM Glass overview and specifications",
+            "type": "official",
+            "url": "https://www.corsair.com/us/en/explorer/gamer/mouse-pads/corsair-mm-glass-everything-you-need-to-know/"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kyomi-jane",
+      "slug": "kyomi-jane",
+      "brand": "Kyomi",
+      "name": "Jane",
+      "status": "draft",
+      "data": {
+        "id": "kyomi-jane",
+        "slug": "kyomi-jane",
+        "brand": "Kyomi",
+        "name": "Jane",
+        "series": "Glasspad",
+        "category": "glass",
+        "surface": "glass",
+        "glassSurfaceFinish": "coated",
+        "glassSurfaceFinishNotes": "Waimers lists Coating: Coated.",
+        "base": "silicone",
+        "softness": "hard",
+        "communityConsensus": {
+          "summary": "Kyomi Jane is a coated ultra-speed glasspad built with Kyomi's Particle Isolation etching process, aiming for high speed while keeping texture, stopping power and minimal push-in. Retailer describes the texture as highly textured.",
+          "commonComparisons": [
+            "Dysphoria R&R",
+            "Kyomi Yuyo"
+          ],
+          "strengths": [
+            "High speed with claimed stopping power",
+            "3rd gen edgeless design"
+          ],
+          "weaknesses": [
+            "Highly textured surface may feel rough",
+            "No independent feel testing recorded yet"
+          ]
+        },
+        "sizes": [
+          {
+            "label": "Standard",
+            "width": 490,
+            "height": 420,
+            "thickness": 2.2,
+            "unit": "mm"
+          }
+        ],
+        "feel": {
+          "speed": 5,
+          "control": 5,
+          "stoppingPower": 5,
+          "staticFriction": 5,
+          "dynamicFriction": 5,
+          "microAdjustments": 5,
+          "ratingConfidence": "estimated"
+        },
+        "environment": {
+          "humidityResistance": 5,
+          "sweatResistance": 5,
+          "dustHairResistance": 5,
+          "washable": true,
+          "notes": "Neutral placeholder scores; not measured."
+        },
+        "texture": {
+          "feel": "rough",
+          "skinComfort": 5,
+          "sleeveFriendly": true,
+          "noiseLevel": "medium"
+        },
+        "recommendedFor": {
+          "games": [
+            "general-fps"
+          ],
+          "aimStyles": [
+            "hybrid"
+          ],
+          "sensitivity": [
+            "medium"
+          ]
+        },
+        "avoidIf": [],
+        "price": {
+          "inr": 11999
+        },
+        "availability": {
+          "global": true,
+          "india": "available",
+          "stores": [
+            "Waimers"
+          ],
+          "notes": "Waimers listed it at Rs. 11,999 (in stock) on 25 Dec 2026."
+        },
+        "visuals": {
+          "defaultColorway": "default",
+          "colorways": [
+            {
+              "name": "Default",
+              "slug": "default",
+              "color": "#888888",
+              "available": true
+            }
+          ]
+        },
+        "images": {
+          "main": "/product-placeholder.svg"
+        },
+        "personal": {
+          "owned": false,
+          "tested": false,
+          "notes": "Researched from Indian retailer listings on 25 Dec 2026; not hands-on tested. Feel, texture comfort and environment scores are placeholders pending editorial review.",
+          "pros": [
+            "Ultra speed",
+            "Consistent etching"
+          ],
+          "cons": [
+            "Highly textured"
+          ]
+        },
+        "sources": [
+          {
+            "label": "Waimers Kyomi Jane Glasspad product page",
+            "type": "store",
+            "url": "https://www.waimers.in/products/kyomi-jane-glasspad"
+          }
+        ],
+        "includedAccessories": [
+          "Microfiber cloth",
+          "Jane stainless steel card",
+          "Stickers",
+          "20 Bloom PTFE dots"
+        ]
+      }
+    },
+    {
+      "id": "yuki-aim-demon1",
+      "slug": "yuki-aim-demon1",
+      "brand": "Yuki Aim",
+      "name": "Demon1",
+      "status": "draft",
+      "data": {
+        "id": "yuki-aim-demon1",
+        "slug": "yuki-aim-demon1",
+        "brand": "Yuki Aim",
+        "name": "Demon1",
+        "series": "Yuki Aim x Demon1 Limited",
+        "category": "glass",
+        "surface": "glass",
+        "glassSurfaceFinish": "unknown",
+        "glassSurfaceFinishNotes": "Retailer describes heat-treated glass; coating status not stated.",
+        "base": "silicone",
+        "softness": "hard",
+        "communityConsensus": {
+          "summary": "Yuki Aim x Demon1 is a limited-edition heat-treated glass pad in Demon1's design with rounded edges and a purple silicone base.",
+          "commonComparisons": [
+            "Yuki Aim Monokuro"
+          ],
+          "strengths": [
+            "Limited Demon1 artwork",
+            "Yuki Aim has an authorized Indian distributor"
+          ],
+          "weaknesses": [
+            "May share the same glass platform as the existing Yuki Aim Monokuro; confirm it deserves a separate entry",
+            "No independent feel testing recorded yet"
+          ]
+        },
+        "sizes": [
+          {
+            "label": "Standard",
+            "width": 490,
+            "height": 420,
+            "thickness": 2.8,
+            "unit": "mm"
+          }
+        ],
+        "feel": {
+          "speed": 5,
+          "control": 5,
+          "stoppingPower": 5,
+          "staticFriction": 5,
+          "dynamicFriction": 5,
+          "microAdjustments": 5,
+          "ratingConfidence": "estimated"
+        },
+        "environment": {
+          "humidityResistance": 5,
+          "sweatResistance": 5,
+          "dustHairResistance": 5,
+          "washable": true,
+          "notes": "Neutral placeholder scores; not measured."
+        },
+        "texture": {
+          "feel": "smooth",
+          "skinComfort": 5,
+          "sleeveFriendly": true,
+          "noiseLevel": "quiet"
+        },
+        "recommendedFor": {
+          "games": [
+            "general-fps"
+          ],
+          "aimStyles": [
+            "hybrid"
+          ],
+          "sensitivity": [
+            "medium"
+          ]
+        },
+        "avoidIf": [],
+        "price": {
+          "inr": 11999
+        },
+        "availability": {
+          "global": true,
+          "india": "available",
+          "stores": [
+            "Waimers"
+          ],
+          "notes": "Waimers listed it at Rs. 11,999 (in stock) on 25 Dec 2026."
+        },
+        "visuals": {
+          "defaultColorway": "default",
+          "colorways": [
+            {
+              "name": "Default",
+              "slug": "default",
+              "color": "#888888",
+              "available": true
+            }
+          ]
+        },
+        "images": {
+          "main": "/product-placeholder.svg"
+        },
+        "personal": {
+          "owned": false,
+          "tested": false,
+          "notes": "Researched from Indian retailer listings on 25 Dec 2026; not hands-on tested. Feel, texture comfort and environment scores are placeholders pending editorial review.",
+          "pros": [
+            "Smooth heat-treated glass"
+          ],
+          "cons": [
+            "Limited edition"
+          ]
+        },
+        "sources": [
+          {
+            "label": "Waimers Yuki Aim x Demon1 Glass Mousepad Limited product page",
+            "type": "store",
+            "url": "https://www.waimers.in/products/yuki-aim-x-demon1-glass-mousepad-limited"
+          }
+        ],
+        "includedAccessories": [
+          "Dot skates"
+        ]
+      }
+    },
+    {
+      "id": "razer-atlas",
+      "slug": "razer-atlas",
+      "brand": "Razer",
+      "name": "Atlas",
+      "status": "draft",
+      "data": {
+        "id": "razer-atlas",
+        "slug": "razer-atlas",
+        "brand": "Razer",
+        "name": "Atlas",
+        "series": "Atlas",
+        "category": "glass",
+        "surface": "glass",
+        "glassSurfaceFinish": "coated",
+        "glassSurfaceFinishNotes": "Amazon listing says a unique protective coating is applied to the surface.",
+        "base": "rubber",
+        "softness": "hard",
+        "communityConsensus": {
+          "summary": "Razer Atlas is a tempered glass mat with a micro-etched 2 micron textured surface, a protective coating, quieter swipes and an anti-slip rubber base.",
+          "commonComparisons": [
+            "Razer Atlas Pro",
+            "ASUS ROG Moonstone Ace L"
+          ],
+          "strengths": [
+            "Mainstream brand",
+            "Quiet",
+            "Dirt and scratch resistant coating"
+          ],
+          "weaknesses": [
+            "Thicker 5 mm profile",
+            "No independent feel testing recorded yet"
+          ]
+        },
+        "sizes": [
+          {
+            "label": "Standard",
+            "width": 450,
+            "height": 400,
+            "thickness": 5,
+            "unit": "mm"
+          }
+        ],
+        "feel": {
+          "speed": 5,
+          "control": 5,
+          "stoppingPower": 5,
+          "staticFriction": 5,
+          "dynamicFriction": 5,
+          "microAdjustments": 5,
+          "ratingConfidence": "estimated"
+        },
+        "environment": {
+          "humidityResistance": 5,
+          "sweatResistance": 5,
+          "dustHairResistance": 5,
+          "washable": true,
+          "notes": "Neutral placeholder scores; not measured."
+        },
+        "texture": {
+          "feel": "smooth",
+          "skinComfort": 5,
+          "sleeveFriendly": true,
+          "noiseLevel": "quiet"
+        },
+        "recommendedFor": {
+          "games": [
+            "general-fps"
+          ],
+          "aimStyles": [
+            "hybrid"
+          ],
+          "sensitivity": [
+            "medium"
+          ]
+        },
+        "avoidIf": [],
+        "price": {
+          "inr": 12730
+        },
+        "availability": {
+          "global": true,
+          "india": "available",
+          "stores": [
+            "Amazon India"
+          ],
+          "notes": "Amazon India listed it at Rs. 12,730 (in stock) on 25 Dec 2026."
+        },
+        "visuals": {
+          "defaultColorway": "default",
+          "colorways": [
+            {
+              "name": "Default",
+              "slug": "default",
+              "color": "#888888",
+              "available": true
+            }
+          ]
+        },
+        "images": {
+          "main": "/product-placeholder.svg"
+        },
+        "personal": {
+          "owned": false,
+          "tested": false,
+          "notes": "Researched from Indian retailer listings on 25 Dec 2026; not hands-on tested. Feel, texture comfort and environment scores are placeholders pending editorial review.",
+          "pros": [
+            "Smooth, quiet glide",
+            "Durable tempered glass"
+          ],
+          "cons": [
+            "Thick compared with ultra-thin glasspads"
+          ]
+        },
+        "sources": [
+          {
+            "label": "Amazon India Razer Atlas Tempered Glass Gaming Mouse Mat listing",
+            "type": "store",
+            "url": "https://www.amazon.in/dp/B0BT1ZNDSQ"
+          },
+          {
+            "label": "Razer Atlas product page",
+            "type": "official",
+            "url": "https://www.razer.com/gaming-mouse-mats/razer-atlas"
+          }
+        ]
+      }
+    },
+    {
+      "id": "midori-sojourn",
+      "slug": "midori-sojourn",
+      "brand": "Midori",
+      "name": "Sojourn",
+      "status": "draft",
+      "data": {
+        "id": "midori-sojourn",
+        "slug": "midori-sojourn",
+        "brand": "Midori",
+        "name": "Sojourn",
+        "series": "Glasspad",
+        "category": "glass",
+        "surface": "glass",
+        "glassSurfaceFinish": "coated",
+        "glassSurfaceFinishNotes": "Waimers lists AGC-supplied glass with nano-coated surface.",
+        "base": "silicone",
+        "softness": "hard",
+        "communityConsensus": {
+          "summary": "Midori Sojourn is a serialized limited glasspad (750 pieces) on AGC glass with a nano-coated, lightly textured surface for a fast, balanced glide and a custom-molded polished silicone base.",
+          "commonComparisons": [
+            "Midori The Return",
+            "GLSSWRKS Zofia"
+          ],
+          "strengths": [
+            "Fast, balanced glide",
+            "Very thin 1.8 mm profile"
+          ],
+          "weaknesses": [
+            "Limited run",
+            "No independent feel testing recorded yet"
+          ]
+        },
+        "sizes": [
+          {
+            "label": "Standard",
+            "width": 490,
+            "height": 420,
+            "thickness": 1.8,
+            "unit": "mm"
+          }
+        ],
+        "feel": {
+          "speed": 5,
+          "control": 5,
+          "stoppingPower": 5,
+          "staticFriction": 5,
+          "dynamicFriction": 5,
+          "microAdjustments": 5,
+          "ratingConfidence": "estimated"
+        },
+        "environment": {
+          "humidityResistance": 5,
+          "sweatResistance": 5,
+          "dustHairResistance": 5,
+          "washable": true,
+          "notes": "Neutral placeholder scores; not measured."
+        },
+        "texture": {
+          "feel": "slightly-textured",
+          "skinComfort": 5,
+          "sleeveFriendly": true,
+          "noiseLevel": "medium"
+        },
+        "recommendedFor": {
+          "games": [
+            "general-fps"
+          ],
+          "aimStyles": [
+            "hybrid"
+          ],
+          "sensitivity": [
+            "medium"
+          ]
+        },
+        "avoidIf": [],
+        "price": {
+          "inr": 13499
+        },
+        "availability": {
+          "global": true,
+          "india": "available",
+          "stores": [
+            "Waimers"
+          ],
+          "notes": "Waimers listed it at Rs. 13,499 (in stock) on 25 Dec 2026."
+        },
+        "visuals": {
+          "defaultColorway": "default",
+          "colorways": [
+            {
+              "name": "Default",
+              "slug": "default",
+              "color": "#888888",
+              "available": true
+            }
+          ]
+        },
+        "images": {
+          "main": "/product-placeholder.svg"
+        },
+        "personal": {
+          "owned": false,
+          "tested": false,
+          "notes": "Researched from Indian retailer listings on 25 Dec 2026; not hands-on tested. Feel, texture comfort and environment scores are placeholders pending editorial review.",
+          "pros": [
+            "Balanced speed",
+            "Premium accessories"
+          ],
+          "cons": [
+            "Premium price"
+          ]
+        },
+        "sources": [
+          {
+            "label": "Waimers Midori Sojourn Glasspad product page",
+            "type": "store",
+            "url": "https://www.waimers.in/products/midori-sojourn-glasspad"
+          }
+        ],
+        "includedAccessories": [
+          "ESPTIGER YanZi Q mouse skates",
+          "350 x 350 mm cleaning cloth"
+        ]
+      }
+    },
+    {
+      "id": "razer-atlas-pro",
+      "slug": "razer-atlas-pro",
+      "brand": "Razer",
+      "name": "Atlas Pro",
+      "status": "draft",
+      "data": {
+        "id": "razer-atlas-pro",
+        "slug": "razer-atlas-pro",
+        "brand": "Razer",
+        "name": "Atlas Pro",
+        "series": "Atlas",
+        "category": "glass",
+        "surface": "glass",
+        "glassSurfaceFinish": "unknown",
+        "glassSurfaceFinishNotes": "Razer describes an ultra-smooth low-friction tempered glass surface; coating status not confirmed.",
+        "base": "rubber",
+        "softness": "hard",
+        "communityConsensus": {
+          "summary": "Razer Atlas Pro is an ultra-thin glass mat, 1.9 mm total (1.1 mm glass + 0.8 mm base), with a low-friction surface and an anti-slip rubber base.",
+          "commonComparisons": [
+            "Razer Atlas",
+            "Wallhack SP-005"
+          ],
+          "strengths": [
+            "Ultra-thin profile",
+            "Large 500 x 480 mm"
+          ],
+          "weaknesses": [
+            "Premium price",
+            "No independent feel testing recorded yet"
+          ]
+        },
+        "sizes": [
+          {
+            "label": "Standard",
+            "width": 500,
+            "height": 480,
+            "thickness": 1.9,
+            "unit": "mm"
+          }
+        ],
+        "feel": {
+          "speed": 5,
+          "control": 5,
+          "stoppingPower": 5,
+          "staticFriction": 5,
+          "dynamicFriction": 5,
+          "microAdjustments": 5,
+          "ratingConfidence": "estimated"
+        },
+        "environment": {
+          "humidityResistance": 5,
+          "sweatResistance": 5,
+          "dustHairResistance": 5,
+          "washable": true,
+          "notes": "Neutral placeholder scores; not measured."
+        },
+        "texture": {
+          "feel": "smooth",
+          "skinComfort": 5,
+          "sleeveFriendly": true,
+          "noiseLevel": "quiet"
+        },
+        "recommendedFor": {
+          "games": [
+            "general-fps"
+          ],
+          "aimStyles": [
+            "hybrid"
+          ],
+          "sensitivity": [
+            "medium"
+          ]
+        },
+        "avoidIf": [],
+        "price": {
+          "inr": 14388
+        },
+        "availability": {
+          "global": true,
+          "india": "available",
+          "stores": [
+            "Amazon India"
+          ],
+          "notes": "Amazon India listed it at Rs. 14,388 (in stock) on 25 Dec 2026."
+        },
+        "visuals": {
+          "defaultColorway": "default",
+          "colorways": [
+            {
+              "name": "Default",
+              "slug": "default",
+              "color": "#888888",
+              "available": true
+            }
+          ]
+        },
+        "images": {
+          "main": "/product-placeholder.svg"
+        },
+        "personal": {
+          "owned": false,
+          "tested": false,
+          "notes": "Researched from Indian retailer listings on 25 Dec 2026; not hands-on tested. Feel, texture comfort and environment scores are placeholders pending editorial review.",
+          "pros": [
+            "Thin, low wrist lift",
+            "Low friction"
+          ],
+          "cons": [
+            "Expensive"
+          ]
+        },
+        "sources": [
+          {
+            "label": "Amazon India Razer Atlas Pro Tempered Glass Gaming Mouse Mat listing",
+            "type": "store",
+            "url": "https://www.amazon.in/dp/B0GVQJ366M"
+          },
+          {
+            "label": "Razer Atlas Pro product page",
+            "type": "official",
+            "url": "https://www.razer.com/gaming-mouse-mats/razer-atlas-pro"
+          }
+        ]
+      }
+    },
+    {
+      "id": "statice-mizuki",
+      "slug": "statice-mizuki",
+      "brand": "Statice",
+      "name": "Mizuki",
+      "status": "draft",
+      "data": {
+        "id": "statice-mizuki",
+        "slug": "statice-mizuki",
+        "brand": "Statice",
+        "name": "Mizuki",
+        "series": "Limited Edition Glasspad",
+        "category": "glass",
+        "surface": "glass",
+        "glassSurfaceFinish": "coated",
+        "glassSurfaceFinishNotes": "CtrlShiftStore lists 'Improved durability coating' on etched glass.",
+        "base": "unknown",
+        "softness": "hard",
+        "communityConsensus": {
+          "summary": "Statice Mizuki is a limited edition etched glass pad with a high-speed, low-friction surface and an improved durability coating, bundled with a sleeve, skates and a leather briefcase.",
+          "commonComparisons": [
+            "Statice Seraph",
+            "Midori Sojourn"
+          ],
+          "strengths": [
+            "High-speed low-friction etched surface",
+            "Premium bundle"
+          ],
+          "weaknesses": [
+            "Highest price in this set",
+            "Base material not stated"
+          ]
+        },
+        "sizes": [
+          {
+            "label": "Standard",
+            "width": 500,
+            "height": 450,
+            "thickness": 2.2,
+            "unit": "mm"
+          }
+        ],
+        "feel": {
+          "speed": 5,
+          "control": 5,
+          "stoppingPower": 5,
+          "staticFriction": 5,
+          "dynamicFriction": 5,
+          "microAdjustments": 5,
+          "ratingConfidence": "estimated"
+        },
+        "environment": {
+          "humidityResistance": 5,
+          "sweatResistance": 5,
+          "dustHairResistance": 5,
+          "washable": true,
+          "notes": "Neutral placeholder scores; not measured."
+        },
+        "texture": {
+          "feel": "smooth",
+          "skinComfort": 5,
+          "sleeveFriendly": true,
+          "noiseLevel": "medium"
+        },
+        "recommendedFor": {
+          "games": [
+            "general-fps"
+          ],
+          "aimStyles": [
+            "hybrid"
+          ],
+          "sensitivity": [
+            "medium"
+          ]
+        },
+        "avoidIf": [],
+        "price": {
+          "inr": 15099
+        },
+        "availability": {
+          "global": true,
+          "india": "available",
+          "stores": [
+            "CtrlShiftStore"
+          ],
+          "notes": "CtrlShiftStore listed it at Rs. 15,099 (in stock) on 25 Dec 2026."
+        },
+        "visuals": {
+          "defaultColorway": "default",
+          "colorways": [
+            {
+              "name": "Default",
+              "slug": "default",
+              "color": "#888888",
+              "available": true
+            }
+          ]
+        },
+        "images": {
+          "main": "/product-placeholder.svg"
+        },
+        "personal": {
+          "owned": false,
+          "tested": false,
+          "notes": "Researched from Indian retailer listings on 25 Dec 2026; not hands-on tested. Feel, texture comfort and environment scores are placeholders pending editorial review.",
+          "pros": [
+            "Fast etched surface",
+            "Accessories"
+          ],
+          "cons": [
+            "Expensive"
+          ]
+        },
+        "sources": [
+          {
+            "label": "CtrlShiftStore Statice Mizuki Limited Edition Glasspad product page",
+            "type": "store",
+            "url": "https://ctrlshiftstore.com/products/mizuki-limited-edition-glasspad"
+          }
+        ],
+        "includedAccessories": [
+          "MIDORI B4M v2 sleeve",
+          "DYSPHORIA Booby Dots skates",
+          "Leather briefcase carrying case"
+        ]
+      }
+    }
+  ],
+  "affiliateOffers": [
+    {
+      "productType": "mousepad",
+      "productSlug": "tekkusai-kohaku",
+      "region": "IN",
+      "storeName": "NMPC India",
+      "affiliateUrl": "https://www.nmpc.in/products/kohaku-by-tekkusai",
+      "couponCode": null,
+      "priceAmount": 5999,
+      "currency": "INR",
+      "priority": 100,
+      "isActive": true
+    },
+    {
+      "productType": "mousepad",
+      "productSlug": "abyssgaming-veil",
+      "region": "IN",
+      "storeName": "Waimers",
+      "affiliateUrl": "https://www.waimers.in/products/abyss-gaming-veil-glasspad",
+      "couponCode": null,
+      "priceAmount": 7499,
+      "currency": "INR",
+      "priority": 100,
+      "isActive": true
+    },
+    {
+      "productType": "mousepad",
+      "productSlug": "atk-riffle",
+      "region": "IN",
+      "storeName": "NMPC India",
+      "affiliateUrl": "https://www.nmpc.in/products/atk-riffle-esports-glass-mouse-pad",
+      "couponCode": null,
+      "priceAmount": 8899,
+      "currency": "INR",
+      "priority": 100,
+      "isActive": true
+    },
+    {
+      "productType": "mousepad",
+      "productSlug": "hachiware-elisa",
+      "region": "IN",
+      "storeName": "Waimers",
+      "affiliateUrl": "https://www.waimers.in/products/hachiware-elisa-glasspad",
+      "couponCode": null,
+      "priceAmount": 8999,
+      "currency": "INR",
+      "priority": 100,
+      "isActive": true
+    },
+    {
+      "productType": "mousepad",
+      "productSlug": "pulsar-superglide-3-type-s",
+      "region": "IN",
+      "storeName": "Waimers",
+      "affiliateUrl": "https://www.waimers.in/products/superglide-glass-mousepad-v2",
+      "couponCode": null,
+      "priceAmount": 9199,
+      "currency": "INR",
+      "priority": 100,
+      "isActive": true
+    },
+    {
+      "productType": "mousepad",
+      "productSlug": "asus-rog-moonstone-ace-l",
+      "region": "IN",
+      "storeName": "EliteHubs",
+      "affiliateUrl": "https://elitehubs.com/products/asus-rog-moonstone-ace-large-mousepad-tempered-glass-black",
+      "couponCode": null,
+      "priceAmount": 9399,
+      "currency": "INR",
+      "priority": 100,
+      "isActive": true
+    },
+    {
+      "productType": "mousepad",
+      "productSlug": "statice-seraph",
+      "region": "IN",
+      "storeName": "CtrlShiftStore",
+      "affiliateUrl": "https://ctrlshiftstore.com/products/seraph-glasspad",
+      "couponCode": null,
+      "priceAmount": 10199,
+      "currency": "INR",
+      "priority": 100,
+      "isActive": true
+    },
+    {
+      "productType": "mousepad",
+      "productSlug": "tekkusai-apex",
+      "region": "IN",
+      "storeName": "NMPC India",
+      "affiliateUrl": "https://www.nmpc.in/products/apex-glasspad-by-tekkusai",
+      "couponCode": null,
+      "priceAmount": 10499,
+      "currency": "INR",
+      "priority": 100,
+      "isActive": true
+    },
+    {
+      "productType": "mousepad",
+      "productSlug": "tekkusai-apex",
+      "region": "IN",
+      "storeName": "Waimers",
+      "affiliateUrl": "https://www.waimers.in/products/tekkusai-apex-glasspad",
+      "couponCode": null,
+      "priceAmount": 10499,
+      "currency": "INR",
+      "priority": 110,
+      "isActive": true
+    },
+    {
+      "productType": "mousepad",
+      "productSlug": "tekkusai-apex",
+      "region": "IN",
+      "storeName": "RyuGear",
+      "affiliateUrl": "https://ryugear.in/products/tekkusai-apex-glasspad",
+      "couponCode": null,
+      "priceAmount": 10899,
+      "currency": "INR",
+      "priority": 120,
+      "isActive": true
+    },
+    {
+      "productType": "mousepad",
+      "productSlug": "hachiware-higanbana-hades",
+      "region": "IN",
+      "storeName": "Waimers",
+      "affiliateUrl": "https://www.waimers.in/products/hachiware-olymplex-higanbana-hades-limited-edition-glasspad",
+      "couponCode": null,
+      "priceAmount": 10499,
+      "currency": "INR",
+      "priority": 100,
+      "isActive": true
+    },
+    {
+      "productType": "mousepad",
+      "productSlug": "talongames-ultrapad-s3-mayo",
+      "region": "IN",
+      "storeName": "RyuGear",
+      "affiliateUrl": "https://ryugear.in/products/talongames-ultrapad-s3-mayo-glass-mouse-pad",
+      "couponCode": null,
+      "priceAmount": 10899,
+      "currency": "INR",
+      "priority": 100,
+      "isActive": true
+    },
+    {
+      "productType": "mousepad",
+      "productSlug": "talongames-s4-zero-day",
+      "region": "IN",
+      "storeName": "RyuGear",
+      "affiliateUrl": "https://ryugear.in/products/talongames-s4-zero-day-glass-mousepad",
+      "couponCode": null,
+      "priceAmount": 10999,
+      "currency": "INR",
+      "priority": 100,
+      "isActive": true
+    },
+    {
+      "productType": "mousepad",
+      "productSlug": "dysphoria-aria",
+      "region": "IN",
+      "storeName": "Waimers",
+      "affiliateUrl": "https://www.waimers.in/products/dysphoria-aria-glasspad",
+      "couponCode": null,
+      "priceAmount": 11499,
+      "currency": "INR",
+      "priority": 100,
+      "isActive": true
+    },
+    {
+      "productType": "mousepad",
+      "productSlug": "dysphoria-r-r",
+      "region": "IN",
+      "storeName": "Waimers",
+      "affiliateUrl": "https://www.waimers.in/products/dysphoria-r-r-glasspad",
+      "couponCode": null,
+      "priceAmount": 11499,
+      "currency": "INR",
+      "priority": 100,
+      "isActive": true
+    },
+    {
+      "productType": "mousepad",
+      "productSlug": "glsswrks-zofia",
+      "region": "IN",
+      "storeName": "NMPC India",
+      "affiliateUrl": "https://www.nmpc.in/products/zofia-glasspads-by-glsswrks",
+      "couponCode": null,
+      "priceAmount": 11499,
+      "currency": "INR",
+      "priority": 100,
+      "isActive": true
+    },
+    {
+      "productType": "mousepad",
+      "productSlug": "corsair-mm-glass-large",
+      "region": "IN",
+      "storeName": "Amazon India",
+      "affiliateUrl": "https://www.amazon.in/dp/B0GNSCTQL3",
+      "couponCode": null,
+      "priceAmount": 11948,
+      "currency": "INR",
+      "priority": 100,
+      "isActive": true
+    },
+    {
+      "productType": "mousepad",
+      "productSlug": "kyomi-jane",
+      "region": "IN",
+      "storeName": "Waimers",
+      "affiliateUrl": "https://www.waimers.in/products/kyomi-jane-glasspad",
+      "couponCode": null,
+      "priceAmount": 11999,
+      "currency": "INR",
+      "priority": 100,
+      "isActive": true
+    },
+    {
+      "productType": "mousepad",
+      "productSlug": "yuki-aim-demon1",
+      "region": "IN",
+      "storeName": "Waimers",
+      "affiliateUrl": "https://www.waimers.in/products/yuki-aim-x-demon1-glass-mousepad-limited",
+      "couponCode": null,
+      "priceAmount": 11999,
+      "currency": "INR",
+      "priority": 100,
+      "isActive": true
+    },
+    {
+      "productType": "mousepad",
+      "productSlug": "razer-atlas",
+      "region": "IN",
+      "storeName": "Amazon India",
+      "affiliateUrl": "https://www.amazon.in/dp/B0BT1ZNDSQ",
+      "couponCode": null,
+      "priceAmount": 12730,
+      "currency": "INR",
+      "priority": 100,
+      "isActive": true
+    },
+    {
+      "productType": "mousepad",
+      "productSlug": "midori-sojourn",
+      "region": "IN",
+      "storeName": "Waimers",
+      "affiliateUrl": "https://www.waimers.in/products/midori-sojourn-glasspad",
+      "couponCode": null,
+      "priceAmount": 13499,
+      "currency": "INR",
+      "priority": 100,
+      "isActive": true
+    },
+    {
+      "productType": "mousepad",
+      "productSlug": "razer-atlas-pro",
+      "region": "IN",
+      "storeName": "Amazon India",
+      "affiliateUrl": "https://www.amazon.in/dp/B0GVQJ366M",
+      "couponCode": null,
+      "priceAmount": 14388,
+      "currency": "INR",
+      "priority": 100,
+      "isActive": true
+    },
+    {
+      "productType": "mousepad",
+      "productSlug": "statice-mizuki",
+      "region": "IN",
+      "storeName": "CtrlShiftStore",
+      "affiliateUrl": "https://ctrlshiftstore.com/products/mizuki-limited-edition-glasspad",
+      "couponCode": null,
+      "priceAmount": 15099,
+      "currency": "INR",
+      "priority": 100,
+      "isActive": true
+    },
+    {
+      "productType": "mousepad",
+      "productSlug": "xraypad-nod-cr-x1",
+      "region": "IN",
+      "storeName": "NMPC India",
+      "affiliateUrl": "https://www.nmpc.in/products/x-raypad-nod-2mm-slim-glass-mousepad-control-or-speed-edition",
+      "couponCode": null,
+      "priceAmount": 10599,
+      "currency": "INR",
+      "priority": 100,
+      "isActive": true
+    },
+    {
+      "productType": "mousepad",
+      "productSlug": "xraypad-nod-sp-x1",
+      "region": "IN",
+      "storeName": "NMPC India",
+      "affiliateUrl": "https://www.nmpc.in/products/x-raypad-nod-2mm-slim-glass-mousepad-control-or-speed-edition",
+      "couponCode": null,
+      "priceAmount": 10599,
+      "currency": "INR",
+      "priority": 100,
+      "isActive": true
+    }
+  ],
+  "existingUpdates": [
+    {
+      "slug": "xraypad-nod-cr-x1",
+      "priceInr": 10599,
+      "india": "available",
+      "storeName": "NMPC India",
+      "listingStore": "NMPC",
+      "url": "https://www.nmpc.in/products/x-raypad-nod-2mm-slim-glass-mousepad-control-or-speed-edition",
+      "notes": "NMPC India listed the NOD 2mm Slim CR/SP editions at Rs. 10,599 (in stock) on 25 Dec 2026. Armory Crate variants were listed at Rs. 12,500.",
+      "variant": "CR (Control)"
+    },
+    {
+      "slug": "xraypad-nod-sp-x1",
+      "priceInr": 10599,
+      "india": "available",
+      "storeName": "NMPC India",
+      "listingStore": "NMPC",
+      "url": "https://www.nmpc.in/products/x-raypad-nod-2mm-slim-glass-mousepad-control-or-speed-edition",
+      "notes": "NMPC India listed the NOD 2mm Slim CR/SP editions at Rs. 10,599 (in stock) on 25 Dec 2026. Armory Crate variants were listed at Rs. 12,500.",
+      "variant": "SP (Speed)"
+    }
+  ],
+  "listings": [
+    {
+      "slug": "tekkusai-kohaku",
+      "store": "NMPC",
+      "amount": 5999,
+      "url": "https://www.nmpc.in/products/kohaku-by-tekkusai",
+      "variant": "",
+      "inStock": true
+    },
+    {
+      "slug": "abyssgaming-veil",
+      "store": "Waimers",
+      "amount": 7499,
+      "url": "https://www.waimers.in/products/abyss-gaming-veil-glasspad",
+      "variant": "",
+      "inStock": true
+    },
+    {
+      "slug": "atk-riffle",
+      "store": "NMPC",
+      "amount": 8899,
+      "url": "https://www.nmpc.in/products/atk-riffle-esports-glass-mouse-pad",
+      "variant": "",
+      "inStock": true
+    },
+    {
+      "slug": "hachiware-elisa",
+      "store": "Waimers",
+      "amount": 8999,
+      "url": "https://www.waimers.in/products/hachiware-elisa-glasspad",
+      "variant": "",
+      "inStock": true
+    },
+    {
+      "slug": "pulsar-superglide-3-type-s",
+      "store": "Waimers",
+      "amount": 9199,
+      "url": "https://www.waimers.in/products/superglide-glass-mousepad-v2",
+      "variant": "Pre-order",
+      "inStock": true
+    },
+    {
+      "slug": "asus-rog-moonstone-ace-l",
+      "store": "EliteHubs",
+      "amount": 9399,
+      "url": "https://elitehubs.com/products/asus-rog-moonstone-ace-large-mousepad-tempered-glass-black",
+      "variant": "",
+      "inStock": true
+    },
+    {
+      "slug": "statice-seraph",
+      "store": "CtrlShiftStore",
+      "amount": 10199,
+      "url": "https://ctrlshiftstore.com/products/seraph-glasspad",
+      "variant": "",
+      "inStock": true
+    },
+    {
+      "slug": "tekkusai-apex",
+      "store": "NMPC",
+      "amount": 10499,
+      "url": "https://www.nmpc.in/products/apex-glasspad-by-tekkusai",
+      "variant": "",
+      "inStock": true
+    },
+    {
+      "slug": "tekkusai-apex",
+      "store": "Waimers",
+      "amount": 10499,
+      "url": "https://www.waimers.in/products/tekkusai-apex-glasspad",
+      "variant": "",
+      "inStock": true
+    },
+    {
+      "slug": "tekkusai-apex",
+      "store": "RyuGear",
+      "amount": 10899,
+      "url": "https://ryugear.in/products/tekkusai-apex-glasspad",
+      "variant": "",
+      "inStock": true
+    },
+    {
+      "slug": "hachiware-higanbana-hades",
+      "store": "Waimers",
+      "amount": 10499,
+      "url": "https://www.waimers.in/products/hachiware-olymplex-higanbana-hades-limited-edition-glasspad",
+      "variant": "",
+      "inStock": true
+    },
+    {
+      "slug": "talongames-ultrapad-s3-mayo",
+      "store": "RyuGear",
+      "amount": 10899,
+      "url": "https://ryugear.in/products/talongames-ultrapad-s3-mayo-glass-mouse-pad",
+      "variant": "",
+      "inStock": true
+    },
+    {
+      "slug": "talongames-s4-zero-day",
+      "store": "RyuGear",
+      "amount": 10999,
+      "url": "https://ryugear.in/products/talongames-s4-zero-day-glass-mousepad",
+      "variant": "",
+      "inStock": true
+    },
+    {
+      "slug": "dysphoria-aria",
+      "store": "Waimers",
+      "amount": 11499,
+      "url": "https://www.waimers.in/products/dysphoria-aria-glasspad",
+      "variant": "",
+      "inStock": true
+    },
+    {
+      "slug": "dysphoria-r-r",
+      "store": "Waimers",
+      "amount": 11499,
+      "url": "https://www.waimers.in/products/dysphoria-r-r-glasspad",
+      "variant": "",
+      "inStock": true
+    },
+    {
+      "slug": "glsswrks-zofia",
+      "store": "NMPC",
+      "amount": 11499,
+      "url": "https://www.nmpc.in/products/zofia-glasspads-by-glsswrks",
+      "variant": "",
+      "inStock": true
+    },
+    {
+      "slug": "corsair-mm-glass-large",
+      "store": "Amazon India",
+      "amount": 11948,
+      "url": "https://www.amazon.in/dp/B0GNSCTQL3",
+      "variant": "",
+      "inStock": true
+    },
+    {
+      "slug": "kyomi-jane",
+      "store": "Waimers",
+      "amount": 11999,
+      "url": "https://www.waimers.in/products/kyomi-jane-glasspad",
+      "variant": "",
+      "inStock": true
+    },
+    {
+      "slug": "yuki-aim-demon1",
+      "store": "Waimers",
+      "amount": 11999,
+      "url": "https://www.waimers.in/products/yuki-aim-x-demon1-glass-mousepad-limited",
+      "variant": "",
+      "inStock": true
+    },
+    {
+      "slug": "razer-atlas",
+      "store": "Amazon India",
+      "amount": 12730,
+      "url": "https://www.amazon.in/dp/B0BT1ZNDSQ",
+      "variant": "",
+      "inStock": true
+    },
+    {
+      "slug": "midori-sojourn",
+      "store": "Waimers",
+      "amount": 13499,
+      "url": "https://www.waimers.in/products/midori-sojourn-glasspad",
+      "variant": "",
+      "inStock": true
+    },
+    {
+      "slug": "razer-atlas-pro",
+      "store": "Amazon India",
+      "amount": 14388,
+      "url": "https://www.amazon.in/dp/B0GVQJ366M",
+      "variant": "",
+      "inStock": true
+    },
+    {
+      "slug": "statice-mizuki",
+      "store": "CtrlShiftStore",
+      "amount": 15099,
+      "url": "https://ctrlshiftstore.com/products/mizuki-limited-edition-glasspad",
+      "variant": "",
+      "inStock": true
+    }
+  ]
+}
