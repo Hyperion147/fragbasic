@@ -64,6 +64,21 @@ describe("catalog sitemap", () => {
     const urls = (await getCatalogSitemap()).map((entry) => entry.url);
     expect(new Set(urls).size).toBe(urls.length);
   });
+  it("includes published India glasspad slugs and brand pages", async () => {
+    rows(listGlasspads, [
+      { ...pad, slug: "tekkusai-kohaku", brand: "Tekkusai" },
+      { ...pad, slug: "yuki-aim-demon1", brand: "Yuki Aim" },
+      { ...pad, slug: "draft-glass", brand: "Tekkusai", status: "draft" },
+    ]);
+    const urls = (await getCatalogSitemap()).map((entry) => entry.url);
+    expect(urls).toEqual(expect.arrayContaining([
+      "https://fragbasic.fun/mousepads/tekkusai-kohaku",
+      "https://fragbasic.fun/mousepads/yuki-aim-demon1",
+      "https://fragbasic.fun/mousepads/brand/tekkusai",
+      "https://fragbasic.fun/mousepads/brand/yuki-aim",
+    ]));
+    expect(urls.some((url) => url.includes("draft-glass"))).toBe(false);
+  });
   it("includes published editorial and accessory routes with real dates", async () => {
     for (const loader of [listGuides, listBestPages, listMouseSkates]) rows(loader, [{ slug: "test", status: "published", updatedAt }]);
     const entries = await getCatalogSitemap();
