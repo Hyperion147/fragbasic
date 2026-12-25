@@ -1,14 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { GET } from "@/app/api/country/route";
-import { getPrice, storeLinks, indiaPrice } from "./prices";
+import {
+  getPrice,
+  storeLinks,
+  indiaPrice,
+  indiaPriceNote,
+  indiaOffer,
+  medianInr,
+} from "./prices";
 
 describe("store prices", () => {
   it("matches the precise product and market, without currency conversion", () => {
     const key = "pad/artisan-zero-soft";
     expect(getPrice(key, "IN")).toMatchObject({
-      amount: 5699,
+      amount: 5700,
       currency: "INR",
-      store: "NMPC",
+      store: "Median across 2 Indian stores",
     });
     expect(getPrice(key, "US")).toMatchObject({
       amount: 56.99,
@@ -31,7 +38,7 @@ describe("store prices", () => {
     );
     expect(getPrice("pad/missing", "IN")).toBeUndefined();
     expect(indiaPrice("pad/missing", 0)).toBeUndefined();
-    expect(indiaPrice("pad/artisan-zero-soft", 5500)).toBe(5699);
+    expect(indiaPrice("pad/artisan-zero-soft", 5500)).toBe(5700);
   });
 
   it("resolves missing store addresses without dead anchors or unsafe URLs", () => {
@@ -83,11 +90,63 @@ it("keeps all five affected IEMs connected to product pages", () => {
   }
 });
 
-it("uses the lowest available local listing for the exact variant", () => {
-  expect(getPrice("iem/simgot-ew200", "IN")).toMatchObject({
-    amount: 4690,
-    store: "Headphone Zone",
-  });
-  expect(getPrice("pad/lgg-jupiter-pro-soft", "IN")?.label).toContain("sold out");
+it("uses the lowest available local listing for non-India markets", () => {
   expect(getPrice("skate/xraypad-obsidian-air-dots", "US")?.url).toMatch(/obsidian-air-mouse-skates-universal-dots$/);
+  expect(getPrice("pad/lgg-jupiter-pro-soft", "IN")?.label).toContain("sold out");
+});
+
+describe("India median pricing", () => {
+  it("computes odd and even medians and rounds to the nearest rupee", () => {
+    expect(medianInr([5749])).toBe(5749);
+    expect(medianInr([4999, 5749, 5800])).toBe(5749);
+    expect(medianInr([6300, 9399])).toBe(7850);
+    expect(medianInr([4990, 5999])).toBe(5495);
+    expect(medianInr([5699, 5700])).toBe(5700);
+  });
+
+  it("uses the median of in-stock specialty listings and ignores sold-out rows", () => {
+    expect(indiaPrice("iem/simgot-ew200")).toBe(5115);
+    expect(getPrice("iem/simgot-ew200", "IN")).toMatchObject({
+      amount: 5115,
+      store: "Median across 2 Indian stores",
+    });
+    expect(indiaPrice("iem/truthear-hexa")).toBe(9100);
+    expect(indiaPrice("iem/kefine-klean")).toBe(4060);
+    expect(indiaPrice("pad/atk-crimson")).toBe(5749);
+    expect(indiaPriceNote("pad/artisan-zero-soft")).toMatch(
+      /Median across 2 Indian stores is INR\s5,700/,
+    );
+    expect(indiaOffer("pad/asus-rog-moonstone-ace-l")).toEqual({
+      price: 7850,
+      availability: "InStock",
+    });
+  });
+
+  it("falls back to sold-out specialty listings when none are in stock", () => {
+    expect(indiaPrice("iem/truthear-zero-red")).toBe(5495);
+    expect(getPrice("iem/truthear-zero-red", "IN")?.label).toContain("sold out");
+    expect(indiaPrice("pad/lgg-jupiter-pro-soft")).toBe(5000);
+    expect(indiaPriceNote("iem/truthear-zero-red")).toContain(
+      "Those listings were sold out.",
+    );
+  });
+
+  it("excludes inflated Amazon outliers when specialty-store listings exist", () => {
+    expect(indiaPrice("pad/razer-atlas")).toBe(9845);
+    expect(getPrice("pad/razer-atlas", "IN")).toMatchObject({
+      amount: 9845,
+      store: "Median across 6 Indian stores",
+    });
+    expect(getPrice("pad/razer-atlas", "IN")?.label).toContain("sold out");
+    expect(storeLinks("pad/razer-atlas").map((store) => store.label)).not.toContain(
+      "Amazon India",
+    );
+  });
+
+  it("keeps Amazon India when no specialty store carries the product or Amazon is cheaper", () => {
+    expect(indiaPrice("pad/corsair-mm-glass-large")).toBe(11948);
+    expect(getPrice("pad/corsair-mm-glass-large", "IN")?.store).toBe("Amazon India");
+    expect(indiaPrice("pad/razer-atlas-pro")).toBe(14388);
+    expect(getPrice("pad/razer-atlas-pro", "IN")?.store).toBe("Amazon India");
+  });
 });

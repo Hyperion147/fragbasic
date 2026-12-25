@@ -94,6 +94,17 @@ describe("India glasspad seed manifest", () => {
     expect(listings["pad/xraypad-nod-cr-x1"]?.some((row) => row[1] === "NMPC" && row[2] === 10599)).toBe(true);
     expect(listings["pad/xraypad-nod-sp-x1"]?.some((row) => row[1] === "NMPC" && row[2] === 10599)).toBe(true);
     expect(listings["pad/yuki-aim-demon1"]?.[0]?.[2]).toBe(11999);
+    expect(
+      listings["pad/asus-rog-moonstone-ace-l"]?.some(
+        (row) => row[1] === "PrimeABGB" && row[2] === 6300,
+      ),
+    ).toBe(true);
+    expect(
+      listings["pad/razer-atlas"]?.some((row) => row[1] === "EliteHubs" && row[2] === 9598),
+    ).toBe(true);
+    expect(
+      listings["pad/razer-atlas"]?.some((row) => row[1] === "Amazon India"),
+    ).toBe(false);
   });
 });
 
