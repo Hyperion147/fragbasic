@@ -42,8 +42,47 @@ async function seed() {
     },
   });
   await db.insert(glasspads).values({ id: glass.id, slug: glass.slug, brand: glass.brand, name: glass.name, data: glass }).onConflictDoNothing();
+  for (const [slug, brand, name] of [
+    ["wallhack-sp-005", "Wallhack", "SP-005"],
+    ["razer-atlas", "Razer", "Atlas"],
+    ["tekkusai-singularity", "Tekkusai", "Singularity"],
+    ["asus-rog-moonstone-ace-l", "ASUS ROG", "Moonstone Ace L"],
+  ] as const) {
+    const data = mousepadSchema.parse({
+      ...createEmptyGlasspad(),
+      id: slug,
+      slug,
+      brand,
+      name,
+      communityConsensus: {
+        ...baseConsensus,
+        summary: `Synthetic ${brand} ${name} fixture for head-to-head checks.`,
+      },
+    });
+    await db.insert(glasspads).values({ id: data.id, slug: data.slug, brand: data.brand, name: data.name, data }).onConflictDoNothing();
+  }
   const iem = iemSchema.parse(iemFixture);
   await db.insert(iems).values({ id: iem.id, slug: iem.slug, brand: iem.brand, name: iem.name, data: iem }).onConflictDoNothing();
+  for (const [slug, brand, name, shortName] of [
+    ["truthear-hexa", "Truthear", "Hexa", "Hexa"],
+    ["simgot-supermix-4", "Simgot", "SuperMix 4", "SuperMix 4"],
+    ["simgot-em6l", "Simgot", "EM6L", "EM6L"],
+    ["truthear-gate", "Truthear", "Gate", "Gate"],
+    ["tanchjim-bunny", "Tanchjim", "Bunny", "Bunny"],
+    ["kefine-klean", "Kefine", "Klean", "Klean"],
+    ["simgot-ew200", "Simgot", "EW200", "EW200"],
+  ] as const) {
+    const data = iemSchema.parse({
+      ...iemFixture,
+      id: slug,
+      slug,
+      brand,
+      name,
+      shortName,
+      communitySummary: `Synthetic ${brand} ${name} fixture for head-to-head checks.`,
+    });
+    await db.insert(iems).values({ id: data.id, slug: data.slug, brand: data.brand, name: data.name, data }).onConflictDoNothing();
+  }
   const skate = mouseSkateSchema.parse({
     ...createEmptyAccessory(), id: "test-dots", slug: "test-dots", brand: "Test", name: "Dots", series: "Test",
     communitySummary: "Synthetic PTFE skate for browser checks.",

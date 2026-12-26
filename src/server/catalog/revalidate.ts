@@ -36,7 +36,10 @@ const MODULE_ROUTES: Record<CatalogModule, RouteConfig> = {
   glasspads: PAD_ROUTES,
   iems: {
     literals: [...SHARED_PATHS, "/api/account/setup-catalog", "/iems", "/iems/compare"],
-    dynamic: [{ path: "/iems/[slug]", type: "page" }],
+    dynamic: [
+      { path: "/iems/[slug]", type: "page" },
+      { path: "/iems/compare/[slug]", type: "page" },
+    ],
   },
   accessories: {
     literals: [

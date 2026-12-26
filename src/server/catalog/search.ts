@@ -2,6 +2,7 @@ import {
   articleSearchItems,
   bestPageSearchItems,
   comparisonSearchItems,
+  iemComparisonSearchItems,
   iemSearchItems,
   padSearchItems,
   skateSearchItems,
@@ -10,6 +11,7 @@ import {
 import { getPublicMouseSkates } from "./accessories";
 import { getPublicBestPages } from "./best-pages";
 import { getPublicComparisons } from "./comparisons";
+import { curatedIemComparisons } from "@/lib/curated-comparisons";
 import { getPublicGuides } from "./guides";
 import { getPublicIems } from "./iems";
 import { getPublicPads } from "./pads";
@@ -35,5 +37,6 @@ export async function buildPublicSearchIndex(): Promise<SearchItem[]> {
     ...bestPageSearchItems(bestPages),
     ...articleSearchItems(guides),
     ...comparisonSearchItems(comparisons),
+    ...iemComparisonSearchItems(curatedIemComparisons),
   ];
 }
