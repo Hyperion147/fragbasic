@@ -20,7 +20,10 @@ import {
   updateGuide,
 } from "./editorial";
 import { fetchAdminMousepads } from "./api";
+import { fetchAdminAccessories } from "./accessory";
 import { fetchAdminGlasspads } from "./glasspad";
+import { fetchAdminIems } from "./iem";
+import type { BestPageProductType } from "@/schemas/best-page";
 
 export const comparisonAdminKeys = {
   list: ["admin", "comparisons"] as const,
@@ -187,6 +190,38 @@ export function usePadSlugOptions(enabled = true) {
     enabled,
     retry: false,
     queryFn: async () => {
+      const [soft, glass] = await Promise.all([
+        fetchAdminMousepads(),
+        fetchAdminGlasspads(),
+      ]);
+      return [...soft.mousepads, ...glass.glasspads]
+        .map((row) => ({ slug: row.slug, name: `${row.brand} ${row.name}` }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+    },
+  });
+}
+
+export function useBestPageSlugOptions(
+  productType: BestPageProductType,
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: ["admin", "best-page-slug-options", productType],
+    enabled,
+    retry: false,
+    queryFn: async () => {
+      if (productType === "iem") {
+        const { iems } = await fetchAdminIems();
+        return iems
+          .map((row) => ({ slug: row.slug, name: `${row.brand} ${row.name}` }))
+          .sort((a, b) => a.name.localeCompare(b.name));
+      }
+      if (productType === "mouse-skate") {
+        const { accessories } = await fetchAdminAccessories();
+        return accessories
+          .map((row) => ({ slug: row.slug, name: `${row.brand} ${row.name}` }))
+          .sort((a, b) => a.name.localeCompare(b.name));
+      }
       const [soft, glass] = await Promise.all([
         fetchAdminMousepads(),
         fetchAdminGlasspads(),

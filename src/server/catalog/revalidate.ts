@@ -35,10 +35,11 @@ const MODULE_ROUTES: Record<CatalogModule, RouteConfig> = {
   mousepads: PAD_ROUTES,
   glasspads: PAD_ROUTES,
   iems: {
-    literals: [...SHARED_PATHS, "/api/account/setup-catalog", "/iems", "/iems/compare"],
+    literals: [...SHARED_PATHS, "/api/account/setup-catalog", "/iems", "/iems/compare", "/best"],
     dynamic: [
       { path: "/iems/[slug]", type: "page" },
       { path: "/iems/compare/[slug]", type: "page" },
+      { path: "/best/[slug]", type: "page" },
     ],
   },
   accessories: {
@@ -47,8 +48,12 @@ const MODULE_ROUTES: Record<CatalogModule, RouteConfig> = {
       "/accessories/mouse-skates",
       "/accessories/mouse-skates/browse",
       "/accessories/mouse-skates/compare",
+      "/best",
     ],
-    dynamic: [{ path: "/accessories/mouse-skates/[slug]", type: "page" }],
+    dynamic: [
+      { path: "/accessories/mouse-skates/[slug]", type: "page" },
+      { path: "/best/[slug]", type: "page" },
+    ],
   },
   comparisons: {
     literals: [

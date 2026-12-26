@@ -6,12 +6,18 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { notFound } from "next/navigation";
 
+import { BestCatalogGuide } from "@/components/best/best-catalog-guide";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MetricCell } from "@/components/data-display";
 import { JsonLd } from "@/components/json-ld";
 import { AiDefinition, AiFaq, AiSpecTable } from "@/components/seo/ai-blocks";
 import { SiteBreadcrumbs } from "@/components/site-breadcrumbs";
+import { getEditorialBestPage } from "@/lib/best-page-guides";
+import {
+    getBestPageIemPicks,
+    getBestPageSkatePicks,
+} from "@/lib/best-pages";
 import {
     getBestPagePicksForDisplay,
     getBestPageFaqs,
@@ -34,6 +40,8 @@ import {
     getPublicBestPageBySlug,
     getPublicBestPageSlugs,
 } from "@/server/catalog/best-pages";
+import { getPublicMouseSkates } from "@/server/catalog/accessories";
+import { getPublicIems } from "@/server/catalog/iems";
 import { getPublicPads } from "@/server/catalog/pads";
 import { CheckPriceButton } from "@/components/affiliates/check-price-button";
 import { listActiveOffersByType } from "@/server/affiliates/repo";
@@ -58,6 +66,34 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
     if (!page) {
         notFound();
+    }
+
+    const editorial = getEditorialBestPage(page.slug);
+    if (editorial) {
+        return buildMetadata({
+            title: editorial.seoTitle,
+            description: editorial.seoDescription,
+            path: `/best/${page.slug}`,
+            keywords: [
+                ...page.keywords,
+                ...editorial.keywords,
+                ...seoKeywords.bestLists,
+                ...seoKeywords.questions,
+            ],
+        });
+    }
+
+    if (page.productType === "iem" || page.productType === "mouse-skate") {
+        return buildMetadata({
+            title: page.title,
+            description: page.description,
+            path: `/best/${page.slug}`,
+            keywords: [
+                ...page.keywords,
+                ...seoKeywords.bestLists,
+                ...seoKeywords.questions,
+            ],
+        });
     }
 
     const picks = getBestPagePicksForDisplay(page, await getPublicPads());
@@ -89,14 +125,53 @@ export default async function BestMousepadsPage({ params }: Props) {
         notFound();
     }
 
+    if (page.productType === "iem") {
+        const [iems, offersByProduct] = await Promise.all([
+            getPublicIems(),
+            listActiveOffersByType("iem"),
+        ]);
+        const picks = getBestPageIemPicks(page, iems);
+        const editorial = getEditorialBestPage(page.slug);
+        return (
+            <BestCatalogGuide
+                page={page}
+                productType="iem"
+                picks={picks}
+                faqs={editorial?.faqs ?? getBestFaqs(page.title, page.badge, page.thesis)}
+                offersByProduct={offersByProduct}
+            />
+        );
+    }
+
+    if (page.productType === "mouse-skate") {
+        const [skates, offersByProduct] = await Promise.all([
+            getPublicMouseSkates(),
+            listActiveOffersByType("skate"),
+        ]);
+        const picks = getBestPageSkatePicks(page, skates);
+        const editorial = getEditorialBestPage(page.slug);
+        return (
+            <BestCatalogGuide
+                page={page}
+                productType="mouse-skate"
+                picks={picks}
+                faqs={editorial?.faqs ?? getBestFaqs(page.title, page.badge, page.thesis)}
+                offersByProduct={offersByProduct}
+            />
+        );
+    }
+
     const [pads, offersByProduct] = await Promise.all([
         getPublicPads(),
         listActiveOffersByType("mousepad"),
     ]);
     const picks = getBestPagePicksForDisplay(page, pads);
     const topPick = picks[0]?.mousepad;
-    const bestFaqs = getBestPageFaqs(page, picks);
-    const seo = getBestPageSeoCopy(page, picks);
+    const editorial = getEditorialBestPage(page.slug);
+    const bestFaqs = editorial?.faqs ?? getBestPageFaqs(page, picks);
+    const seo = editorial
+        ? { title: editorial.seoTitle, description: editorial.seoDescription }
+        : getBestPageSeoCopy(page, picks);
 
     return (
         <main className="min-h-screen bg-background text-foreground">
@@ -245,7 +320,7 @@ export default async function BestMousepadsPage({ params }: Props) {
 
             <section
                 id="picks"
-                className="page-section soft-divider-top"
+                className="page-section scroll-mt-24 soft-divider-top"
             >
                 <div className="max-w-4xl">
                     <Badge variant="outline">Curated shortlist</Badge>
@@ -398,6 +473,27 @@ function PickRow({
             </div>
         </article>
     );
+}
+
+function getBestFaqs(title: string, badge: string, thesis: string) {
+    return [
+        {
+            q: `What is the best mousepad for ${badge}?`,
+            a: `${title} picks balance stopping power, micro-adjustments, and comfort. ${thesis}`,
+        },
+        {
+            q: `Should I pick control or speed for ${badge}?`,
+            a: `Pick control if you overflick or hold angles; pick balanced-control if you clear wide or track fast. The picks table above lists which pads suit each style.`,
+        },
+        {
+            q: `How were these ${badge} picks chosen?`,
+            a: `Picks are ranked from the tracked FragBasic database for the page theme — feel data and FPS use case, not brand hype. Each pick lists best-for and reasoning.`,
+        },
+        {
+            q: `What if I play in a humid room?`,
+            a: `Check the humidity rating on each pick's review page. High humidity resistance matters more than the broad control/speed label for sweaty hands.`,
+        },
+    ];
 }
 
 function MiniStat({ label, value }: { label: string; value: string }) {

@@ -1,10 +1,11 @@
 import { z } from "zod";
-import { slugSchema, padSlugSchema } from "@/lib/validation/catalog";
+import { slugSchema } from "@/lib/validation/catalog";
 
 export const bestPageStatusSchema = z.enum(["draft", "published"]);
+export const bestPageProductTypeSchema = z.enum(["mousepad", "iem", "mouse-skate"]);
 
 export const bestPagePickSchema = z.object({
-  slug: padSlugSchema,
+  slug: slugSchema,
   label: z.string().min(1),
   reason: z.string().min(1),
   bestFor: z.string().min(1),
@@ -22,6 +23,7 @@ export const bestPageDataSchema = z.object({
   rules: z.array(z.string()),
   pickSlugs: z.array(bestPagePickSchema),
   keywords: z.array(z.string()),
+  productType: bestPageProductTypeSchema.default("mousepad"),
 });
 
 export const bestPageWriteSchema = z.object({
@@ -32,3 +34,4 @@ export const bestPageWriteSchema = z.object({
 export type BestPagePickInput = z.infer<typeof bestPagePickSchema>;
 export type BestPageDataInput = z.infer<typeof bestPageDataSchema>;
 export type BestPageWriteInput = z.infer<typeof bestPageWriteSchema>;
+export type BestPageProductType = z.infer<typeof bestPageProductTypeSchema>;

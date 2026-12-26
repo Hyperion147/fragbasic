@@ -14,8 +14,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import type { BestPageWriteInput } from "@/schemas/best-page";
-import { usePadSlugOptions } from "./editorial-hooks";
+import type { BestPageProductType, BestPageWriteInput } from "@/schemas/best-page";
+import { useBestPageSlugOptions } from "./editorial-hooks";
 import { lines, text } from "./editor-fields";
 
 type Pick = { slug: string; label: string; reason: string; bestFor: string };
@@ -67,8 +67,13 @@ export function BestPageEditor({
   const [pickRows, setPickRows] = useState<Pick[]>(picks(initialData.pickSlugs));
   const [status, setStatus] =
     useState<BestPageWriteInput["status"]>(initialStatus);
+  const [productType, setProductType] = useState<BestPageProductType>(
+    initialData.productType === "iem" || initialData.productType === "mouse-skate"
+      ? initialData.productType
+      : "mousepad",
+  );
   const [message, setMessage] = useState<string | null>(null);
-  const padOptions = usePadSlugOptions();
+  const slugOptions = useBestPageSlugOptions(productType);
 
   function updatePick(index: number, patch: Partial<Pick>) {
     setPickRows((rows) =>
@@ -123,6 +128,7 @@ export function BestPageEditor({
           reason: pick.reason.trim(),
           bestFor: pick.bestFor.trim(),
         })),
+        productType,
       },
     });
   }
@@ -167,6 +173,23 @@ export function BestPageEditor({
             disabled={pending}
           />
         </label>
+        <div className="space-y-2 text-sm">
+          <Label htmlFor="best-page-product-type">Product type</Label>
+          <Select
+            value={productType}
+            onValueChange={(value) => setProductType(value as BestPageProductType)}
+            disabled={pending}
+          >
+            <SelectTrigger id="best-page-product-type" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="mousepad">Mousepads</SelectItem>
+              <SelectItem value="iem">IEMs</SelectItem>
+              <SelectItem value="mouse-skate">Mouse skates</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
         <div className="space-y-2 text-sm">
           <Label htmlFor="best-page-status">Status</Label>
           <Select
@@ -260,7 +283,7 @@ export function BestPageEditor({
           <div>
             <p className="text-sm font-medium">Picks</p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Each pick must reference a pad slug from mousepads or glasspads.
+              Each pick must reference a published slug from the selected catalog.
             </p>
           </div>
           <Button
@@ -290,7 +313,7 @@ export function BestPageEditor({
               >
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className="space-y-2 text-sm">
-                    <span className="font-medium">Pad slug</span>
+                    <span className="font-medium">Product slug</span>
                     <Input
                       list="best-page-pad-options"
                       value={pick.slug}
@@ -354,9 +377,9 @@ export function BestPageEditor({
       </div>
 
       <datalist id="best-page-pad-options">
-        {(padOptions.data ?? []).map((pad) => (
-          <option key={pad.slug} value={pad.slug}>
-            {pad.name}
+        {(slugOptions.data ?? []).map((item) => (
+          <option key={item.slug} value={item.slug}>
+            {item.name}
           </option>
         ))}
       </datalist>

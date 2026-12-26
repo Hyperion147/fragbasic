@@ -22,7 +22,7 @@ export default function NewBestPagePage() {
       error={me.isError ? "Could not verify session." : null}
       eyebrow="Editorial"
       title="New best page"
-      description="Build a buying guide and link its picks to catalog pads."
+      description="Build a buying guide and link its picks to catalog products."
     >
       <BestPageEditor
         initialData={{
@@ -37,6 +37,7 @@ export default function NewBestPagePage() {
           rules: [],
           pickSlugs: [],
           keywords: [],
+          productType: "mousepad",
         }}
         initialStatus="draft"
         submitLabel="Create best page"

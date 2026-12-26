@@ -97,11 +97,14 @@ const linkGroups = [
   {
     title: "Gaming IEMs and mouse skates",
     links: [
+      { label: "Best gaming IEMs for FPS", href: "/best/gaming-iems" },
       { label: "Best IEMs for FPS gaming", href: "/iems?sort=fps" },
       { label: "IEMs ranked for VALORANT", href: "/iems?sort=fps" },
       { label: "IEMs ranked for CS2", href: "/iems?sort=fps" },
+      { label: "Best budget IEMs in India", href: "/best/budget-iems-india" },
       { label: "Budget IEMs under INR 5,000", href: "/iems?price=under-5000" },
       { label: "Compare gaming IEMs", href: "/iems/compare" },
+      { label: "Best mouse skates", href: "/best/mouse-skates" },
       { label: "Best mouse skates for glass pads", href: "/accessories/mouse-skates" },
       { label: "Browse mouse skates", href: "/accessories/mouse-skates/browse" },
       { label: "Compare mouse skates", href: "/accessories/mouse-skates/compare" },

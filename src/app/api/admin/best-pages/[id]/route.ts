@@ -3,7 +3,7 @@ import { bestPageWriteSchema } from "@/schemas/best-page";
 import { jsonError, jsonOk, zodError } from "@/server/api";
 import { requireAdmin } from "@/server/auth";
 import * as repo from "@/server/best-pages/repo";
-import { findMissingPadSlugs } from "@/server/references";
+import { findMissingBestPagePickSlugs } from "@/server/references";
 import { revalidateCatalog } from "@/server/catalog/revalidate";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -30,11 +30,13 @@ export const PATCH = withCatalogWrite(async (request: Request, context: Ctx) => 
     if (clash && clash.id !== id) return jsonError("Slug already exists", 409);
   }
 
-  const missing = await findMissingPadSlugs(
-    data.pickSlugs.map((pick) => pick.slug), status === "published",
+  const missing = await findMissingBestPagePickSlugs(
+    data.pickSlugs.map((pick) => pick.slug),
+    data.productType,
+    status === "published",
   );
   if (missing.length > 0) {
-    return jsonError(`Missing or unpublished pad slug(s): ${missing.join(", ")}`, 400);
+    return jsonError(`Missing or unpublished ${data.productType} slug(s): ${missing.join(", ")}`, 400);
   }
 
   const bestPage = await repo.updateBestPage(id, {

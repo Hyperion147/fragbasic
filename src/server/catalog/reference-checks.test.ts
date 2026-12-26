@@ -20,6 +20,12 @@ describe("pad lifecycle dependencies", () => {
     expect(findPadDependents(catalog, "target", true)).toEqual(["comparison:matchup", "guide:guide", "pad:related"]);
   });
   it("does not block an unreferenced pad", () => expect(findPadDependents(catalog, "unreferenced")).toEqual([]));
+  it("ignores IEM and skate best pages when checking pad dependents", () => {
+    expect(findPadDependents({
+      ...catalog,
+      bestPages: [{ slug: "gaming-iems", status: "published", data: { productType: "iem", pickSlugs: [{ slug: "target" }] } }],
+    }, "target")).toEqual(["comparison:matchup", "guide:guide", "pad:related"]);
+  });
 });
 
 
