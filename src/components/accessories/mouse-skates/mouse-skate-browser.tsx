@@ -5,20 +5,26 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowLeftRight,
+  Eye,
+  Layers,
   RotateCcw,
   Search,
   SearchX,
+  Shield,
   SlidersHorizontal,
+  Sparkles,
   X,
 } from "lucide-react";
 
-import { MouseSkateCard } from "@/components/accessories/mouse-skates/mouse-skate-card";
+import { MouseSkateMedia } from "@/components/accessories/mouse-skates/mouse-skate-media";
 import { useMouseSkateCompareSelection } from "@/components/accessories/mouse-skates/use-mouse-skate-compare-selection";
 import {
   CatalogQuerySync,
   replaceCatalogUrl,
 } from "@/components/catalog-query-sync";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -28,28 +34,29 @@ import {
 } from "@/components/ui/select";
 import {
   Sheet,
-  SheetClose,
   SheetContent,
   SheetDescription,
-  SheetFooter,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { IconTooltip, TableHeadLabel } from "@/components/ui/tooltip";
 import {
   DEFAULT_MOUSE_SKATE_FILTERS,
   MOUSE_SKATE_ALL_FILTER,
   MOUSE_SKATE_COMPARE_LIMIT,
-  MOUSE_SKATE_UNKNOWN_FILTER,
   buildMouseSkateCompareHref,
   filterAndSortMouseSkates,
   formatMouseSkateCompatibility,
   formatMouseSkateMaterial,
   formatMouseSkateShape,
-  formatMouseSkateSurface,
+  getMouseSkateCompatibilityType,
+  getMouseSkateDimensionsSummary,
   getMouseSkateFacetOptions,
   getMouseSkateFullName,
   getMouseSkateIllustrationVisual,
+  getMouseSkateSupportedSurfaces,
+  getMouseSkateSurfaceFitClass,
   parseMouseSkateFiltersFromParams,
   serializeMouseSkateFiltersToParams,
   type MouseSkateFilterState,
@@ -65,12 +72,6 @@ const SORT_OPTIONS: ReadonlyArray<{ value: MouseSkateSortKey; label: string }> =
   { value: "thickness-asc", label: "Thickness (Thin → Thick)" },
   { value: "thickness-desc", label: "Thickness (Thick → Thin)" },
 ];
-
-type ActiveChip = {
-  key: keyof MouseSkateFilterState;
-  label: string;
-  onRemove: () => void;
-};
 
 export function MouseSkateBrowser({ skates }: { skates: MouseSkate[] }) {
   const pathname = usePathname();
@@ -153,77 +154,12 @@ export function MouseSkateBrowser({ skates }: { skates: MouseSkate[] }) {
     applyFilters(DEFAULT_MOUSE_SKATE_FILTERS);
   }, [applyFilters]);
 
-  const activeFilterCount = [
-    filters.brand !== MOUSE_SKATE_ALL_FILTER,
-    filters.material !== MOUSE_SKATE_ALL_FILTER,
-    filters.shape !== MOUSE_SKATE_ALL_FILTER,
-    filters.surface !== MOUSE_SKATE_ALL_FILTER,
-    filters.compatibility !== MOUSE_SKATE_ALL_FILTER,
-  ].filter(Boolean).length;
-
-  const activeChips: ActiveChip[] = [];
-  if (filters.query.trim()) {
-    activeChips.push({
-      key: "query",
-      label: `Search: "${filters.query.trim()}"`,
-      onRemove: () => updateFilter("query", ""),
-    });
-  }
-  if (filters.brand !== MOUSE_SKATE_ALL_FILTER) {
-    activeChips.push({
-      key: "brand",
-      label: `Brand: ${filters.brand}`,
-      onRemove: () => updateFilter("brand", MOUSE_SKATE_ALL_FILTER),
-    });
-  }
-  if (filters.material !== MOUSE_SKATE_ALL_FILTER) {
-    activeChips.push({
-      key: "material",
-      label: `Material: ${
-        filters.material === MOUSE_SKATE_UNKNOWN_FILTER
-          ? "Unknown"
-          : formatMouseSkateMaterial(filters.material)
-      }`,
-      onRemove: () => updateFilter("material", MOUSE_SKATE_ALL_FILTER),
-    });
-  }
-  if (filters.shape !== MOUSE_SKATE_ALL_FILTER) {
-    activeChips.push({
-      key: "shape",
-      label: `Shape: ${
-        filters.shape === MOUSE_SKATE_UNKNOWN_FILTER
-          ? "Unknown"
-          : formatMouseSkateShape(filters.shape)
-      }`,
-      onRemove: () => updateFilter("shape", MOUSE_SKATE_ALL_FILTER),
-    });
-  }
-  if (filters.surface !== MOUSE_SKATE_ALL_FILTER) {
-    activeChips.push({
-      key: "surface",
-      label: `Surface: ${formatMouseSkateSurface(filters.surface)}`,
-      onRemove: () => updateFilter("surface", MOUSE_SKATE_ALL_FILTER),
-    });
-  }
-  if (filters.compatibility !== MOUSE_SKATE_ALL_FILTER) {
-    activeChips.push({
-      key: "compatibility",
-      label: `Fit: ${formatMouseSkateCompatibility(filters.compatibility)}`,
-      onRemove: () => updateFilter("compatibility", MOUSE_SKATE_ALL_FILTER),
-    });
-  }
-
-  const hasActiveFilters = activeChips.length > 0;
-  const isFiltered = hasActiveFilters || filteredSkates.length !== skates.length;
-  const compareLimitReached = selectedSlugs.length >= MOUSE_SKATE_COMPARE_LIMIT;
-
   const brandOptions = useMemo(
     () => [
       { value: MOUSE_SKATE_ALL_FILTER, label: "All brands" },
       ...facets.brands.map((item) => ({
         value: item.value,
-        label: `${item.label} (${item.count})`,
-        shortLabel: item.label,
+        label: item.label,
       })),
     ],
     [facets.brands],
@@ -234,8 +170,7 @@ export function MouseSkateBrowser({ skates }: { skates: MouseSkate[] }) {
       { value: MOUSE_SKATE_ALL_FILTER, label: "All materials" },
       ...facets.materials.map((item) => ({
         value: item.value,
-        label: `${item.label} (${item.count})`,
-        shortLabel: item.label,
+        label: item.label,
       })),
     ],
     [facets.materials],
@@ -246,8 +181,7 @@ export function MouseSkateBrowser({ skates }: { skates: MouseSkate[] }) {
       { value: MOUSE_SKATE_ALL_FILTER, label: "All shapes" },
       ...facets.shapes.map((item) => ({
         value: item.value,
-        label: `${item.label} (${item.count})`,
-        shortLabel: item.label,
+        label: item.label,
       })),
     ],
     [facets.shapes],
@@ -258,8 +192,7 @@ export function MouseSkateBrowser({ skates }: { skates: MouseSkate[] }) {
       { value: MOUSE_SKATE_ALL_FILTER, label: "All surfaces" },
       ...facets.surfaces.map((item) => ({
         value: item.value,
-        label: `${item.label} (${item.count})`,
-        shortLabel: item.label,
+        label: item.label,
       })),
     ],
     [facets.surfaces],
@@ -270,289 +203,191 @@ export function MouseSkateBrowser({ skates }: { skates: MouseSkate[] }) {
       { value: MOUSE_SKATE_ALL_FILTER, label: "All fits" },
       ...facets.compatibilities.map((item) => ({
         value: item.value,
-        label: `${item.label} (${item.count})`,
-        shortLabel: item.label,
+        label: item.label,
       })),
     ],
     [facets.compatibilities],
   );
 
+  const compareLimitReached = selectedSlugs.length >= MOUSE_SKATE_COMPARE_LIMIT;
+
   return (
     <div
       className={cn(
-        "space-y-5",
+        "space-y-6",
         selectedSkates.length > 0 && "pb-32 sm:pb-24",
       )}
     >
       <CatalogQuerySync onChange={syncQuery} />
-
-      {/* Discovery Toolbar */}
-      <section
-        aria-label="Search and filter mouse skates"
-        className="rounded-xl border border-border bg-card/65 p-3 sm:p-4"
-      >
-        {/* Row 1: Search + Sort + Result count (desktop) */}
-        <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
-          <div className="relative flex-1">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <Input
-              value={filters.query}
-              onChange={(event) => updateFilter("query", event.target.value)}
-              placeholder="Search brand, model, material, shape, or thickness..."
-              className="h-10 pl-9 pr-9"
-              aria-label="Search mouse skates"
-            />
-            {filters.query ? (
-              <button
-                type="button"
-                onClick={() => updateFilter("query", "")}
-                aria-label="Clear search"
-                className="absolute top-1/2 right-2 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-              >
-                <X className="size-3.5" aria-hidden="true" />
-              </button>
-            ) : null}
+      <Card className="border-border bg-card/90 p-4 shadow-lg shadow-black/5 sm:p-5">
+        <div className="grid gap-4 lg:grid-cols-[minmax(220px,0.9fr)_minmax(280px,1fr)_auto] lg:items-end">
+          <div className="min-w-0">
+            <p className="text-sm text-muted-foreground">Filters</p>
+            <h2 className="panel-title">
+              Find skates by material, shape, and pad surface
+            </h2>
           </div>
-
-          {/* Mobile: Filter sheet trigger + Sort side-by-side */}
-          <div className="grid grid-cols-2 gap-2.5 lg:hidden">
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="h-10 w-full justify-center gap-2"
-                >
-                  <SlidersHorizontal className="size-4" aria-hidden="true" />
-                  <span>Filters</span>
-                  {activeFilterCount > 0 ? (
-                    <span className="inline-flex size-5 items-center justify-center rounded-full bg-brand text-[11px] font-semibold text-primary-foreground">
-                      {activeFilterCount}
-                    </span>
-                  ) : null}
-                </Button>
-              </SheetTrigger>
-              <SheetContent
-                side="bottom"
-                className="max-h-[85dvh] rounded-t-2xl border-border"
-              >
-                <SheetHeader className="border-b border-border px-5 pb-3 pt-5">
-                  <SheetTitle>Filter mouse skates</SheetTitle>
-                  <SheetDescription>
-                    Filter by verified brand, material, shape, pad surface, or fit.
-                  </SheetDescription>
-                </SheetHeader>
-                <div className="grid gap-4 overflow-y-auto px-5 py-4">
-                  <FilterSelectField
-                    label="Brand"
-                    value={filters.brand}
-                    onValueChange={(value) => updateFilter("brand", value)}
-                    options={brandOptions}
-                  />
-                  <FilterSelectField
-                    label="Material"
-                    value={filters.material}
-                    onValueChange={(value) => updateFilter("material", value)}
-                    options={materialOptions}
-                  />
-                  <FilterSelectField
-                    label="Shape"
-                    value={filters.shape}
-                    onValueChange={(value) => updateFilter("shape", value)}
-                    options={shapeOptions}
-                  />
-                  <FilterSelectField
-                    label="Pad surface"
-                    value={filters.surface}
-                    onValueChange={(value) => updateFilter("surface", value)}
-                    options={surfaceOptions}
-                  />
-                  <FilterSelectField
-                    label="Compatibility"
-                    value={filters.compatibility}
-                    onValueChange={(value) =>
-                      updateFilter("compatibility", value)
-                    }
-                    options={compatibilityOptions}
-                  />
-                </div>
-                <SheetFooter className="flex-row items-center gap-2.5 border-t border-border px-5 py-3.5">
-                  {hasActiveFilters ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={resetFilters}
-                      className="h-10 flex-1"
-                    >
-                      Clear all
-                    </Button>
-                  ) : null}
-                  <SheetClose asChild>
-                    <Button type="button" className="h-10 flex-1">
-                      Show {filteredSkates.length} skate
-                      {filteredSkates.length === 1 ? "" : "s"}
-                    </Button>
-                  </SheetClose>
-                </SheetFooter>
-              </SheetContent>
-            </Sheet>
-
-            <CompactSelect
-              ariaLabel="Sort mouse skates"
-              prefix="Sort"
-              value={filters.sort}
-              onValueChange={(value) =>
-                updateFilter("sort", value as MouseSkateSortKey)
-              }
-              options={SORT_OPTIONS}
-            />
-          </div>
-
-          {/* Desktop: Sort + count */}
-          <div className="hidden items-center gap-3 lg:flex">
-            <div className="w-[220px]">
-              <CompactSelect
-                ariaLabel="Sort mouse skates"
-                prefix="Sort"
-                value={filters.sort}
-                onValueChange={(value) =>
-                  updateFilter("sort", value as MouseSkateSortKey)
-                }
-                options={SORT_OPTIONS}
+          <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">Search</p>
+            <div className="relative">
+              <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={filters.query}
+                onChange={(event) => updateFilter("query", event.target.value)}
+                placeholder="Search brand, model, material, or shape"
+                className="pl-10"
+                aria-label="Search mouse skates"
               />
             </div>
-            <p
-              className="shrink-0 whitespace-nowrap font-mono text-xs text-muted-foreground"
-              aria-live="polite"
-            >
-              {isFiltered
-                ? `${filteredSkates.length} of ${skates.length}`
-                : `${skates.length} skate${skates.length === 1 ? "" : "s"}`}
+          </div>
+          <div className="flex items-center gap-3 lg:justify-end">
+            <p className="text-sm text-muted-foreground" aria-live="polite">
+              {filteredSkates.length} skate{filteredSkates.length === 1 ? "" : "s"}
             </p>
+            <IconTooltip label="Reset all filters" side="left">
+              <Button
+                variant="outline"
+                size="icon-sm"
+                onClick={resetFilters}
+                aria-label="Reset all filters"
+              >
+                <RotateCcw className="size-4" />
+              </Button>
+            </IconTooltip>
           </div>
         </div>
 
-        {/* Row 2: Desktop inline filter selects */}
-        <div className="mt-2.5 hidden grid-cols-5 gap-2.5 lg:grid">
-          <CompactSelect
-            ariaLabel="Filter by brand"
-            prefix="Brand"
-            value={filters.brand}
-            onValueChange={(value) => updateFilter("brand", value)}
-            options={brandOptions}
-          />
-          <CompactSelect
-            ariaLabel="Filter by material"
-            prefix="Material"
-            value={filters.material}
-            onValueChange={(value) => updateFilter("material", value)}
-            options={materialOptions}
-          />
-          <CompactSelect
-            ariaLabel="Filter by shape"
-            prefix="Shape"
-            value={filters.shape}
-            onValueChange={(value) => updateFilter("shape", value)}
-            options={shapeOptions}
-          />
-          <CompactSelect
-            ariaLabel="Filter by mousepad surface compatibility"
-            prefix="Surface"
-            value={filters.surface}
-            onValueChange={(value) => updateFilter("surface", value)}
-            options={surfaceOptions}
-          />
-          <CompactSelect
-            ariaLabel="Filter by compatibility type"
-            prefix="Fit"
-            value={filters.compatibility}
-            onValueChange={(value) => updateFilter("compatibility", value)}
-            options={compatibilityOptions}
-          />
-        </div>
-
-        {/* Mobile result count + Active filter chips (all viewports) */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 lg:mt-0">
-          <p
-            className="font-mono text-xs text-muted-foreground lg:hidden"
-            aria-live="polite"
-          >
-            {isFiltered
-              ? `Showing ${filteredSkates.length} of ${skates.length} skates`
-              : `${skates.length} skate${skates.length === 1 ? "" : "s"}`}
-          </p>
-
-          {hasActiveFilters ? (
-            <div className="flex w-full flex-wrap items-center gap-1.5 lg:mt-3 lg:border-t lg:border-border/70 lg:pt-3">
-              {activeChips.map((chip) => (
-                <button
-                  key={chip.key}
-                  type="button"
-                  onClick={chip.onRemove}
-                  className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border bg-background/85 px-2.5 text-xs font-medium text-foreground transition-colors hover:border-foreground/30 hover:bg-muted"
-                >
-                  <span className="max-w-[200px] truncate">{chip.label}</span>
-                  <X className="size-3 text-muted-foreground" aria-hidden="true" />
-                </button>
-              ))}
-              <Button
-                type="button"
-                variant="ghost"
-                size="xs"
-                onClick={resetFilters}
-                className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
-              >
-                <RotateCcw className="size-3" aria-hidden="true" />
-                Clear all
+        <div className="mt-4 lg:hidden">
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="outline" className="w-full justify-center">
+                <SlidersHorizontal className="size-4" />
+                Filter mouse skates
               </Button>
-            </div>
-          ) : null}
+            </SheetTrigger>
+            <SheetContent side="bottom" className="max-h-[82vh] rounded-t-2xl border-border">
+              <SheetHeader className="px-4 pb-2 pt-5">
+                <SheetTitle>Filter mouse skates</SheetTitle>
+                <SheetDescription>
+                  Tune the list by brand, material, shape, pad surface, fit, or ranking.
+                </SheetDescription>
+              </SheetHeader>
+              <div className="overflow-y-auto px-4 pb-6">
+                <div className="grid gap-6">
+                  <MouseSkateFilterControls
+                    filters={filters}
+                    brandOptions={brandOptions}
+                    materialOptions={materialOptions}
+                    shapeOptions={shapeOptions}
+                    surfaceOptions={surfaceOptions}
+                    compatibilityOptions={compatibilityOptions}
+                    updateFilter={updateFilter}
+                  />
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
         </div>
-      </section>
 
-      {/* Catalog Grid or Empty State */}
+        <div className="mt-6 hidden gap-4 lg:grid lg:grid-cols-3 xl:grid-cols-6">
+          <MouseSkateFilterControls
+            filters={filters}
+            brandOptions={brandOptions}
+            materialOptions={materialOptions}
+            shapeOptions={shapeOptions}
+            surfaceOptions={surfaceOptions}
+            compatibilityOptions={compatibilityOptions}
+            updateFilter={updateFilter}
+          />
+        </div>
+      </Card>
+
       {filteredSkates.length > 0 ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredSkates.map((skate) => (
-            <MouseSkateCard
-              key={skate.id}
-              skate={skate}
-              selectedForCompare={selectedSet.has(skate.slug)}
-              compareDisabled={compareLimitReached}
-              onToggleCompare={toggleCompare}
-            />
-          ))}
+        <div>
+          <p className="mb-2 text-xs text-muted-foreground md:hidden">
+            Swipe sideways to see every column.
+          </p>
+          <div
+            role="region"
+            aria-label="Mouse skate specifications"
+            tabIndex={0}
+            className="data-scroll-container relative min-w-0 max-w-full overflow-x-auto bg-card/35 shadow-[inset_0_1px_0_color-mix(in_srgb,var(--foreground)_5%,transparent)] [scrollbar-width:thin]"
+          >
+            <table className="data-table min-w-[1180px]">
+              <thead>
+                <tr>
+                  <th className="w-[340px]">
+                    <TableHeadLabel
+                      icon={<Sparkles className="size-3.5" />}
+                      label="Skate"
+                      tooltip="Model, brand, and fit type"
+                    />
+                  </th>
+                  <th>
+                    <TableHeadLabel
+                      icon={<Layers className="size-3.5" />}
+                      label="Material"
+                      tooltip="Contact material used on the pad"
+                    />
+                  </th>
+                  <th>
+                    <TableHeadLabel
+                      icon={<Shield className="size-3.5" />}
+                      label="Shape"
+                      tooltip="Dot, donut, pill, or mouse-specific cut"
+                    />
+                  </th>
+                  <th>
+                    <TableHeadLabel
+                      icon={<Layers className="size-3.5" />}
+                      label="Thickness"
+                      tooltip="Listed skate thickness"
+                    />
+                  </th>
+                  <th>
+                    <TableHeadLabel
+                      icon={<Shield className="size-3.5" />}
+                      label="Surfaces"
+                      tooltip="Cloth, hybrid, glass, and plastic pad fit"
+                    />
+                  </th>
+                  <th className="text-right">
+                    <span className="sr-only">Compare and profile</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredSkates.map((skate) => (
+                  <MouseSkateTableRow
+                    key={skate.id}
+                    skate={skate}
+                    selectedForCompare={selectedSet.has(skate.slug)}
+                    compareDisabled={compareLimitReached}
+                    onToggleCompare={toggleCompare}
+                  />
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       ) : (
-        <div className="rounded-xl border border-dashed border-border bg-card/55 px-5 py-12 text-center">
-          <div className="mx-auto max-w-sm space-y-3">
-            <SearchX
-              className="mx-auto size-8 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <h2 className="font-heading text-base font-semibold text-foreground">
+        <div className="rounded-md border border-dashed border-border bg-card/70 px-5 py-8 text-center">
+          <div className="mx-auto max-w-xs space-y-3">
+            <SearchX className="mx-auto size-8 text-muted-foreground" />
+            <p className="panel-title text-foreground">
               No mouse skates match these filters
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Try clearing one of the active filters or searching with a broader term.
             </p>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={resetFilters}
-              className="mt-1"
-            >
-              <RotateCcw className="size-4" aria-hidden="true" />
+            <p className="text-sm text-muted-foreground">
+              Try a different search, material, shape, or surface filter, or start fresh.
+            </p>
+            <Button variant="outline" onClick={resetFilters}>
+              <RotateCcw className="size-4" />
               Clear all filters
             </Button>
           </div>
         </div>
       )}
 
-      {/* Sticky Comparison Dock */}
       {selectedSkates.length > 0 ? (
         <MouseSkateCompareDock
           skates={selectedSkates}
@@ -564,60 +399,190 @@ export function MouseSkateBrowser({ skates }: { skates: MouseSkate[] }) {
   );
 }
 
-type SelectOption = {
-  value: string;
-  label: string;
-  shortLabel?: string;
-};
-
-function CompactSelect({
-  ariaLabel,
-  prefix,
-  value,
-  onValueChange,
-  options,
+function MouseSkateTableRow({
+  skate,
+  selectedForCompare,
+  compareDisabled,
+  onToggleCompare,
 }: {
-  ariaLabel: string;
-  prefix: string;
-  value: string;
-  onValueChange: (next: string) => void;
-  options: ReadonlyArray<SelectOption>;
+  skate: MouseSkate;
+  selectedForCompare: boolean;
+  compareDisabled: boolean;
+  onToggleCompare: (slug: string) => void;
 }) {
-  const selected = options.find((option) => option.value === value);
-  const displayLabel = selected?.shortLabel ?? selected?.label ?? options[0]?.label;
-  const isFiltered = value !== MOUSE_SKATE_ALL_FILTER && prefix !== "Sort";
+  const fullName = getMouseSkateFullName(skate);
+  const dimensions = getMouseSkateDimensionsSummary(skate);
+  const supportedSurfaces = getMouseSkateSupportedSurfaces(skate);
+  const compatibility = getMouseSkateCompatibilityType(skate);
+  const detailHref = `/accessories/mouse-skates/${skate.slug}`;
 
   return (
-    <Select value={value} onValueChange={onValueChange}>
-      <SelectTrigger
-        aria-label={ariaLabel}
-        className={cn(
-          "h-10 w-full text-xs sm:text-sm",
-          isFiltered &&
-            "border-brand/50 bg-[color:color-mix(in_srgb,var(--brand)_8%,var(--background))]",
-        )}
-      >
-        <span className="flex min-w-0 items-center gap-1.5 truncate">
-          <span className="shrink-0 text-xs text-muted-foreground">
-            {prefix}:
-          </span>
-          <span className="truncate font-medium text-foreground">
-            {displayLabel}
-          </span>
-        </span>
-      </SelectTrigger>
-      <SelectContent>
-        {options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <tr>
+      <td>
+        <div className="flex items-center gap-4">
+          <Link
+            href={detailHref}
+            className="relative block size-18 shrink-0 overflow-hidden bg-background/75 shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--foreground)_5%,transparent)]"
+            aria-label={`View ${fullName}`}
+          >
+            <MouseSkateMedia skate={skate} size="md" />
+          </Link>
+          <div className="min-w-0">
+            <div className="flex flex-wrap gap-2">
+              <Badge>
+                {formatMouseSkateCompatibility(compatibility)}
+              </Badge>
+            </div>
+            <Link
+              href={detailHref}
+              className="mt-2 block truncate text-lg font-semibold leading-6 text-foreground hover:text-primary"
+            >
+              {fullName}
+            </Link>
+            <p className="mt-1 truncate text-sm leading-5 text-muted-foreground">
+              {skate.brand}
+              {skate.series ? ` · ${skate.series}` : ""}
+            </p>
+          </div>
+        </div>
+      </td>
+      <td>
+        <p className="text-sm font-semibold leading-5 text-foreground">
+          {formatMouseSkateMaterial(skate.material)}
+        </p>
+      </td>
+      <td>
+        <p className="text-sm font-semibold leading-5 text-foreground">
+          {formatMouseSkateShape(skate.shape)}
+        </p>
+        {dimensions.footprint ? (
+          <p className="text-sm leading-5 text-muted-foreground">
+            {dimensions.footprint}
+          </p>
+        ) : null}
+      </td>
+      <td>
+        <p className="font-mono text-sm text-foreground">
+          {dimensions.thickness ?? "Not listed"}
+        </p>
+      </td>
+      <td>
+        <div className="flex max-w-[220px] flex-wrap gap-1.5">
+          {supportedSurfaces.length > 0 ? (
+            supportedSurfaces.map((item) => (
+              <span
+                key={item.surface}
+                className={cn(
+                  "inline-flex items-center rounded border px-1.5 py-0.5 text-[11px] font-medium leading-4",
+                  getMouseSkateSurfaceFitClass(item.fit),
+                )}
+                title={`${item.label} pad compatibility: ${item.fit}`}
+              >
+                {item.label}
+              </span>
+            ))
+          ) : (
+            <span className="text-xs text-muted-foreground">Unverified</span>
+          )}
+        </div>
+      </td>
+      <td className="text-right">
+        <div className="flex items-center justify-end gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant={selectedForCompare ? "secondary" : "outline"}
+            aria-pressed={selectedForCompare}
+            aria-label={
+              selectedForCompare
+                ? `Selected ${fullName} — remove from comparison`
+                : compareDisabled
+                  ? `Compare ${fullName} (maximum 3 skates selected)`
+                  : `Compare ${fullName}`
+            }
+            disabled={compareDisabled && !selectedForCompare}
+            onClick={() => onToggleCompare(skate.slug)}
+            className="h-9 px-2.5 text-xs"
+          >
+            <ArrowLeftRight className="size-3.5" aria-hidden="true" />
+            {selectedForCompare ? "Selected" : "Compare"}
+          </Button>
+          <IconTooltip label={`Open ${fullName} profile`} side="left">
+            <Button size="icon-sm" variant="outline" asChild>
+              <Link href={detailHref} aria-label={`Open ${fullName} profile`}>
+                <Eye className="size-4" />
+              </Link>
+            </Button>
+          </IconTooltip>
+        </div>
+      </td>
+    </tr>
   );
 }
 
-function FilterSelectField({
+function MouseSkateFilterControls({
+  filters,
+  brandOptions,
+  materialOptions,
+  shapeOptions,
+  surfaceOptions,
+  compatibilityOptions,
+  updateFilter,
+}: {
+  filters: MouseSkateFilterState;
+  brandOptions: Array<{ value: string; label: string }>;
+  materialOptions: Array<{ value: string; label: string }>;
+  shapeOptions: Array<{ value: string; label: string }>;
+  surfaceOptions: Array<{ value: string; label: string }>;
+  compatibilityOptions: Array<{ value: string; label: string }>;
+  updateFilter: <K extends keyof MouseSkateFilterState>(
+    key: K,
+    value: MouseSkateFilterState[K],
+  ) => void;
+}) {
+  return (
+    <>
+      <FilterSelect
+        label="Brand"
+        value={filters.brand}
+        onValueChange={(value) => updateFilter("brand", value)}
+        options={brandOptions}
+      />
+      <FilterSelect
+        label="Material"
+        value={filters.material}
+        onValueChange={(value) => updateFilter("material", value)}
+        options={materialOptions}
+      />
+      <FilterSelect
+        label="Shape"
+        value={filters.shape}
+        onValueChange={(value) => updateFilter("shape", value)}
+        options={shapeOptions}
+      />
+      <FilterSelect
+        label="Pad surface"
+        value={filters.surface}
+        onValueChange={(value) => updateFilter("surface", value)}
+        options={surfaceOptions}
+      />
+      <FilterSelect
+        label="Fit"
+        value={filters.compatibility}
+        onValueChange={(value) => updateFilter("compatibility", value)}
+        options={compatibilityOptions}
+      />
+      <FilterSelect
+        label="Sort"
+        value={filters.sort}
+        onValueChange={(value) => updateFilter("sort", value as MouseSkateSortKey)}
+        options={SORT_OPTIONS}
+      />
+    </>
+  );
+}
+
+function FilterSelect({
   label,
   value,
   onValueChange,
@@ -626,16 +591,19 @@ function FilterSelectField({
   label: string;
   value: string;
   onValueChange: (next: string) => void;
-  options: ReadonlyArray<SelectOption>;
+  options: ReadonlyArray<{ value: string; label: string }>;
 }) {
-  const selected = options.find((option) => option.value === value);
+  const selectedLabel =
+    options.find((option) => option.value === value)?.label ?? options[0]?.label;
 
   return (
-    <div className="space-y-1.5">
-      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+    <div className="space-y-2">
+      <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
+        {label}
+      </p>
       <Select value={value} onValueChange={onValueChange}>
-        <SelectTrigger aria-label={label} className="h-10 w-full">
-          <span className="truncate">{selected?.label ?? options[0]?.label}</span>
+        <SelectTrigger aria-label={label}>
+          <span className="truncate">{selectedLabel}</span>
         </SelectTrigger>
         <SelectContent>
           {options.map((option) => (
