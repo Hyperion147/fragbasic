@@ -13,42 +13,61 @@ import { Button } from "@/components/ui/button";
 import {
   buildCollectionJsonLd,
   buildFaqJsonLd,
+  buildItemListJsonLd,
   buildMetadata,
   seoKeywords,
 } from "@/lib/seo";
-import { mouseSkateFaqs, mouseSkateLinkGroups } from "@/lib/seo-content";
+import { mouseSkateLinkGroups } from "@/lib/seo-content";
+import {
+  getMouseSkateCatalogFaqs,
+  getMouseSkateCatalogSeoCopy,
+  skateItemListItems,
+} from "@/lib/seo-page-copy";
 import { getPublicMouseSkates } from "@/server/catalog/accessories";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = buildMetadata({
-  title: "Mouse Skates Catalog & Specs",
-  description:
-    "Browse and compare FPS mouse skates by brand, material, shape, dimensions, thickness, and cloth, hybrid, or glass mousepad compatibility.",
-  path: "/accessories/mouse-skates",
-  keywords: [
-    ...seoKeywords.skates,
-    ...seoKeywords.questions,
-    ...seoKeywords.comparisons,
-  ],
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const skates = await getPublicMouseSkates();
+  const seo = getMouseSkateCatalogSeoCopy(skates.length);
+
+  return buildMetadata({
+    title: seo.title,
+    description: seo.description,
+    path: "/accessories/mouse-skates",
+    keywords: [
+      ...seoKeywords.skates,
+      ...seoKeywords.questions,
+      ...seoKeywords.comparisons,
+    ],
+  });
+}
 
 export default async function MouseSkatesPage() {
   const skates = await getPublicMouseSkates();
   const brandCount = new Set(skates.map((skate) => skate.brand)).size;
+  const seo = getMouseSkateCatalogSeoCopy(skates.length);
+  const faqs = getMouseSkateCatalogFaqs();
 
   return (
     <main className="min-h-screen bg-background text-foreground">
       <JsonLd
         data={buildCollectionJsonLd({
-          name: "FragBasic Mouse Skates Catalog",
-          description:
-            "Browse and compare mouse skates by brand, material, shape, dimensions, thickness, and mousepad surface compatibility.",
+          name: seo.title,
+          description: seo.description,
           path: "/accessories/mouse-skates",
           itemCount: skates.length,
         })}
       />
-      <JsonLd data={buildFaqJsonLd(mouseSkateFaqs)} />
+      <JsonLd
+        data={buildItemListJsonLd({
+          name: "FragBasic mouse skates catalog",
+          description: seo.description,
+          path: "/accessories/mouse-skates",
+          items: skateItemListItems(skates),
+        })}
+      />
+      <JsonLd data={buildFaqJsonLd(faqs)} />
 
       <section className="border-b border-border bg-background">
         <div className="page-hero">
@@ -91,7 +110,7 @@ export default async function MouseSkatesPage() {
       <section className="page-section border-t border-border">
         <SiteSection>
           <div className="space-y-6">
-            <AiFaq items={mouseSkateFaqs} />
+            <AiFaq items={faqs} />
             <PopularSearches
               title="Popular mouse skate searches"
               description="Jump directly to cloth, glass, dot, or specific skate specifications and comparisons."
