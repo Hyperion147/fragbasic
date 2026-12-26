@@ -101,7 +101,7 @@ function ScaleRadar({
           <Tooltip variant="frosted-glass" />
 
           {mousepads.map((mousepad, index) => {
-            const chartColors = getMousepadChartColors();
+            const chartColors = getMousepadChartColors(index);
 
             return (
               <Radar
@@ -127,8 +127,8 @@ function ScaleRadar({
 
 function getChartConfig(mousepads: Mousepad[]) {
   return Object.fromEntries(
-    mousepads.map((mousepad) => {
-      const color = getMousepadChartColors().stroke;
+    mousepads.map((mousepad, index) => {
+      const color = getMousepadChartColors(index).stroke;
 
       return [
         mousepad.slug,

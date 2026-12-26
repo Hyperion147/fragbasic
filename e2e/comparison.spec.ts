@@ -81,3 +81,46 @@ test("mixed trio uses calibrated feel and preserves joint leaders", async ({
     ),
   ).toBe(true);
 });
+
+for (const [label, path, padNames] of [
+  [
+    "two-pad",
+    "/mousepads/compare/universal?pads=test-pad,test-fast-pad",
+    ["Control Pad", "Fast Pad"],
+  ],
+  [
+    "three-pad",
+    "/mousepads/compare/universal?pads=test-pad,test-fast-pad,test-glass",
+    ["Control Pad", "Fast Pad", "Glass Pad"],
+  ],
+  ["matchup", "/mousepads/compare/test-matchup", ["Control Pad", "Fast Pad"]],
+] as const) {
+  test(`${label} charts give each pad its own color and match the legend`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    if (path.includes("/universal")) {
+      await page.getByText("Desk conditions", { exact: true }).click();
+      await expect(page.getByText("Desk-condition handling", { exact: true })).toBeVisible();
+    }
+    const charts = page.locator('[data-slot="chart"]');
+    await expect(charts.first().locator(".recharts-radar-polygon")).toHaveCount(padNames.length);
+
+    for (const chart of await charts.all()) {
+      // Shapes are drawn in pad order; the legend sorts its own entries, so match those by name.
+      const shapes = await chart
+        .locator(".recharts-radar-polygon path")
+        .evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).stroke));
+      expect(shapes).toHaveLength(padNames.length);
+      expect(new Set(shapes).size).toBe(padNames.length);
+
+      const legend = chart.locator(".recharts-legend-wrapper");
+      for (const [index, name] of padNames.entries()) {
+        await expect(legend.getByText(name, { exact: true }).locator("div")).toHaveCSS(
+          "background-color",
+          shapes[index],
+        );
+      }
+    }
+  });
+}

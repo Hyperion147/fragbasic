@@ -7,10 +7,10 @@ import {
 } from "@/components/ui/card";
 import {
   SPEED_CONTROL_ZONES,
-  MOUSEPAD_GRAPH_COLOR,
   formatFeelLabel,
   formatMousepadValue,
   getCalibratedFeelValue,
+  getMousepadChartColors,
   type FeelScaleMode,
   getMousepadFullName,
   getMousepadSpeedControlPosition,
@@ -40,9 +40,9 @@ export function MultiPositionChart({ mousepads, mode }: Props) {
         <div className="overflow-hidden rounded-md bg-background/60">
 
           <div className="space-y-2 sm:space-y-3">
-            {mousepads.map((mousepad) => {
+            {mousepads.map((mousepad, index) => {
               const position = getMousepadSpeedControlPosition(mousepad, mode);
-              const color = MOUSEPAD_GRAPH_COLOR;
+              const color = getMousepadChartColors(index).solid;
               const zoneLabel = getSpeedControlZoneLabel(position);
 
               return (

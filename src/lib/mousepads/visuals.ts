@@ -2,6 +2,14 @@ import type { Mousepad, MousepadCategory, MousepadColorway } from "@/types/mouse
 import { getCalibratedFeel, type FeelScaleMode } from "./calibration";
 
 export const MOUSEPAD_GRAPH_COLOR = "#7c3aed";
+
+/** Series colors by position on a comparison chart. Chosen to stay apart under color-vision deficiency. */
+export const MOUSEPAD_SERIES_COLORS = [
+  MOUSEPAD_GRAPH_COLOR,
+  "var(--fit-usable-fg)", // amber
+  "var(--fit-good-fg)", // sky
+] as const;
+
 export const SPEED_CONTROL_ZONES = [
   { label: "Very controlled", shortLabel: "Very ctrl", start: 0, end: 18 },
   { label: "Controlled", shortLabel: "Control", start: 18, end: 36 },
@@ -70,11 +78,13 @@ export function getFeaturedColorwaySlug(mousepad?: Mousepad) {
   return mousepad.visuals.defaultColorway;
 }
 
-export function getMousepadChartColors() {
+export function getMousepadChartColors(seriesIndex = 0) {
+  const color = MOUSEPAD_SERIES_COLORS[seriesIndex % MOUSEPAD_SERIES_COLORS.length];
+
   return {
-    solid: MOUSEPAD_GRAPH_COLOR,
-    fill: MOUSEPAD_GRAPH_COLOR,
-    stroke: MOUSEPAD_GRAPH_COLOR,
+    solid: color,
+    fill: color,
+    stroke: color,
   };
 }
 
