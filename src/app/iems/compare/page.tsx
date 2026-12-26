@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 
+import Link from "next/link";
+
 import { IemCompare } from "@/components/iems/iem-compare";
 import { JsonLd } from "@/components/json-ld";
 import { SiteBreadcrumbs } from "@/components/site-breadcrumbs";
 import { SiteSection } from "@/components/SiteSection";
 import { Badge } from "@/components/ui/badge";
 import { AiFaq } from "@/components/seo/ai-blocks";
+import { curatedIemComparisons } from "@/lib/curated-comparisons";
 import { getPublicIems } from "@/server/catalog/iems";
 import { listActiveOffersByType } from "@/server/affiliates/repo";
 import { iemCompareFaqs } from "@/lib/seo-content";
@@ -49,7 +52,7 @@ export default async function IemComparePage() {
               ]}
             />
             <div className="flex flex-wrap gap-2">
-              <Badge className="text-black">IEM compare</Badge>
+              <Badge>IEM compare</Badge>
               <Badge variant="outline">Two at a time</Badge>
             </div>
             <h1 className="page-title-compact mt-5">
@@ -61,6 +64,25 @@ export default async function IemComparePage() {
 
       <section className="page-section">
         <SiteSection>
+          <div className="mb-6">
+            <p className="compact-label">Published matchups</p>
+            <h2 className="panel-title mt-2">Popular IEM head-to-heads</h2>
+            <ul className="mt-4 grid gap-3 md:grid-cols-2">
+              {curatedIemComparisons.map((comparison) => (
+                <li key={comparison.slug}>
+                  <Link
+                    href={`/iems/compare/${comparison.slug}`}
+                    className="block rounded-xl border border-border bg-card/70 p-4 transition-colors hover:border-foreground/20"
+                  >
+                    <p className="font-semibold text-foreground">{comparison.title}</p>
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                      {comparison.excerpt}
+                    </p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
           <IemCompare iems={iems} offersByProduct={offersByProduct} />
         </SiteSection>
       </section>

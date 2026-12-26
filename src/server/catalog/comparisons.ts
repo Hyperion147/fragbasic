@@ -1,5 +1,9 @@
 import { cache } from "react";
 
+import {
+  getCuratedGlasspadComparison,
+  mergePublishedComparisons,
+} from "@/lib/curated-comparisons";
 import * as repo from "@/server/comparisons/repo";
 import type { Mousepad } from "@/types/mousepad";
 import type { MousepadComparison } from "@/types/comparison";
@@ -22,21 +26,26 @@ function toPublicComparison(
 
 /**
  * Public comparison reads. Draft rows stay in the CMS and are never exposed.
+ * Curated glasspad matchups fill in when the CMS has no published row.
  */
 export const getPublicComparisons = cache(
   async (): Promise<MousepadComparison[]> => {
     const rows = await repo.listComparisons();
-    return rows
-      .filter((row) => row.status === "published")
-      .map(toPublicComparison);
+    return mergePublishedComparisons(
+      rows
+        .filter((row) => row.status === "published")
+        .map(toPublicComparison),
+      rows.map((row) => row.slug),
+    );
   },
 );
 
 export const getPublicComparisonBySlug = cache(
   async (slug: string): Promise<MousepadComparison | null> => {
     const row = await repo.getComparisonBySlug(slug);
-    if (!row || row.status !== "published") return null;
-    return toPublicComparison(row);
+    if (row?.status === "published") return toPublicComparison(row);
+    if (row?.status === "draft") return null;
+    return getCuratedGlasspadComparison(slug);
   },
 );
 

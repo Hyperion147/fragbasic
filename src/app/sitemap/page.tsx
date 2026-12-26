@@ -29,6 +29,8 @@ const groups = [
       { label: "Universal mousepad compare", href: "/mousepads/compare/universal" },
       { label: "Published mousepad matchups", href: "/mousepads/compare" },
       { label: "Compare IEMs", href: "/iems/compare" },
+      { label: "Truthear Hexa vs Simgot SuperMix 4", href: "/iems/compare/truthear-hexa-vs-simgot-supermix-4" },
+      { label: "Wallhack SP-005 vs Razer Atlas", href: "/mousepads/compare/wallhack-sp-005-vs-razer-atlas" },
       { label: "Compare mouse skates", href: "/accessories/mouse-skates/compare" },
       { label: "Best gear lists", href: "/best" },
     ],

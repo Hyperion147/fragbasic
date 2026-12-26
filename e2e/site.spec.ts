@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const routes = ["/", "/mousepads", "/mousepads/compare/universal", "/iems", "/accessories/mouse-skates/browse", "/best", "/mousepads/guides", "/editorial-policy", "/disclosure", "/cms67"];
+const routes = ["/", "/mousepads", "/mousepads/compare/universal", "/iems", "/iems/compare", "/accessories/mouse-skates", "/best", "/mousepads/guides", "/editorial-policy", "/disclosure", "/cms67"];
 for (const route of routes) {
   test(`accessible responsive route ${route}`, async ({ page }) => {
     const response = await page.goto(route);
