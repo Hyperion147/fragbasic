@@ -605,7 +605,7 @@ test.skipIf(!isDbTestConfigured)(
       const applied = await upgradeClient<{ count: string }[]>`
         select count(*)::text as count from drizzle.__drizzle_migrations
       `;
-      expect(Number(applied[0]?.count)).toBe(5);
+      expect(Number(applied[0]?.count)).toBe(journal.entries.length);
 
       // AFTER 0002: verify all permissive direct + inherited PUBLIC grants are gone,
       // draft rows are unreadable to anon/authenticated, account RLS & trigger still work.

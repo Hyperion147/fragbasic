@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { useCountry } from "@/components/regional-price";
 import { Button } from "@/components/ui/button";
-import { formatOfferPrice, sortOffersForVisitor } from "@/lib/affiliates/region";
+import { affiliateRegionLabel, formatOfferPrice, sortOffersForVisitor } from "@/lib/affiliates/region";
 import type { PublicAffiliateOffer } from "@/lib/affiliates/types";
 import { CopyCouponButton } from "./copy-coupon-button";
 
@@ -36,7 +36,7 @@ export function WhereToBuy({ offers }: { offers: PublicAffiliateOffer[] }) {
               <div className="min-w-0">
                 <p className="font-medium text-foreground">{offer.storeName}</p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {offer.region === "IN" ? "India" : "Global"}
+                  {affiliateRegionLabel(offer.region)}
                   {price ? ` · ${price}` : ""}
                 </p>
                 {offer.couponCode ? (

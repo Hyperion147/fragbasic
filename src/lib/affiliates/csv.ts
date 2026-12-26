@@ -129,7 +129,7 @@ export function parseAffiliateOfferCsv(input: string): {
       return;
     }
     if (!AFFILIATE_REGIONS.includes(region as AffiliateRegion)) {
-      errors.push(`Row ${rowNumber}: region must be IN or GLOBAL.`);
+      errors.push(`Row ${rowNumber}: region must be IN, US, UK, EU, CA, or GLOBAL.`);
       return;
     }
     if (!record.storeName?.trim()) {

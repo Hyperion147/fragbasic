@@ -36,6 +36,13 @@
       "when": 1798119527175,
       "tag": "0004_affiliate_offers",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798286539993,
+      "tag": "0005_affiliate_regional_regions",
+      "breakpoints": true
     }
   ]
 }
