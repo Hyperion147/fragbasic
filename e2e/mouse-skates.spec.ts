@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { encode } from "next-auth/jwt";
 
@@ -7,6 +7,23 @@ const disposable =
   ["127.0.0.1", "localhost"].includes(
     new URL(process.env.DATABASE_URL ?? "https://invalid").hostname,
   );
+
+async function applyTheme(page: Page, mode: "dark" | "light") {
+  await page.evaluate((theme) => {
+    document.documentElement.classList.toggle("light", theme === "light");
+  }, mode);
+  // Theme tokens update immediately, but cards and links keep 150ms color
+  // transitions. Axe can otherwise sample mid-transition contrast.
+  await page.evaluate(async () => {
+    const animations = document.getAnimations().filter((animation) => {
+      const iterations = animation.effect?.getComputedTiming().iterations;
+      return animation.playState === "running" && iterations !== Infinity;
+    });
+    await Promise.all(
+      animations.map((animation) => animation.finished.catch(() => undefined)),
+    );
+  });
+}
 
 test.describe("mouse skates public routes", () => {
   test("listing, browse, compare, and unrated detail pages render cleanly without missing-data errors", async ({
@@ -37,9 +54,7 @@ test.describe("mouse skates public routes", () => {
     await expect(page.getByRole("img", { name: /Dots skate color/i })).toBeVisible();
 
     for (const theme of ["dark", "light"] as const) {
-      await page.evaluate((mode) => {
-        document.documentElement.classList.toggle("light", mode === "light");
-      }, theme);
+      await applyTheme(page, theme);
       const scan = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
         .analyze();
@@ -80,9 +95,7 @@ test.describe("mouse skates public routes", () => {
 
     // Check WCAG AA on compare page in dark and light themes
     for (const theme of ["dark", "light"] as const) {
-      await page.evaluate((mode) => {
-        document.documentElement.classList.toggle("light", mode === "light");
-      }, theme);
+      await applyTheme(page, theme);
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= window.innerWidth + 1,
@@ -128,9 +141,7 @@ test.describe("mouse skates public routes", () => {
 
     // Check WCAG AA on the catalog page in both dark (default) and light themes
     for (const theme of ["dark", "light"] as const) {
-      await page.evaluate((mode) => {
-        document.documentElement.classList.toggle("light", mode === "light");
-      }, theme);
+      await applyTheme(page, theme);
       const scan = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
         .analyze();
