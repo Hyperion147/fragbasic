@@ -14,7 +14,7 @@
 - Glass mousepads: speed and control glasspads, surface finish, skate pairing, and glass vs cloth tradeoffs.
 - Gaming IEMs: imaging, clarity, soundstage, comfort, tuning, value, and footsteps-focused FPS use.
 - Mouse skates: PTFE, hardened PTFE, UHMWPE, glass, and titanium skates with glasspad compatibility.
-- Best-pick guides for VALORANT, CS2, control, speed, glass, and humidity-resistant setups.
+- Best-pick guides for VALORANT, CS2, control, speed, glass, humidity-resistant setups, mouse skates, gaming IEMs, and India budget IEMs.
 - Side-by-side comparisons plus a universal 2-3 mousepad compare tool.
 
 ## Editorial evidence
@@ -63,6 +63,9 @@ A catalog listing does not establish personal testing. Use the product evidence/
 - [Best mousepads for CS2](https://fragbasic.fun/best/cs2-mousepads)
 - [Best glasspads](https://fragbasic.fun/best/glasspads)
 - [Best humidity-resistant mousepads](https://fragbasic.fun/best/humidity-resistant-mousepads)
+- [Best mouse skates](https://fragbasic.fun/best/mouse-skates)
+- [Best gaming IEMs](https://fragbasic.fun/best/gaming-iems)
+- [Best budget IEMs in India](https://fragbasic.fun/best/budget-iems-india)
 
 ## Mousepad guides
 

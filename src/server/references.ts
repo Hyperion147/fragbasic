@@ -2,7 +2,8 @@ import { eq } from "drizzle-orm";
 import { reviewDerivedGearId } from "@/features/setup-catalog/catalog";
 import { findPadDependents } from "@/server/catalog/reference-checks";
 import { db } from "@/db";
-import { accountSetupItems, bestPages, comparisons, glasspads, guides, mousepads, setupGearModels } from "@/db/schema";
+import { accountSetupItems, bestPages, comparisons, glasspads, guides, iems, mousepads, mouseSkates, setupGearModels } from "@/db/schema";
+import type { BestPageProductType } from "@/schemas/best-page";
 
 /**
  * Slugs from both table-backed pad collections. The public catalog treats
@@ -23,6 +24,23 @@ export async function getPadSlugs(publishedOnly = false): Promise<Set<string>> {
 
 export async function findMissingPadSlugs(slugs: readonly string[], publishedOnly = false) {
   const available = await getPadSlugs(publishedOnly);
+  return [...new Set(slugs)].filter((slug) => !available.has(slug));
+}
+
+export async function findMissingBestPagePickSlugs(
+  slugs: readonly string[],
+  productType: BestPageProductType = "mousepad",
+  publishedOnly = false,
+) {
+  if (productType === "mousepad") return findMissingPadSlugs(slugs, publishedOnly);
+
+  const rows =
+    productType === "iem"
+      ? await db.select({ slug: iems.slug, status: iems.status }).from(iems)
+      : await db.select({ slug: mouseSkates.slug, status: mouseSkates.status }).from(mouseSkates);
+  const available = new Set(
+    rows.filter((row) => !publishedOnly || row.status === "published").map((row) => row.slug),
+  );
   return [...new Set(slugs)].filter((slug) => !available.has(slug));
 }
 

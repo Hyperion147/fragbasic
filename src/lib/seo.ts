@@ -275,6 +275,12 @@ export const seoKeywords = {
     "what mousepad do pro gamers use",
     "what mousepad do valorant pros use",
     "what mousepad do cs2 pros use",
+    "best mouse skates",
+    "best mouse skates for cloth pad",
+    "best gaming iems",
+    "best iem for fps",
+    "best budget iems india",
+    "best iem under 5000",
   ],
   guides: [
     "mousepad guide",

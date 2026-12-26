@@ -165,6 +165,10 @@ export async function getCatalogHealth(): Promise<CatalogHealthReport> {
   ]);
 
   const publishedPadSlugs = new Set([...mousepadRows, ...glasspadRows].filter((row) => row.status === "published").map((row) => row.slug));
+  const iemSlugs = new Set(iemRows.map((row) => row.slug));
+  const publishedIemSlugs = new Set(iemRows.filter((row) => row.status === "published").map((row) => row.slug));
+  const skateSlugs = new Set(skateRows.map((row) => row.slug));
+  const publishedSkateSlugs = new Set(skateRows.filter((row) => row.status === "published").map((row) => row.slug));
   const seenPadSlugs = new Set<string>();
   for (const row of [...mousepadRows, ...glasspadRows]) {
     if (seenPadSlugs.has(row.slug)) issues.push({ level: "error", module: "mousepads", slug: row.slug, message: "Duplicate slug across the pad catalogs" });
@@ -319,14 +323,18 @@ export async function getCatalogHealth(): Promise<CatalogHealthReport> {
   modules.push(
     inspectRows("best-pages", bestPageRows, bestPageDataSchema, issues, {
       validate: (row, data) => {
-        const page = data as { pickSlugs: Array<{ slug: string }> };
+        const page = data as { productType?: string; pickSlugs: Array<{ slug: string }> };
+        const productType = page.productType ?? "mousepad";
+        const known = productType === "iem" ? iemSlugs : productType === "mouse-skate" ? skateSlugs : padSlugs;
+        const published = productType === "iem" ? publishedIemSlugs : productType === "mouse-skate" ? publishedSkateSlugs : publishedPadSlugs;
+        const noun = productType === "iem" ? "IEM" : productType === "mouse-skate" ? "skate" : "pad";
         for (const pick of page.pickSlugs) {
-          if (!padSlugs.has(pick.slug) || (row.status === "published" && !publishedPadSlugs.has(pick.slug))) {
+          if (!known.has(pick.slug) || (row.status === "published" && !published.has(pick.slug))) {
             issues.push({
               level: "error",
               module: "best-pages",
               slug: row.slug,
-              message: `Missing or unpublished pad reference: ${pick.slug}`,
+              message: `Missing or unpublished ${noun} reference: ${pick.slug}`,
             });
           }
         }

@@ -35,6 +35,15 @@ describe("catalog sitemap", () => {
     expect(urls).toEqual(expect.arrayContaining(["https://fragbasic.fun/", "https://fragbasic.fun/iems", "https://fragbasic.fun/iems/test", "https://fragbasic.fun/mousepads/finder"]));
     expect(urls.some((url) => /draft-iem|cms67|\/api\/|\?/.test(url))).toBe(false);
   });
+  it("includes code-defined best guides even when the database has no best pages", async () => {
+    const urls = (await getPublicSitemap()).map((entry) => entry.url);
+    expect(urls).toEqual(expect.arrayContaining([
+      "https://fragbasic.fun/best/mouse-skates",
+      "https://fragbasic.fun/best/gaming-iems",
+      "https://fragbasic.fun/best/budget-iems-india",
+      "https://fragbasic.fun/best/cs2-mousepads",
+    ]));
+  });
   it("retains the newest timestamp across duplicate catalog records", async () => {
     rows(listMousepads, [{ ...pad, updatedAt: new Date("2026-11-01") }]);
     rows(listGlasspads, [pad]);

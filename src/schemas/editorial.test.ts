@@ -35,6 +35,7 @@ const bestPageFixture: BestPageDataInput = {
     },
   ],
   keywords: ["test"],
+  productType: "mousepad",
 };
 
 describe("iemSchema", () => {
@@ -101,5 +102,26 @@ describe("bestPageWriteSchema", () => {
     });
 
     expect(parsed.success).toBe(false);
+  });
+
+  it("defaults missing productType to mousepad and accepts IEM or skate picks", () => {
+    const withoutType = { ...bestPageFixture };
+    delete (withoutType as { productType?: string }).productType;
+    const parsedDefault = bestPageWriteSchema.safeParse({
+      status: "published",
+      data: withoutType,
+    });
+    expect(parsedDefault.success, parsedDefault.error?.message).toBe(true);
+    expect(parsedDefault.data?.data.productType).toBe("mousepad");
+
+    const parsedIem = bestPageWriteSchema.safeParse({
+      status: "published",
+      data: {
+        ...bestPageFixture,
+        productType: "iem",
+        pickSlugs: [{ slug: "7hz-salnotes-zero", label: "Imaging", reason: "Catalog pick.", bestFor: "FPS" }],
+      },
+    });
+    expect(parsedIem.success, parsedIem.error?.message).toBe(true);
   });
 });

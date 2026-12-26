@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { getApprovedMouseSkateImage } from "@/lib/accessories/mouse-skates";
+import { EDITORIAL_BEST_PAGES } from "@/lib/best-page-guides";
 import { getBrandSlug } from "@/lib/brands";
 import { getAbsoluteUrl } from "@/lib/seo";
 import * as mousepads from "@/server/mousepads/repo";
@@ -22,7 +23,18 @@ const PUBLIC_ROUTES = [
 /** Only public pages belong here; API, CMS, search/filter URLs are excluded. */
 export async function getPublicSitemap(): Promise<MetadataRoute.Sitemap> {
   const catalog = await getCatalogSitemap();
-  return [...PUBLIC_ROUTES.map((path) => ({ url: getAbsoluteUrl(path) })), ...catalog];
+  const seen = new Set(catalog.map((entry) => entry.url));
+  const editorialBest = EDITORIAL_BEST_PAGES
+    .map((page) => ({
+      url: getAbsoluteUrl(`/best/${page.slug}`),
+      lastModified: new Date(page.updatedAt),
+    }))
+    .filter((entry) => !seen.has(entry.url));
+  return [
+    ...PUBLIC_ROUTES.map((path) => ({ url: getAbsoluteUrl(path) })),
+    ...catalog,
+    ...editorialBest,
+  ];
 }
 
 // Use database modification timestamps, rather than build time or an embedded

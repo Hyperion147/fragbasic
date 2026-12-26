@@ -12,7 +12,7 @@ export function getAlternativeSlugs(data: unknown): string[] {
 export type ReferenceCatalog = {
   pads: Pad[];
   comparisons: Array<Editorial & { data: { leftSlug: string; rightSlug: string } }>;
-  bestPages: Array<Editorial & { data: { pickSlugs: Array<{ slug: string }> } }>;
+  bestPages: Array<Editorial & { data: { productType?: string; pickSlugs: Array<{ slug: string }> } }>;
   guides: Array<Editorial & { data: { relatedPadSlugs: string[] } }>;
 };
 
@@ -21,7 +21,7 @@ export function findPadDependents(catalog: ReferenceCatalog, slug: string, publi
   const visible = (row: Editorial) => !publishedOnly || row.status === "published";
   return [
     ...catalog.comparisons.filter((row) => visible(row) && [row.data.leftSlug, row.data.rightSlug].includes(slug)).map((row) => `comparison:${row.slug}`),
-    ...catalog.bestPages.filter((row) => visible(row) && row.data.pickSlugs.some((pick) => pick.slug === slug)).map((row) => `best:${row.slug}`),
+    ...catalog.bestPages.filter((row) => visible(row) && (row.data.productType ?? "mousepad") === "mousepad" && row.data.pickSlugs.some((pick) => pick.slug === slug)).map((row) => `best:${row.slug}`),
     ...catalog.guides.filter((row) => visible(row) && row.data.relatedPadSlugs.includes(slug)).map((row) => `guide:${row.slug}`),
     ...catalog.pads.filter((row) => visible(row) && row.slug !== slug && getAlternativeSlugs(row.data).includes(slug)).map((row) => `pad:${row.slug}`),
   ];
