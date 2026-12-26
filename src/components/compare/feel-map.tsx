@@ -19,8 +19,8 @@ export function FeelMap({
   left: Mousepad
   right: Mousepad
 }) {
-  const leftColors = getMousepadChartColors()
-  const rightColors = getMousepadChartColors()
+  const leftColors = getMousepadChartColors(0)
+  const rightColors = getMousepadChartColors(1)
   const scaleModes = getFeelScaleModesForComparison([left, right])
 
   return (

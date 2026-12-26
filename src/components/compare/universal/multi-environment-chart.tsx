@@ -18,7 +18,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { MOUSEPAD_GRAPH_COLOR } from "@/lib/mousepads";
+import { getMousepadChartColors } from "@/lib/mousepads";
 import type { Mousepad } from "@/types/mousepad";
 
 type Props = {
@@ -51,13 +51,13 @@ export function MultiEnvironmentChart({ mousepads }: Props) {
     string,
     { label: string; colors: { light: string[] } }
   > = Object.fromEntries(
-    mousepads.map((mousepad) => {
+    mousepads.map((mousepad, index) => {
       return [
         mousepad.slug,
         {
           label: mousepad.name,
           colors: {
-            light: [MOUSEPAD_GRAPH_COLOR],
+            light: [getMousepadChartColors(index).stroke],
           },
         },
       ];
@@ -89,15 +89,17 @@ export function MultiEnvironmentChart({ mousepads }: Props) {
           <Legend isClickable />
           <Tooltip variant="frosted-glass" />
 
-          {mousepads.map((mousepad) => {
+          {mousepads.map((mousepad, index) => {
+            const chartColors = getMousepadChartColors(index);
+
             return (
               <Radar
                 key={mousepad.slug}
                 dataKey={mousepad.slug}
                 variant="lines"
                 radarProps={{
-                  stroke: MOUSEPAD_GRAPH_COLOR,
-                  fill: MOUSEPAD_GRAPH_COLOR,
+                  stroke: chartColors.stroke,
+                  fill: chartColors.fill,
                 }}
                 isClickable
               >

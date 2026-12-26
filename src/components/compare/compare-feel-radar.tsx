@@ -63,8 +63,8 @@ function ScaleRadar({
     right: Mousepad;
     mode: FeelScaleMode;
 }) {
-    const leftChartColors = getMousepadChartColors();
-    const rightChartColors = getMousepadChartColors();
+    const leftChartColors = getMousepadChartColors(0);
+    const rightChartColors = getMousepadChartColors(1);
     const data = FEEL_METRICS.map((metric) => ({
         metric: metric.shortLabel,
         left: getCalibratedFeelValue(left, metric.key, mode),
