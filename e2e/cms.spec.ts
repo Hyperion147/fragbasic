@@ -70,6 +70,12 @@ test("authenticated CMS dashboard, catalog table, and editor render", async ({
   await expect(page.getByRole("heading", { name: "Affiliate Links" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Create offer" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Import offers" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Amazon US" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Amazon UK" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "MaxGaming" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Lethal Gaming Gear" })).toBeVisible();
+  await expect(page.getByText("Amazon US", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("US · USD").first()).toBeVisible();
 
   await page.goto("/cms67/mousepads");
   await expect(page.getByRole("heading", { name: "Mousepads" })).toBeVisible();

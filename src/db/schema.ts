@@ -217,7 +217,14 @@ export const affiliateProductTypeEnum = pgEnum("affiliate_product_type", [
     "mousepad",
     "skate",
 ]);
-export const affiliateRegionEnum = pgEnum("affiliate_region", ["IN", "GLOBAL"]);
+export const affiliateRegionEnum = pgEnum("affiliate_region", [
+    "IN",
+    "GLOBAL",
+    "US",
+    "UK",
+    "EU",
+    "CA",
+]);
 
 export const affiliateOffers = pgTable("affiliate_offers", {
     id: uuid("id").primaryKey().defaultRandom(),

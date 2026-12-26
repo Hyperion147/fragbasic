@@ -30,6 +30,36 @@ test("seeded product pages render Where to Buy with a sponsored tracked link", a
   await expect(page.getByRole("link", { name: "Affiliate disclosure" }).first()).toBeVisible();
 });
 
+test("Where to Buy keeps India stores for unknown or IN visitors", async ({ page }) => {
+  await page.goto("/mousepads/test-pad");
+  const stores = page.locator("section[aria-labelledby='where-to-buy-heading'] li");
+  await expect(stores.first()).toContainText("Headphone Zone");
+  await expect(page.getByRole("link", { name: /Buy at Amazon US/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /Buy at MaxGaming/ })).toHaveCount(0);
+});
+
+test("Where to Buy prioritizes US stores for US visitors", async ({ page }) => {
+  await page.addInitScript(() => {
+    sessionStorage.setItem("fragbasic_country", "US");
+  });
+  await page.goto("/mousepads/test-pad");
+  const stores = page.locator("section[aria-labelledby='where-to-buy-heading'] li");
+  await expect(stores.first()).toContainText("Amazon US");
+  await expect(page.getByRole("link", { name: /Buy at Amazon US/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Buy at Headphone Zone/ })).toHaveCount(0);
+});
+
+test("Where to Buy prioritizes EU stores for EU visitors", async ({ page }) => {
+  await page.addInitScript(() => {
+    sessionStorage.setItem("fragbasic_country", "DE");
+  });
+  await page.goto("/mousepads/test-pad");
+  const stores = page.locator("section[aria-labelledby='where-to-buy-heading'] li");
+  await expect(stores.first()).toContainText("MaxGaming");
+  await expect(page.getByRole("link", { name: /Buy at MaxGaming/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Buy at Headphone Zone/ })).toHaveCount(0);
+});
+
 test("best and compare pages show Check Price only when an offer exists", async ({ page }) => {
   await page.goto("/best/test-best");
   const checkPrice = page.getByRole("link", { name: "Check Price" });

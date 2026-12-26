@@ -78,5 +78,31 @@ async function seed() {
     priority: 20,
     isActive: true,
   }).onConflictDoNothing();
+  await db.insert(affiliateOffers).values({
+    id: "33333333-3333-4333-8333-333333333333",
+    productType: "mousepad",
+    productSlug: "test-pad",
+    region: "US",
+    storeName: "Amazon US",
+    affiliateUrl: "https://www.amazon.com/s?k=Test+Control+Pad",
+    couponCode: null,
+    priceAmount: 29.99,
+    currency: "USD",
+    priority: 10,
+    isActive: true,
+  }).onConflictDoNothing();
+  await db.insert(affiliateOffers).values({
+    id: "44444444-4444-4444-8444-444444444444",
+    productType: "mousepad",
+    productSlug: "test-pad",
+    region: "EU",
+    storeName: "MaxGaming",
+    affiliateUrl: "https://www.maxgaming.com/search?q=Test+Control+Pad",
+    couponCode: null,
+    priceAmount: 27.99,
+    currency: "EUR",
+    priority: 10,
+    isActive: true,
+  }).onConflictDoNothing();
 }
 seed().then(() => process.exit(0)).catch((error) => { console.error(error.message); process.exit(1); });
