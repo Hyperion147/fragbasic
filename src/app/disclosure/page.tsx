@@ -42,9 +42,11 @@ export default function DisclosurePage() {
           <h2>Indian and global specialty retailers</h2>
           <p>
             FragBasic also works with Indian audio and gaming retailers such as Headphone Zone, Concept
-            Kart, The Audio Store, GenesisPC, Neomacro, Meckeys, and Amazon India, plus global specialty
-            stores such as Linsoul and HiFiGo. Partner links, coupon codes, and store tags are managed
-            by the site owner and can change after a retailer approves a partnership.
+            Kart, The Audio Store, GenesisPC, Neomacro, Meckeys, and Amazon India, plus international
+            specialty stores such as Linsoul, HiFiGo, ShenZhenAudio, Lethal Gaming Gear, MaxGaming,
+            Wallhack, Pulsar, Artisan, X-raypad, and Amazon US, UK, DE, and CA. Partner links, coupon
+            codes, and store tags are managed by the site owner and can change after a retailer
+            approves a partnership.
           </p>
         </section>
         <section>

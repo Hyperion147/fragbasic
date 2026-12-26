@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Disclosure } from "@/components/data-display";
 
 import { BuyRecommendation } from "@/components/compare/buy-recommendation";
+import { ComparisonFallback } from "@/components/compare/comparison-fallback";
 import { JsonLd } from "@/components/json-ld";import { CompareFeelRadar } from "@/components/compare/compare-feel-radar";
 import { CompareHero } from "@/components/compare/compare-hero";
 import { FeelMap } from "@/components/compare/feel-map";import { ProductFaceoff } from "@/components/compare/product-faceoff";
@@ -19,6 +20,7 @@ import {
   seoKeywords,
 } from "@/lib/seo";
 import {
+  getPublicComparisonBySlug,
   getPublicComparisonPageData,
   getPublicComparisonSlugs,
 } from "@/server/catalog/comparisons";
@@ -42,15 +44,19 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const comparisonData = await getPublicComparisonPageData(slug);
+  const comparison = await getPublicComparisonBySlug(slug);
 
-  if (!comparisonData) {
+  if (!comparison) {
     notFound();
   }
 
-  const { comparison, left, right } = comparisonData;
-  const leftName = getMousepadFullName(left);
-  const rightName = getMousepadFullName(right);
+  const comparisonData = await getPublicComparisonPageData(slug);
+  const leftName = comparisonData
+    ? getMousepadFullName(comparisonData.left)
+    : comparison.leftSlug;
+  const rightName = comparisonData
+    ? getMousepadFullName(comparisonData.right)
+    : comparison.rightSlug;
 
   return buildMetadata({
     title: comparison.title,
@@ -67,8 +73,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       `${leftName} vs ${rightName} which is better`,
       `difference between ${leftName} and ${rightName}`,
       `is ${leftName} better than ${rightName}`,
-      `${left.name} vs ${right.name}`,
-      `${left.brand} vs ${right.brand} mousepad`,
+      `${comparisonData?.left.name ?? comparison.leftSlug} vs ${comparisonData?.right.name ?? comparison.rightSlug}`,
+      `${comparisonData?.left.brand ?? "glasspad"} vs ${comparisonData?.right.brand ?? "glasspad"} mousepad`,
       "mousepad comparison",
     ],
   });
@@ -76,13 +82,33 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ComparePage({ params }: PageProps) {
   const { slug } = await params;
-  const comparisonData = await getPublicComparisonPageData(slug);
+  const comparison = await getPublicComparisonBySlug(slug);
 
-  if (!comparisonData) {
+  if (!comparison) {
     notFound();
   }
 
-  const { comparison, left, right } = comparisonData;
+  const comparisonData = await getPublicComparisonPageData(slug);
+
+  if (!comparisonData) {
+    return (
+      <ComparisonFallback
+        title={comparison.title}
+        description={`${comparison.excerpt} The published catalog records for this matchup are not available in this environment yet.`}
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "Mousepads", href: "/mousepads" },
+          { label: "Compare", href: "/mousepads/compare" },
+          { label: comparison.title },
+        ]}
+        catalogHref="/mousepads/glasspads"
+        catalogLabel="Browse glasspads"
+        compareHref="/mousepads/compare"
+      />
+    );
+  }
+
+  const { left, right } = comparisonData;
   const result = comparePads([left, right]);
   const faqs = getCompareFaqs(left, right, result);
   const [leftOffers, rightOffers] = await Promise.all([

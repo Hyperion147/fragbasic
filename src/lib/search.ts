@@ -6,6 +6,7 @@ import {
 import { formatIemSoundSignature, getIemFullName } from "@/lib/iems/format";
 import { getBrandName } from "@/lib/brands";
 import { formatMousepadValue } from "@/lib/utils/format";
+import type { CuratedIemComparison } from "@/lib/curated-comparisons";
 import type { MousepadComparison } from "@/types/comparison";
 import type { GuideDataInput } from "@/schemas/guide";
 import type { MouseSkate } from "@/types/accessory";
@@ -158,6 +159,19 @@ export function comparisonSearchItems(
     subtitle: comparison.excerpt,
     href: `/mousepads/compare/${comparison.slug}`,
     keywords: [comparison.slug, ...comparison.tags],
+  }));
+}
+
+export function iemComparisonSearchItems(
+  comparisons: readonly CuratedIemComparison[],
+): SearchItem[] {
+  return comparisons.map((comparison) => ({
+    id: `iem-comparison-${comparison.slug}`,
+    kind: "comparison" as const,
+    title: comparison.title,
+    subtitle: comparison.excerpt,
+    href: `/iems/compare/${comparison.slug}`,
+    keywords: [comparison.slug, comparison.leftSlug, comparison.rightSlug, ...comparison.tags],
   }));
 }
 

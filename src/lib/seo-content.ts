@@ -157,6 +157,9 @@ export const glasspadLinkGroups = [
     title: "Glasspad comparisons",
     links: [
       { label: "ATK Crimson vs Wallhack SP-005", href: "/mousepads/compare/atk-crimson-vs-wallhack-sp-005" },
+      { label: "Wallhack SP-005 vs Razer Atlas", href: "/mousepads/compare/wallhack-sp-005-vs-razer-atlas" },
+      { label: "Wallhack SP-005 vs Tekkusai Singularity", href: "/mousepads/compare/wallhack-sp-005-vs-tekkusai-singularity" },
+      { label: "Razer Atlas vs Moonstone Ace L", href: "/mousepads/compare/razer-atlas-vs-asus-rog-moonstone-ace-l" },
       { label: "Tekkusai Phantom vs Singularity", href: "/mousepads/compare/tekkusai-phantom-vs-tekkusai-singularity" },
       { label: "Compare any two glasspads", href: "/mousepads/compare/universal" },
       { label: "Control vs speed mousepads", href: "/mousepads/guides/control-vs-speed-mousepads" },
@@ -230,6 +233,10 @@ export const iemLinkGroups = [
     title: "Compare and choose",
     links: [
       { label: "Compare gaming IEMs side by side", href: "/iems/compare" },
+      { label: "Truthear Hexa vs Simgot SuperMix 4", href: "/iems/compare/truthear-hexa-vs-simgot-supermix-4" },
+      { label: "Simgot EM6L vs SuperMix 4", href: "/iems/compare/simgot-em6l-vs-simgot-supermix-4" },
+      { label: "Truthear Gate vs Tanchjim Bunny", href: "/iems/compare/truthear-gate-vs-tanchjim-bunny" },
+      { label: "Kefine Klean vs Simgot EW200", href: "/iems/compare/kefine-klean-vs-simgot-ew200" },
       { label: "Budget IEMs under INR 5,000", href: "/iems?price=under-5000" },
       { label: "Browse the IEM database", href: "/iems" },
       { label: "All FPS mousepad guides", href: "/mousepads/guides" },

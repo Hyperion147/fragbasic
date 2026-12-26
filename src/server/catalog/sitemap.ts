@@ -9,6 +9,10 @@ import * as glasspads from "@/server/glasspads/repo";
 import * as iems from "@/server/iems/repo";
 import * as accessories from "@/server/accessories/repo";
 import * as comparisons from "@/server/comparisons/repo";
+import {
+  curatedGlasspadComparisons,
+  curatedIemComparisons,
+} from "@/lib/curated-comparisons";
 import * as bestPages from "@/server/best-pages/repo";
 import * as guides from "@/server/guides/repo";
 
@@ -88,11 +92,27 @@ export async function getCatalogSitemap(): Promise<MetadataRoute.Sitemap> {
       entries.push({ url: getAbsoluteUrl(`${prefix}/${row.slug}`), lastModified: row.updatedAt });
     }
   }
+  for (const comparison of curatedGlasspadComparisons) {
+    entries.push({ url: getAbsoluteUrl(`/mousepads/compare/${comparison.slug}`) });
+  }
+  for (const comparison of curatedIemComparisons) {
+    entries.push({ url: getAbsoluteUrl(`/iems/compare/${comparison.slug}`) });
+  }
   // Preserve the newest real modification date when a URL exists in both catalogs.
   const unique = new Map<string, MetadataRoute.Sitemap[number]>();
   for (const entry of entries) {
     const previous = unique.get(entry.url);
-    if (!previous || new Date(entry.lastModified!).getTime() > new Date(previous.lastModified!).getTime()) {
+    if (!previous) {
+      unique.set(entry.url, entry);
+      continue;
+    }
+    const previousTime = previous.lastModified
+      ? new Date(previous.lastModified).getTime()
+      : Number.NEGATIVE_INFINITY;
+    const nextTime = entry.lastModified
+      ? new Date(entry.lastModified).getTime()
+      : Number.NEGATIVE_INFINITY;
+    if (nextTime > previousTime) {
       unique.set(entry.url, entry);
     }
   }

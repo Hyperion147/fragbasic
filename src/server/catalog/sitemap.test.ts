@@ -53,9 +53,17 @@ describe("catalog sitemap", () => {
   it("excludes drafts and preserves database timestamps and images", async () => {
     rows(listMousepads, [pad, { ...pad, slug: "draft", status: "draft" }]);
     const entries = await getCatalogSitemap();
-    expect(entries).toHaveLength(2);
-    expect(entries[0]).toEqual({ url: "https://fragbasic.fun/mousepads/test", lastModified: updatedAt, images: ["https://fragbasic.fun/test.png"] });
-    expect(entries[1].url).toBe("https://fragbasic.fun/mousepads/brand/esports-tiger");
+    const catalogEntries = entries.filter((entry) =>
+      entry.url === "https://fragbasic.fun/mousepads/test" ||
+      entry.url === "https://fragbasic.fun/mousepads/brand/esports-tiger",
+    );
+    expect(catalogEntries).toHaveLength(2);
+    expect(catalogEntries[0]).toEqual({ url: "https://fragbasic.fun/mousepads/test", lastModified: updatedAt, images: ["https://fragbasic.fun/test.png"] });
+    expect(catalogEntries[1].url).toBe("https://fragbasic.fun/mousepads/brand/esports-tiger");
+    expect(entries.map((entry) => entry.url)).toEqual(expect.arrayContaining([
+      "https://fragbasic.fun/mousepads/compare/wallhack-sp-005-vs-razer-atlas",
+      "https://fragbasic.fun/iems/compare/truthear-hexa-vs-simgot-supermix-4",
+    ]));
   });
   it("excludes comparisons whose products cannot render publicly", async () => {
     rows(listMousepads, [pad]);
@@ -94,7 +102,17 @@ describe("catalog sitemap", () => {
     expect(entries.map((entry) => entry.url)).toEqual(expect.arrayContaining([
       "https://fragbasic.fun/mousepads/guides/test", "https://fragbasic.fun/best/test", "https://fragbasic.fun/accessories/mouse-skates/test",
     ]));
-    expect(entries.every((entry) => entry.lastModified === updatedAt)).toBe(true);
+    expect(
+      entries
+        .filter((entry) =>
+          [
+            "https://fragbasic.fun/mousepads/guides/test",
+            "https://fragbasic.fun/best/test",
+            "https://fragbasic.fun/accessories/mouse-skates/test",
+          ].includes(entry.url),
+        )
+        .every((entry) => entry.lastModified === updatedAt),
+    ).toBe(true);
   });
   it("includes approved skate images in sitemap and ignores unverified candidate images", async () => {
     rows(listMouseSkates, [
