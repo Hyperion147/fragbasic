@@ -16,9 +16,13 @@ import { SiteBreadcrumbs } from "@/components/site-breadcrumbs";
 import { getEditorialBestPage } from "@/lib/best-page-guides";
 import {
     getBestPageIemPicks,
-    getBestPagePicks,
     getBestPageSkatePicks,
 } from "@/lib/best-pages";
+import {
+    getBestPagePicksForDisplay,
+    getBestPageFaqs,
+    getBestPageSeoCopy,
+} from "@/lib/seo-page-copy";
 import {
     formatEnvironmentLabel,
     formatFeelLabel,
@@ -79,15 +83,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         });
     }
 
-    const picks = getBestPagePicks(page, await getPublicPads());
-    const pickNames = picks
-        .slice(0, 3)
-        .map((p) => getMousepadFullName(p.mousepad))
-        .join(", ");
+    if (page.productType === "iem" || page.productType === "mouse-skate") {
+        return buildMetadata({
+            title: page.title,
+            description: page.description,
+            path: `/best/${page.slug}`,
+            keywords: [
+                ...page.keywords,
+                ...seoKeywords.bestLists,
+                ...seoKeywords.questions,
+            ],
+        });
+    }
+
+    const picks = getBestPagePicksForDisplay(page, await getPublicPads());
+    const seo = getBestPageSeoCopy(page, picks);
 
     return buildMetadata({
-        title: `${page.title}`,
-        description: `${page.description} ${picks.length} picks including ${pickNames}, ranked by feel and FPS use case.`,
+        title: seo.title,
+        description: seo.description,
         path: `/best/${page.slug}`,
         keywords: [
             ...page.keywords,
@@ -151,22 +165,25 @@ export default async function BestMousepadsPage({ params }: Props) {
         getPublicPads(),
         listActiveOffersByType("mousepad"),
     ]);
-    const picks = getBestPagePicks(page, pads);
+    const picks = getBestPagePicksForDisplay(page, pads);
     const topPick = picks[0]?.mousepad;
     const editorial = getEditorialBestPage(page.slug);
-    const bestFaqs = editorial?.faqs ?? getBestFaqs(page.title, page.badge, page.thesis);
+    const bestFaqs = editorial?.faqs ?? getBestPageFaqs(page, picks);
+    const seo = editorial
+        ? { title: editorial.seoTitle, description: editorial.seoDescription }
+        : getBestPageSeoCopy(page, picks);
 
     return (
         <main className="min-h-screen bg-background text-foreground">
+            <JsonLd data={buildFaqJsonLd(bestFaqs)} />
             <JsonLd
                 data={buildCollectionJsonLd({
-                    name: page.title,
-                    description: page.description,
+                    name: seo.title,
+                    description: seo.description,
                     path: `/best/${page.slug}`,
                     itemCount: picks.length,
                 })}
             />
-            <JsonLd data={buildFaqJsonLd(bestFaqs)} />
             <JsonLd
                 data={buildItemListJsonLd({
                     name: page.title,
@@ -204,7 +221,11 @@ export default async function BestMousepadsPage({ params }: Props) {
                             </p>
 
                             <h1 className="page-title mt-4">
-                                {page.title}
+                                {page.slug === "glasspads"
+                                    ? "Best Glass Mousepads"
+                                    : page.slug === "valorant-mousepads"
+                                      ? "Best Mousepads for VALORANT"
+                                      : page.title}
                             </h1>
 <EditorialNote createdAt={page.createdAt} updatedAt={page.updatedAt} />
 
@@ -272,8 +293,19 @@ export default async function BestMousepadsPage({ params }: Props) {
 
             <section className="page-section space-y-6">
                 <AiDefinition
-                    heading={`What is the best mousepad for ${page.badge}?`}
-                    definition={`${page.description} ${page.thesis}`}
+                    heading={
+                        page.slug === "glasspads"
+                            ? "What is the best glass mousepad?"
+                            : page.slug === "valorant-mousepads"
+                              ? "What is the best mousepad for VALORANT?"
+                              : `What is the best mousepad for ${page.badge}?`
+                    }
+                    definition={`${page.description} ${page.thesis}${
+                        page.slug === "speed-mousepads" &&
+                        picks.some((pick) => pick.mousepad.category === "glass")
+                            ? " This ranking also lists the fastest community-backed glasspads in the catalog for players who want a hard-surface speed option."
+                            : ""
+                    }`}
                     bottomLine={`${picks[0] ? `${getMousepadFullName(picks[0].mousepad)} is the safest default (${picks[0].bestFor})` : page.thesis}`}
                 />
                 <AiSpecTable
@@ -354,7 +386,7 @@ function PickRow({
     index,
     offers,
 }: {
-    pick: ReturnType<typeof getBestPagePicks>[number];
+    pick: ReturnType<typeof getBestPagePicksForDisplay>[number];
     index: number;
     offers?: PublicAffiliateOffer[];
 }) {
