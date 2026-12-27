@@ -1,5 +1,8 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect as baseExpect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+
+// CI has no graphics card, so the page draws its 3D view slowly there.
+const expect = baseExpect.configure({ timeout: 20_000 });
 
 const hero = (page: Page) => page.locator("section").filter({ has: page.locator("h1") });
 const story = (page: Page) => page.getByRole("region", { name: "Then hear them coming." });
