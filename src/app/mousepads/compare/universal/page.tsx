@@ -3,6 +3,7 @@ import { UniversalCompare } from "@/components/compare/universal/universal-compa
 import { JsonLd } from "@/components/json-ld";
 import { SiteBreadcrumbs } from "@/components/site-breadcrumbs";
 import { AiFaq } from "@/components/seo/ai-blocks";
+import { toListedPad } from "@/lib/mousepads/listed";
 import { mousepadCompareFaqs } from "@/lib/seo-content";
 import {
   buildCollectionJsonLd,
@@ -79,7 +80,7 @@ export default async function UniversalComparePage() {
           stopping power, texture, and humidity resistance. Select your pads below
           to see their specs and feel ratings together.
         </p>
-        <UniversalCompare allMousepads={allMousepads} offersByProduct={offersByProduct} />
+        <UniversalCompare allMousepads={allMousepads.map(toListedPad)} offersByProduct={offersByProduct} />
       </section>
 
       <section className="page-section border-t border-border">

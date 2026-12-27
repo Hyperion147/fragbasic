@@ -120,12 +120,12 @@ export function getFeelScaleFamily(mousepad: Pick<Mousepad, "category" | "surfac
     : "mousepad";
 }
 
-export function hasMixedFeelScaleFamilies(mousepads: Mousepad[]) {
+export function hasMixedFeelScaleFamilies(mousepads: Pick<Mousepad, "category" | "surface">[]) {
   return new Set(mousepads.map(getFeelScaleFamily)).size > 1;
 }
 
 export function getFeelScaleModesForComparison(
-  mousepads: Mousepad[]
+  mousepads: Pick<Mousepad, "category" | "surface">[]
 ): FeelScaleMode[] {
   return hasMixedFeelScaleFamilies(mousepads)
     ? ["native", "universal"]

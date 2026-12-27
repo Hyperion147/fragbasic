@@ -37,7 +37,7 @@ const speedControlRange: Record<MousepadCategory, { min: number; max: number }> 
   glass: { min: 84, max: 100 },
 };
 
-export function getDefaultColorway(mousepad?: Mousepad): MousepadColorway {
+export function getDefaultColorway(mousepad?: Pick<Mousepad, "visuals">): MousepadColorway {
   if (!mousepad?.visuals?.colorways?.length) {
     return {
       name: "Default",
@@ -54,7 +54,7 @@ export function getDefaultColorway(mousepad?: Mousepad): MousepadColorway {
   );
 }
 
-export function getColorwayBySlug(mousepad: Mousepad | undefined, slug?: string) {
+export function getColorwayBySlug(mousepad: Pick<Mousepad, "visuals"> | undefined, slug?: string) {
   if (!mousepad?.visuals?.colorways?.length) {
     return getDefaultColorway(mousepad);
   }
@@ -69,7 +69,7 @@ export function getColorwayBySlug(mousepad: Mousepad | undefined, slug?: string)
   );
 }
 
-export function getFeaturedColorwaySlug(mousepad?: Mousepad) {
+export function getFeaturedColorwaySlug(mousepad?: Pick<Mousepad, "slug" | "visuals">) {
   if (!mousepad) return undefined;
 
   if (mousepad.slug === "artisan-zero-soft") return "orange";

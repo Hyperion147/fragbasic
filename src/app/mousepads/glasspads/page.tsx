@@ -7,6 +7,7 @@ import { SiteSection } from "@/components/SiteSection";
 import { AiFaq } from "@/components/seo/ai-blocks";
 import { PopularSearches } from "@/components/seo/related-links";
 import { getGlasspadBrandOptions } from "@/lib/mousepads";
+import { toListedPad } from "@/lib/mousepads/listed";
 import { glasspadFaqs, glasspadLinkGroups } from "@/lib/seo-content";
 import {
   buildCollectionJsonLd,
@@ -94,7 +95,7 @@ export default async function GlasspadsPage() {
       <section className="page-section">
         <SiteSection>
           <MousepadBrowser
-            mousepads={glasspads}
+            mousepads={glasspads.map(toListedPad)}
             brands={brands}
             categories={[]}
             catalog="glasspads"

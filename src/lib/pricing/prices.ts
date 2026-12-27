@@ -146,7 +146,7 @@ export function indiaPrice(key: ProductKey, estimate?: number) {
   );
 }
 
-export function indiaTier(iem: Iem): Iem["priceTier"] {
+export function indiaTier(iem: Pick<Iem, "slug" | "priceTier"> & { buying: Pick<Iem["buying"], "priceInr"> }): Iem["priceTier"] {
   const amount = indiaPrice(`iem/${iem.slug}`, iem.buying?.priceInr);
   if (!amount) return iem.priceTier;
   if (amount < 2000) return "under-2000";

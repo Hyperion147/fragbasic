@@ -13,6 +13,7 @@ import {
   getMousepadBrandOptions,
   getMousepadCategoryOptions,
 } from "@/lib/mousepads";
+import { toListedPad } from "@/lib/mousepads/listed";
 import { mousepadFaqs, mousepadLinkGroups } from "@/lib/seo-content";
 import {
   buildCollectionJsonLd,
@@ -91,7 +92,7 @@ export default async function MousepadsPage() {
             <section className="page-section">
                 <SiteSection>
                     <MousepadBrowser
-                        mousepads={mousepads}
+                        mousepads={mousepads.map(toListedPad)}
                         brands={brands}
                         categories={categories}
                         latestAddedSlugs={latestAdded}

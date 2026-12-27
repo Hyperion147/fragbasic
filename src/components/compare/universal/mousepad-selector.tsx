@@ -16,15 +16,15 @@ import {
   getDefaultColorway,
   getMousepadFullName,
 } from "@/lib/mousepads";
-import type { Mousepad } from "@/types/mousepad";
+import type { ListedPad } from "@/lib/mousepads/listed";
 
 type Props = {
-  allMousepads: Mousepad[];
+  allMousepads: ListedPad[];
   selectedSlugs: string[];
   query: string;
   maxSelected: number;
   onQueryChange: (value: string) => void;
-  onAdd: (mousepad: Mousepad) => void;
+  onAdd: (mousepad: ListedPad) => void;
 };
 
 const MAX_VISIBLE_RESULTS = 8;

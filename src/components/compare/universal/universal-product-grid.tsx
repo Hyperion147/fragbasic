@@ -14,12 +14,12 @@ import {
 import { getBrandName } from "@/lib/brands";
 import { getPadUseCaseSummary } from "@/lib/compare";
 import { formatSize } from "@/lib/utils/format";
-import type { Mousepad } from "@/types/mousepad";
+import type { ListedPad } from "@/lib/mousepads/listed";
 import { CheckPriceButton } from "@/components/affiliates/check-price-button";
 import { affiliateProductKey, type AffiliateOfferMap } from "@/lib/affiliates/types";
 
 type Props = {
-    mousepads: Mousepad[];
+    mousepads: ListedPad[];
     offersByProduct?: AffiliateOfferMap;
 };
 

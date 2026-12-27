@@ -13,14 +13,14 @@ import {
     getIemScoreTone,
 } from "@/lib/iems";
 import { cn } from "@/lib/utils";
-import type { Iem } from "@/types/iem";
+import type { ListedIem } from "@/lib/listed-iem";
 
 export function IemCard({
     iem,
     isLatestAdded = false,
     featured = false,
 }: {
-    iem: Iem;
+    iem: ListedIem;
     isLatestAdded?: boolean;
     featured?: boolean;
 }) {
@@ -102,7 +102,7 @@ export function IemCard({
     );
 }
 
-function FeaturedIemCard({ iem }: { iem: Iem }) {
+function FeaturedIemCard({ iem }: { iem: ListedIem }) {
     return (
         <Link href={`/iems/${iem.slug}`} className="group relative z-10 block">
             <Card className="overflow-hidden bg-card/90 p-4 inset-ring-2 inset-ring-violet-400/90 ring-offset-background transition-shadow hover:shadow-lg hover:shadow-violet-500/10    sm:p-5">

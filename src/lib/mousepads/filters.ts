@@ -1,6 +1,5 @@
 import type {
   IndiaAvailability,
-  Mousepad,
   MousepadCategory,
   MousepadSurface,
 } from "@/types/mousepad";
@@ -8,6 +7,7 @@ import {
   getMousepadCompany,
   getMousepadFullName,
 } from "../mousepads";
+import type { ListedPad } from "./listed";
 import { formatValue } from "../utils/format";
 
 export const ALL_FILTER_VALUE = "all" as const;
@@ -63,7 +63,7 @@ const categoryOrder: MousepadCategory[] = [
 ];
 
 export function getMousepadBrandOptions(
-  pads: Mousepad[]
+  pads: ListedPad[]
 ): FilterOption<string>[] {
   const companies = new Set(pads.map((pad) => getMousepadCompany(pad)));
 
@@ -94,7 +94,7 @@ export function getMousepadBrandOptions(
 }
 
 export function getMousepadCategoryOptions(
-  pads: Mousepad[]
+  pads: ListedPad[]
 ): FilterOption<MousepadCategory>[] {
   const categories = new Set(pads.map((pad) => pad.category));
 
@@ -109,7 +109,7 @@ export function getMousepadCategoryOptions(
 const surfaceOrder: MousepadSurface[] = ["cloth", "hybrid", "glass", "hard"];
 
 export function getMousepadSurfaceOptions(
-  pads: Mousepad[]
+  pads: ListedPad[]
 ): FilterOption<MousepadSurface>[] {
   const surfaces = new Set(pads.map((pad) => pad.surface));
 
@@ -130,7 +130,7 @@ const availabilityOrder: IndiaAvailability[] = [
 ];
 
 export function getMousepadAvailabilityOptions(
-  pads: Mousepad[]
+  pads: ListedPad[]
 ): FilterOption<IndiaAvailability>[] {
   const availability = new Set(pads.map((pad) => pad.availability.india));
 
@@ -143,7 +143,7 @@ export function getMousepadAvailabilityOptions(
 }
 
 export function getGlasspadBrandOptions(
-  pads: Mousepad[]
+  pads: ListedPad[]
 ): FilterOption<string>[] {
   return Array.from(new Set(pads.map((pad) => getMousepadCompany(pad))))
     .sort((left, right) => left.localeCompare(right))
@@ -163,10 +163,10 @@ export function getDefaultMousepadFilters(): MousepadFilters {
   };
 }
 
-export function filterMousepads(
-  pads: Mousepad[],
+export function filterMousepads<T extends ListedPad>(
+  pads: T[],
   filters: MousepadFilters
-): Mousepad[] {
+): T[] {
   return [...pads]
     .filter((pad) => {
       if (filters.brand !== ALL_FILTER_VALUE) {
@@ -220,7 +220,7 @@ export function filterMousepads(
     });
 }
 
-function getMousepadSortValue(mousepad: Mousepad, sort: MousepadSortKey) {
+function getMousepadSortValue(mousepad: ListedPad, sort: MousepadSortKey) {
   switch (sort) {
     case "speed":
       return mousepad.feel.speed;
