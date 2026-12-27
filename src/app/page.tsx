@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
+import { buildPadHero } from "@/features/landing/hero/pad-hero-data";
 import { HomeExperience } from "@/features/landing/home-experience";
+import { buildIemStory } from "@/features/landing/iem-story/iem-story-data";
 import { homeFaqs } from "@/features/landing/seo-section";
 import { getDefaultColorway, getMousepadFullName } from "@/lib/mousepads";
 import {
@@ -97,6 +99,8 @@ export default async function HomePage() {
       />
       <JsonLd data={buildFaqJsonLd(homeFaqs)} />
       <HomeExperience
+        padHero={buildPadHero(mousepads)}
+        iemStory={buildIemStory(iems)}
         mousepadCount={mousepadCount}
         glasspadCount={glasspadCount}
         bestPageCount={bestPageCount}
