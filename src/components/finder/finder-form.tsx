@@ -1,10 +1,12 @@
-import Form from "next/form";
+"use client";
+
 import { Check, ChevronDown, Circle, CircleDot, Crosshair, Gauge, IndianRupee, Plus, SlidersHorizontal, Waves } from "lucide-react";
 import { FormSelect } from "@/components/form-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { feels, games, sensitivities, surfaces, textures, type FinderPreferences } from "@/lib/mousepads/finder";
+import { feels, games, sensitivities, surfaces, textures } from "@/lib/mousepads/finder";
+import { FinderFields, MoreOptions, useFinder, ViewMatches } from "./finder-live";
 import { FinderReset } from "./finder-navigation";
 import styles from "./finder.module.css";
 
@@ -20,17 +22,18 @@ function SelectField({ options, ...props }: {
   );
 }
 
-export function FinderForm({ prefs }: { prefs: FinderPreferences }) {
+export function FinderForm() {
+  const { prefs } = useFinder();
   const advanced = prefs.surface !== "any" || prefs.texture !== "any" || prefs.sensitivity !== "any";
   return (
     <section aria-labelledby="preferences" className="min-w-0">
-      <Card className="gap-0 py-0">
+      <Card className="gap-0 overflow-clip py-0">
         <CardHeader className="border-b py-3">
           <CardTitle id="preferences" tabIndex={-1} className="flex items-center gap-2 text-lg"><SlidersHorizontal size={19} aria-hidden="true" /> Your preferences</CardTitle>
-          <CardDescription>Tell us how you aim and what you play.</CardDescription>
+          <CardDescription>Matches update as you choose.</CardDescription>
           <CardAction><FinderReset /></CardAction>
         </CardHeader>
-        <Form id="finder-preferences" action="/mousepads/finder#matches" className={styles.form}>
+        <FinderFields>
           <fieldset>
             <legend>Glide preference</legend>
             <div className={styles.feels}>
@@ -82,16 +85,16 @@ export function FinderForm({ prefs }: { prefs: FinderPreferences }) {
             <label><input type="checkbox" name="humid" defaultChecked={prefs.humid} /> Prioritize humidity resistance</label>
           </div>
 
-          <details className={styles.more} open={advanced}>
-            <summary>Surface, texture &amp; sensitivity <ChevronDown aria-hidden="true" size={17} /></summary>
+          <MoreOptions open={advanced} title={<>Surface, texture &amp; sensitivity <ChevronDown aria-hidden="true" size={17} /></>}>
             <div className={styles.extraFields}>
               <SelectField label="Surface material" name="surface" options={surfaces} defaultValue={prefs.surface} />
               <SelectField label="Preferred texture" name="texture" options={textures} defaultValue={prefs.texture} />
               <SelectField label="Mouse sensitivity" name="sensitivity" options={sensitivities} defaultValue={prefs.sensitivity} />
             </div>
-          </details>
-          <Button className="min-h-11 w-full" type="submit"><Crosshair aria-hidden="true" /> Find my matches</Button>
-        </Form>
+          </MoreOptions>
+          <Button className="hidden min-h-11 w-full noscript:flex" type="submit"><Crosshair aria-hidden="true" /> Find my matches</Button>
+          <ViewMatches />
+        </FinderFields>
       </Card>
     </section>
   );

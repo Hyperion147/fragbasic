@@ -1,5 +1,5 @@
 import type { Mousepad, MousepadCategory, MousepadColorway } from "@/types/mousepad";
-import { getCalibratedFeel, type FeelScaleMode } from "./calibration";
+import { getCalibratedFeel, type FeelScaleMode, type FeelSource } from "./calibration";
 
 export const MOUSEPAD_GRAPH_COLOR = "#7c3aed";
 
@@ -88,7 +88,7 @@ export function getMousepadChartColors(seriesIndex = 0) {
   };
 }
 
-export function getMousepadSpeedControlPosition(mousepad: Mousepad, mode: FeelScaleMode = "universal") {
+export function getMousepadSpeedControlPosition(mousepad: FeelSource, mode: FeelScaleMode = "universal") {
   const {
     speed,
     control,

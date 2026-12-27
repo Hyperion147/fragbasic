@@ -1,3 +1,5 @@
+"use client";
+
 import { RegionalPrice } from "@/components/regional-price";
 import { indiaPrice } from "@/lib/pricing/prices";
 import Link from "next/link";
@@ -9,7 +11,8 @@ import { Card } from "@/components/ui/card";
 import { formatConfidenceLabel } from "@/lib/mousepads/calibration";
 import { getBrandName } from "@/lib/brands";
 import { formatValue } from "@/lib/utils/format";
-import { feels, type FinderMatch, type FinderPreferences } from "@/lib/mousepads/finder";
+import { feels, type FinderMatch } from "@/lib/mousepads/finder";
+import { LiveResults, ResultsStatus, useFinder } from "./finder-live";
 import { MatchesHeading } from "./finder-navigation";
 import { FinderShortlist, SavePad } from "./finder-shortlist";
 import styles from "./finder.module.css";
@@ -51,9 +54,8 @@ function ResultCard({ match, rank, budget }: { match: FinderMatch; rank: number;
   );
 }
 
-export function FinderResults({ matches, count, prefs, products }: {
-  matches: FinderMatch[]; count: number; prefs: FinderPreferences; products: { slug: string; name: string }[];
-}) {
+export function FinderResults({ products }: { products: { slug: string; name: string }[] }) {
+  const { matches, count, prefs } = useFinder();
   const total = products.length;
   const compare = new URLSearchParams({ pads: matches.map(({ pad }) => pad.slug).join(",") });
   return (
@@ -61,24 +63,26 @@ export function FinderResults({ matches, count, prefs, products }: {
       <div className={styles.resultsHeading}>
         <div>
           <MatchesHeading criteria={JSON.stringify(prefs)} />
-          <p>{count ? `${feels[prefs.feel]} glide · Showing ${matches.length} of ${count} eligible pads` : "0 eligible pads"}</p>
+          <ResultsStatus>{count ? `${feels[prefs.feel]} glide · Showing ${matches.length} of ${count} eligible pads` : "0 eligible pads"}</ResultsStatus>
         </div>
         {matches.length > 1 && <Button asChild variant="secondary"><Link href={`/mousepads/compare/universal?${compare}`}><Scale size={17} aria-hidden="true" /> Compare these {matches.length}</Link></Button>}
       </div>
       <FinderShortlist products={products}>
-        {matches.length > 0 ? (
-          <ol className={styles.list} aria-label="Mousepads ranked by fit">
-            {matches.map((match, index) => <li key={match.pad.slug}><ResultCard budget={prefs.budget} match={match} rank={index + 1} /></li>)}
-          </ol>
-        ) : (
-          <div className={styles.empty}>
-            <SearchX aria-hidden="true" size={28} />
-            <h3>{total ? "No pads meet these limits" : "The catalog is empty"}</h3>
-            <p>{!total ? "Picks will appear here when mousepads are published." : prefs.invalidBudget
-              ? "Use a positive whole number for your budget." : "Try a higher budget, another surface, or a wider availability setting."}</p>
-            {total > 0 && <a href="#preferences">Adjust preferences</a>}
-          </div>
-        )}
+        <LiveResults>
+          {matches.length > 0 ? (
+            <ol className={styles.list} aria-label="Mousepads ranked by fit">
+              {matches.map((match, index) => <li key={match.pad.slug}><ResultCard budget={prefs.budget} match={match} rank={index + 1} /></li>)}
+            </ol>
+          ) : (
+            <div className={styles.empty}>
+              <SearchX aria-hidden="true" size={28} />
+              <h3>{total ? "No pads meet these limits" : "The catalog is empty"}</h3>
+              <p>{!total ? "Picks will appear here when mousepads are published." : prefs.invalidBudget
+                ? "Use a positive whole number for your budget." : "Try a higher budget, another surface, or a wider availability setting."}</p>
+              {total > 0 && <a href="#preferences">Adjust preferences</a>}
+            </div>
+          )}
+        </LiveResults>
       </FinderShortlist>
       <details className={styles.method}>
         <summary>How are these ranked? <ChevronDown size={16} aria-hidden="true" /></summary>

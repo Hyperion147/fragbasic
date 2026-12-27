@@ -3,6 +3,8 @@ import type { Mousepad, MousepadFeelRating } from "@/types/mousepad";
 export type FeelMetricKey = Exclude<keyof MousepadFeelRating, "ratingConfidence">;
 export type FeelScaleFamily = "mousepad" | "glass";
 export type FeelScaleMode = "native" | "universal";
+/** The part of a pad that its feel numbers come from. */
+export type FeelSource = Pick<Mousepad, "category" | "surface" | "feel">;
 
 type CalibrationBand = {
   min: number;
@@ -112,7 +114,7 @@ export const FEEL_CALIBRATION: Record<FeelMetricKey, CalibrationMetricBands> = {
   },
 };
 
-export function getFeelScaleFamily(mousepad: Mousepad): FeelScaleFamily {
+export function getFeelScaleFamily(mousepad: Pick<Mousepad, "category" | "surface">): FeelScaleFamily {
   return mousepad.category === "glass" || mousepad.surface === "glass"
     ? "glass"
     : "mousepad";
@@ -131,7 +133,7 @@ export function getFeelScaleModesForComparison(
 }
 
 export function getCalibratedFeelValue(
-  mousepad: Mousepad,
+  mousepad: FeelSource,
   key: FeelMetricKey,
   mode: FeelScaleMode = "native"
 ) {
@@ -148,7 +150,7 @@ export function getCalibratedFeelValue(
 }
 
 export function getCalibratedFeel(
-  mousepad: Mousepad,
+  mousepad: FeelSource,
   mode: FeelScaleMode = "native"
 ): Record<FeelMetricKey, number> {
   return Object.fromEntries(
@@ -160,7 +162,7 @@ export function getCalibratedFeel(
 }
 
 export function formatCalibratedFeelValue(
-  mousepad: Mousepad,
+  mousepad: FeelSource,
   key: FeelMetricKey,
   mode: FeelScaleMode = "native"
 ) {

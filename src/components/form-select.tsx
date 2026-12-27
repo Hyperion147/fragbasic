@@ -35,12 +35,18 @@ export function FormSelect({
 }) {
   const id = useId();
   const field = useRef<HTMLSelectElement>(null);
+  const resetting = useRef(false);
   const [initial] = useState(defaultValue);
   const [value, setValue] = useState(initial);
 
   const change = (next: string) => {
     setValue(next);
     onValueChange?.(next);
+    // Tells the form about it, as a native select would. A native reset is silent.
+    if (field.current && !resetting.current) {
+      field.current.value = next;
+      field.current.dispatchEvent(new Event("change", { bubbles: true }));
+    }
   };
 
   useEffect(() => {
@@ -50,9 +56,16 @@ export function FormSelect({
   // Resetting the form restores the native select, but not the one on screen.
   useEffect(() => {
     const form = field.current?.form;
-    const reset = () => setValue(initial);
-    form?.addEventListener("reset", reset);
-    return () => form?.removeEventListener("reset", reset);
+    const reset = () => {
+      setValue(initial);
+      // Radix reports the restored value as a choice, right after this.
+      resetting.current = true;
+      queueMicrotask(() => {
+        resetting.current = false;
+      });
+    };
+    form?.addEventListener("reset", reset, { capture: true });
+    return () => form?.removeEventListener("reset", reset, { capture: true });
   }, [initial]);
 
   return (

@@ -1,13 +1,25 @@
 import { describe, expect, it } from "vitest";
 import { createEmptyMousepad } from "@/features/admin/empty-mousepad";
 import type { Mousepad } from "@/types/mousepad";
-import { findMousepads, readFinderPreferences } from "./finder";
+import { findMousepads, readFinderPreferences, toFinderPad } from "./finder";
 
 function pad(slug: string, overrides: Partial<Mousepad> = {}): Mousepad {
   return { ...createEmptyMousepad(), slug, name: slug, ...overrides };
 }
 
 describe("mousepad finder", () => {
+  it("gives the browser's trimmed pads the same answer as the full catalog", () => {
+    const pads = [
+      pad("cloth", { price: { inr: 3000 }, communityConsensus: { ...createEmptyMousepad().communityConsensus, strengths: ["Even glide"], weaknesses: ["Slow start"] } }),
+      pad("glass", { category: "glass", surface: "glass", avoidIf: ["You use low DPI"] }),
+    ];
+    const answer = (list: Parameters<typeof findMousepads>[0], query: Parameters<typeof readFinderPreferences>[0]) =>
+      findMousepads(list, readFinderPreferences(query)).matches.map(({ pad, ...rest }) => ({ slug: pad.slug, ...rest }));
+    for (const query of [{}, { feel: "speed", humid: "on" }, { surface: "glass", texture: "rough" }, { budget: "4000" }]) {
+      expect(answer(pads.map(toFinderPad), query)).toEqual(answer(pads, query));
+    }
+  });
+
   it("keeps a strict budget, surface and stock limit, including when the price is unknown", () => {
     const available = { global: true, india: "available" } as const;
     const prefs = readFinderPreferences({ budget: "4000", surface: "cloth", available: "on" });
