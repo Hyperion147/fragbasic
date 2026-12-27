@@ -130,6 +130,13 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       {
+        // The folder name carries a version, so a new model gets a new address.
+        source: "/models/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
+      {
         source: "/cms67",
         headers: privateNoStoreHeaders,
       },

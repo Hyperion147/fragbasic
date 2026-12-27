@@ -1,0 +1,420 @@
+/*
+ * The base styles are the plain version: a picture and a list of the parts.
+ * The scroll version sits in the "scripting: enabled" block below.
+ */
+.story,
+.top {
+  --edge: clamp(1.25rem, 4.45vw, 4rem);
+  --soft: #c3bfce;
+  background: #0c0b11;
+  color: #fafafa;
+}
+
+.story {
+  position: relative;
+  background: linear-gradient(#09090b, #0c0b11 40vh);
+}
+
+.stage {
+  position: relative;
+  padding: clamp(3rem, 8vw, 6rem) var(--edge) 0;
+}
+
+.story h2,
+.top h2 {
+  font-size: clamp(1.875rem, 3.4vw, 2.875rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.story .whole h2 {
+  font-size: clamp(2.25rem, 4.6vw, 4.125rem);
+  line-height: 1.04;
+}
+
+.whole h2 span {
+  color: var(--brand-hover);
+}
+
+.whole p,
+.top > p {
+  margin-top: 0.75rem;
+  color: var(--soft);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.inside p {
+  margin-top: 0.5rem;
+  color: var(--soft);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.picture {
+  width: min(56rem, 100%);
+  height: auto;
+  margin: 1.5rem auto;
+}
+
+.canvas,
+.lines,
+.glow {
+  display: none;
+}
+
+.parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.parts h3 {
+  font-size: 1.125rem;
+}
+
+.parts p {
+  margin-top: 0.25rem;
+  color: var(--soft);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+@media (scripting: enabled) {
+  .story:not([data-state="plain"]) {
+    height: 680vh;
+
+    .stage {
+      position: sticky;
+      top: 4rem;
+      height: calc(100vh - 4rem);
+      height: calc(100svh - 4rem);
+      overflow: hidden;
+      padding: 0;
+    }
+
+    .picture {
+      display: none;
+    }
+
+    .canvas,
+    .lines {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .glow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      display: block;
+      width: min(68rem, 130vw);
+      height: min(47rem, 90vw);
+      background: radial-gradient(closest-side, rgb(109 61 240 / 22%), transparent);
+      translate: -50% -50%;
+    }
+
+    .lines path {
+      fill: none;
+      stroke: var(--brand-hover);
+      stroke-dasharray: 1;
+      stroke-width: 1.3;
+    }
+
+    .lines circle {
+      fill: #fff;
+    }
+
+    .lines text {
+      fill: #0b0713;
+      font: 700 12px var(--font-heading);
+      text-anchor: middle;
+    }
+
+    .whole,
+    .inside {
+      position: absolute;
+      left: var(--edge);
+      width: min(28.75rem, 34vw);
+    }
+
+    .whole {
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .whole p {
+      margin-top: 1.125rem;
+      font-size: 1.0625rem;
+    }
+
+    .inside {
+      top: clamp(1.5rem, 5vh, 3.5rem);
+      opacity: 0;
+    }
+
+    .inside h2 {
+      font-size: clamp(1.875rem, 3vw, 2.625rem);
+    }
+
+    .parts {
+      display: block;
+      margin: 0;
+    }
+
+    .parts li {
+      position: absolute;
+      width: clamp(8.625rem, min(14.2vw, 26vh), 12.875rem);
+      opacity: 0;
+    }
+  }
+
+  /* The list rises over the last screen of the story while the IEM fades out. */
+  .story:not([data-state="plain"]) + .top {
+    position: relative;
+    margin-top: -100vh;
+    background: linear-gradient(transparent, #0c0b11 60vh);
+  }
+
+  @media (max-width: 899px) {
+    .story:not([data-state="plain"]) {
+      height: 600vh;
+
+      .whole {
+        top: 2rem;
+        right: var(--edge);
+        width: auto;
+        transform: none;
+      }
+
+      .whole p {
+        margin-top: 0.75rem;
+        font-size: 1rem;
+      }
+
+      .inside {
+        top: 1.25rem;
+        right: var(--edge);
+        width: auto;
+      }
+
+      .inside p {
+        margin-top: 0.25rem;
+        font-size: 0.8125rem;
+        line-height: 1.5;
+      }
+
+      .lines circle {
+        fill: #c4b5fd;
+      }
+
+      .parts {
+        position: absolute;
+        right: var(--edge);
+        bottom: 1rem;
+        left: var(--edge);
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem 1.125rem;
+        counter-reset: part;
+      }
+
+      .parts li {
+        position: static;
+        width: auto;
+        counter-increment: part;
+      }
+
+      .parts h3 {
+        font-size: 1rem;
+      }
+
+      .parts h3::before {
+        color: #c4b5fd;
+        content: counter(part) " ";
+      }
+
+      .parts p {
+        margin-top: 0.125rem;
+        font-size: 0.8125rem;
+        line-height: 1.4;
+      }
+    }
+  }
+
+  /* Phones with the browser bars showing: keep the room for the model. */
+  @media (max-width: 899px) and (max-height: 45rem) {
+    .story:not([data-state="plain"]) {
+      .inside {
+        top: 0.875rem;
+      }
+
+      .inside h2 {
+        font-size: 1.5rem;
+      }
+
+      .parts {
+        gap: 0.5rem 1rem;
+      }
+
+      .parts h3 {
+        font-size: 0.9375rem;
+      }
+
+      .parts p {
+        margin-top: 0;
+        font-size: 0.75rem;
+        line-height: 1.35;
+      }
+    }
+  }
+
+  /* One still frame, with every part named. */
+  @media (prefers-reduced-motion: reduce) {
+    .story:not([data-state="plain"]) {
+      height: auto;
+
+      .stage {
+        position: relative;
+        top: 0;
+      }
+
+      & + .top {
+        margin-top: 0;
+      }
+    }
+  }
+}
+
+.top {
+  padding: clamp(3.5rem, 9vw, 7.5rem) var(--edge);
+}
+
+.top ol {
+  display: grid;
+  grid-template-columns: 1fr;
+  column-gap: 3rem;
+  margin-top: 1.5rem;
+}
+
+.top li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  column-gap: 0.875rem;
+  align-items: center;
+  padding: 0.875rem 0;
+  border-bottom: 1px solid rgb(255 255 255 / 9%);
+}
+
+.top li img {
+  grid-row: span 2;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 6px;
+  background: #fff;
+  object-fit: cover;
+}
+
+.top h3 {
+  font-size: 1.03125rem;
+}
+
+/* The whole row opens the IEM. */
+.top h3 a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.top h3 a:hover {
+  color: var(--brand-hover);
+}
+
+.top h3 a:focus-visible {
+  outline: none;
+}
+
+.top li:has(a:focus-visible) {
+  outline: 2px solid var(--brand-hover);
+  outline-offset: 2px;
+}
+
+.top li p {
+  margin-top: 0.125rem;
+  color: var(--soft);
+  font-size: 0.84375rem;
+}
+
+.price {
+  grid-column: 2;
+  grid-row: 2;
+  color: #dcd8e6;
+  font-size: 0.875rem;
+}
+
+.top strong {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  min-width: 2.25rem;
+  font-family: var(--font-heading);
+  font-size: 1.3125rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.actions .primary,
+.actions .secondary {
+  height: 3.25rem;
+  padding-inline: 1.75rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.actions .primary {
+  background: #fff;
+  color: #0b0713;
+}
+
+.actions .primary:hover {
+  background: #e9e5f5;
+}
+
+@media (min-width: 64rem) {
+  .top ol {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 80rem) {
+  .top li {
+    grid-template-columns: 3.5rem minmax(0, 1fr) 11.5rem auto;
+  }
+
+  .top li img,
+  .top strong {
+    grid-row: 1;
+  }
+
+  .price {
+    grid-column: 3;
+    grid-row: 1;
+    text-align: right;
+  }
+
+  .top strong {
+    grid-column: 4;
+  }
+}
