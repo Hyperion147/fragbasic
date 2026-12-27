@@ -1,5 +1,6 @@
 import Form from "next/form";
 import { Check, ChevronDown, Circle, CircleDot, Crosshair, Gauge, IndianRupee, Plus, SlidersHorizontal, Waves } from "lucide-react";
+import { FormSelect } from "@/components/form-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,19 +11,12 @@ import styles from "./finder.module.css";
 const feelIcons = { control: Crosshair, balanced: Waves, speed: Gauge };
 const feelHints = { control: "More stopping power", balanced: "Glide and stopping power", speed: "Faster tracking" };
 
-function SelectField({ label, name, options, selected }: {
-  label: string; name: string; options: Record<string, string>; selected: string;
+function SelectField({ options, ...props }: {
+  label: string; name: string; options: Record<string, string>; defaultValue: string;
 }) {
   return (
-    <label className={styles.field}>
-      <span>{label}</span>
-      <span className={styles.selectWrap}>
-        <select name={name} defaultValue={selected}>
-          {Object.entries(options).map(([value, text]) => <option value={value} key={value}>{text}</option>)}
-        </select>
-        <ChevronDown aria-hidden="true" size={17} />
-      </span>
-    </label>
+    <FormSelect className={styles.field} selectClassName="h-11"
+      options={Object.entries(options).map(([value, label]) => ({ value, label }))} {...props} />
   );
 }
 
@@ -91,9 +85,9 @@ export function FinderForm({ prefs }: { prefs: FinderPreferences }) {
           <details className={styles.more} open={advanced}>
             <summary>Surface, texture &amp; sensitivity <ChevronDown aria-hidden="true" size={17} /></summary>
             <div className={styles.extraFields}>
-              <SelectField label="Surface material" name="surface" options={surfaces} selected={prefs.surface} />
-              <SelectField label="Preferred texture" name="texture" options={textures} selected={prefs.texture} />
-              <SelectField label="Mouse sensitivity" name="sensitivity" options={sensitivities} selected={prefs.sensitivity} />
+              <SelectField label="Surface material" name="surface" options={surfaces} defaultValue={prefs.surface} />
+              <SelectField label="Preferred texture" name="texture" options={textures} defaultValue={prefs.texture} />
+              <SelectField label="Mouse sensitivity" name="sensitivity" options={sensitivities} defaultValue={prefs.sensitivity} />
             </div>
           </details>
           <Button className="min-h-11 w-full" type="submit"><Crosshair aria-hidden="true" /> Find my matches</Button>
