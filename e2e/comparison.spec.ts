@@ -100,8 +100,11 @@ for (const [label, path, padNames] of [
   }) => {
     await page.goto(path);
     if (path.includes("/universal")) {
-      await page.getByText("Desk conditions", { exact: true }).click();
-      await expect(page.getByText("Desk-condition handling", { exact: true })).toBeVisible();
+      // A click before the page is interactive does nothing, so try again.
+      await expect(async () => {
+        await page.getByText("Desk conditions", { exact: true }).click();
+        await expect(page.getByText("Desk-condition handling", { exact: true })).toBeVisible({ timeout: 1_000 });
+      }).toPass();
     }
     const charts = page.locator('[data-slot="chart"]');
     await expect(charts.first().locator(".recharts-radar-polygon")).toHaveCount(padNames.length);
