@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArrowRight } from "lucide-react";
 
 import { JsonLd } from "@/components/json-ld";
@@ -8,7 +8,7 @@ import { getBrandName, getBrandSlug } from "@/lib/brands";
 import { buildCollectionJsonLd, buildMetadata, seoKeywords } from "@/lib/seo";
 import { getPublicPads } from "@/server/catalog/pads";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export const metadata: Metadata = buildMetadata({
   title: "Mousepad Brands: Every Brand We Track",

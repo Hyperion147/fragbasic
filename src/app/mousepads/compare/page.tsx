@@ -6,7 +6,7 @@ import { SiteBreadcrumbs } from "@/components/site-breadcrumbs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getComparisonTagOptions } from "@/lib/comparisons";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ClientShareButton } from "@/components/ClientShareButton";
 import { AiFaq } from "@/components/seo/ai-blocks";
 import { mousepadCompareFaqs } from "@/lib/seo-content";
@@ -19,7 +19,7 @@ import { getPublicComparisons } from "@/server/catalog/comparisons";
 import { getPublicPads } from "@/server/catalog/pads";
 import { listActiveOffersByType } from "@/server/affiliates/repo";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export const metadata: Metadata = buildMetadata({
     title: "Mousepad Comparisons: X vs Y Matchups",

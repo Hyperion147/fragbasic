@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "@/components/optimized-image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound } from "next/navigation";
 
 import { ComparisonFallback } from "@/components/compare/comparison-fallback";
@@ -29,7 +29,7 @@ import {
 } from "@/lib/seo";
 import { getPublicIemBySlug } from "@/server/catalog/iems";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 type PageProps = {
   params: Promise<{ slug: string }>;

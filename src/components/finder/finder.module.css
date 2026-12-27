@@ -17,7 +17,7 @@
 .textLink:hover { color: var(--foreground); }
 .form { padding: 1.25rem; display: grid; gap: 1.25rem; align-items: start; }
 .form fieldset { min-width: 0; }
-.form legend, .field > span:first-child { font-size: .9rem; font-weight: 600; }
+.form legend, .field > :is(span,label):first-child { font-size: .9rem; font-weight: 600; }
 .form legend { margin-bottom: .55rem; }
 .optional { color: var(--muted-foreground); font-size: .8rem; font-weight: 400; margin-left: .35rem; }
 .feels, .games, .checks, .field, .extraFields { display: grid; gap: .4rem; }
@@ -39,11 +39,9 @@ label:has(:checked) > .on { display: block; }
 .feel input, .games input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .feel:has(:focus-visible), .games label:has(:focus-visible) { outline: 2px solid var(--ring); outline-offset: 3px; }
 .workspace :is(h2,h3)[tabindex] { scroll-margin-top: 5rem; }
-.budget, .selectWrap { display: flex; align-items: center; position: relative; }
-.budget svg, .selectWrap svg { pointer-events: none; position: absolute; color: var(--muted-foreground); }
+.budget { display: flex; align-items: center; position: relative; }
+.budget svg { pointer-events: none; position: absolute; color: var(--muted-foreground); }
 .budget svg { left: .75rem; }
-.selectWrap svg { right: .75rem; }
-.form select { width: 100%; min-height: 2.75rem; appearance: none; border: 1px solid var(--input); border-radius: .375rem; background: var(--background); color: var(--foreground); padding: .5rem 2rem .5rem .75rem; }
 .checks { gap: 0; }
 .checks label { display: flex; align-items: center; gap: .65rem; min-height: 2.75rem; cursor: pointer; }
 .checks input { width: 1rem; height: 1rem; accent-color: var(--brand-hover); }
@@ -51,13 +49,20 @@ label:has(:checked) > .on { display: block; }
 .workspace summary { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 2.75rem; cursor: pointer; list-style: none; }
 .workspace summary::-webkit-details-marker { display: none; }
 .workspace details[open] > summary svg { transform: rotate(180deg); }
+.viewMatches {
+  position: sticky; bottom: .75rem; display: flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 2.75rem; border-radius: .375rem; background: var(--foreground); color: var(--background); font-size: .875rem; font-weight: 600;
+  box-shadow: 0 0 0 .5rem color-mix(in srgb, var(--card) 85%, transparent);
+}
+@media (min-width: 80rem) { .viewMatches { display: none; } }
+@media (scripting: none) { .viewMatches { display: none; } }
 .extraFields { gap: .75rem; padding: .5rem 0 1rem; }
 .result, .empty { border: 1px solid var(--border); }
 .empty a, .method a, .notes a { text-decoration: underline; text-underline-offset: .2em; }
 .compare { display: inline-flex; gap: .5rem; align-items: center; justify-content: center; min-height: 2.75rem; padding: .5rem .85rem; background: var(--secondary); color: var(--secondary-foreground); border-radius: .375rem; font-size: .875rem; font-weight: 500; }
 @media (min-width: 42rem) and (max-width: 79.99rem) {
   .form { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem 2rem; }
-  .more, .form > button { grid-column: 1 / -1; }
+  .more, .form > :is(button, a) { grid-column: 1 / -1; }
   .extraFields { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
 @media (forced-colors: active) {
@@ -71,6 +76,13 @@ label:has(:checked) > .on { display: block; }
 .list { display: grid; gap: .8rem; list-style: none; }
 .result { display: grid; grid-template-columns: clamp(8rem, 13vw, 12rem) minmax(0, 1fr); gap: 0; padding: 0; overflow: clip; }
 .list > li:first-child .result { border-color: var(--input); }
+.placeholder { display: grid; grid-template-columns: clamp(8rem, 13vw, 12rem) minmax(0, 1fr); min-height: 14.4rem; border: 1px solid var(--border); }
+@media (prefers-reduced-motion: no-preference) {
+  [data-arriving] .list > li { animation: arrive .35s cubic-bezier(.22,1,.36,1) backwards; }
+  [data-arriving] .list > li:nth-child(2) { animation-delay: 60ms; }
+  [data-arriving] .list > li:nth-child(3) { animation-delay: 120ms; }
+}
+@keyframes arrive { from { opacity: 0; translate: 0 .75rem; } }
 .product { position: relative; min-height: 8rem; background: var(--background); border-right: 1px solid var(--border); }
 .productImage { object-fit: contain; padding: .8rem; }
 .rank {
@@ -107,5 +119,6 @@ label:has(:checked) > .on { display: block; }
 @media (max-width: 36rem) {
   .form, .panelHeading { padding-inline: 1rem; }
   .result { display: block; }
+  .placeholder { grid-template: 8.5rem auto / minmax(0, 1fr); min-height: 26.4rem; }
   .product { height: 8.5rem; border-right: 0; border-bottom: 1px solid var(--border); }
 }

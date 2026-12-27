@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { SiteBreadcrumbs } from "@/components/site-breadcrumbs";
 import { buildMetadata } from "@/lib/seo";
 

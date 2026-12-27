@@ -1,6 +1,6 @@
 import { RegionalPrice } from "@/components/regional-price";
 import Image from "@/components/optimized-image";
-import Link from "next/link";
+import Link from "@/components/link";
 import {
   ArrowRight,
   Boxes,

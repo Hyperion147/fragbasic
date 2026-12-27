@@ -28,7 +28,7 @@ import { comparePads, getCompareFaqs } from "@/lib/compare";
 import { CheckPriceButton } from "@/components/affiliates/check-price-button";
 import { listActiveOffersForProduct } from "@/server/affiliates/repo";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 type PageProps = {
   params: Promise<{

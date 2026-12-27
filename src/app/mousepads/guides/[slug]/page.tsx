@@ -2,7 +2,7 @@ import { EditorialNote } from "@/components/editorial-note";
 import { NextSteps } from "@/components/next-steps";
 import type { Metadata } from "next";
 import Image from "@/components/optimized-image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArrowRight, Clock } from "lucide-react";
 import { notFound } from "next/navigation";
 
@@ -22,7 +22,7 @@ import {
 } from "@/server/catalog/guides";
 import { getPublicPads } from "@/server/catalog/pads";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 type Props = {
     params: Promise<{ slug: string }>;

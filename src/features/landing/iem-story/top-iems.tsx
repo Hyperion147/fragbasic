@@ -1,5 +1,5 @@
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import Image from "@/components/optimized-image";
 import { RegionalPrice } from "@/components/regional-price";
 import { Button } from "@/components/ui/button";

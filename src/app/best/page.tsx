@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "@/components/optimized-image";
-import Link from "next/link";
+import Link from "@/components/link";
 import {
     ArrowRight,
     Crosshair,
@@ -37,7 +37,7 @@ import type { MouseSkate } from "@/types/accessory";
 import type { Iem } from "@/types/iem";
 import type { Mousepad } from "@/types/mousepad";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export const metadata: Metadata = buildMetadata({
     title: `Best FPS Gear Guides 2026`,

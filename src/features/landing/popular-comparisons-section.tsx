@@ -1,5 +1,5 @@
 import Image from "@/components/optimized-image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArrowRight, BarChart3, Flame, GitCompareArrows, Grid2X2, Star, Zap } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";

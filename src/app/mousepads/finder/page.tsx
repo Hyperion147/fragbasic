@@ -3,10 +3,11 @@ import { ArrowDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { SiteBreadcrumbs } from "@/components/site-breadcrumbs";
 import { FinderForm } from "@/components/finder/finder-form";
+import { FinderLive } from "@/components/finder/finder-live";
 import { FinderResults } from "@/components/finder/finder-results";
 import { buildMetadata } from "@/lib/seo";
 import { getMousepadFullName } from "@/lib/mousepads";
-import { findMousepads, readFinderPreferences } from "@/lib/mousepads/finder";
+import { toFinderPad } from "@/lib/mousepads/finder";
 import { getPublicPads } from "@/server/catalog/pads";
 import styles from "@/components/finder/finder.module.css";
 
@@ -17,9 +18,8 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default async function FinderPage({ searchParams }: PageProps<"/mousepads/finder">) {
-  const [query, pads] = await Promise.all([searchParams, getPublicPads()]);
-  const prefs = readFinderPreferences(query);
-  const results = findMousepads(pads, prefs);
+  // Reading the query renders the first answer on the server, also without JavaScript.
+  const [, pads] = await Promise.all([searchParams, getPublicPads()]);
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -33,8 +33,10 @@ export default async function FinderPage({ searchParams }: PageProps<"/mousepads
         </div>
       </header>
       <div className={`page-section ${styles.workspace}`}>
-        <FinderForm key={JSON.stringify(prefs)} prefs={prefs} />
-        <FinderResults {...results} prefs={prefs} products={pads.map((pad) => ({ slug: pad.slug, name: getMousepadFullName(pad) }))} />
+        <FinderLive pads={pads.map(toFinderPad)}>
+          <FinderForm />
+          <FinderResults products={pads.map((pad) => ({ slug: pad.slug, name: getMousepadFullName(pad) }))} />
+        </FinderLive>
       </div>
     </main>
   );

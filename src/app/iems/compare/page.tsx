@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import Link from "next/link";
+import Link from "@/components/link";
 
 import { IemCompare } from "@/components/iems/iem-compare";
 import { JsonLd } from "@/components/json-ld";
@@ -18,7 +18,7 @@ import {
   seoKeywords,
 } from "@/lib/seo";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export const metadata: Metadata = buildMetadata({
   title: "Compare Gaming IEMs Side by Side",

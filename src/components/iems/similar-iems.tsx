@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArrowRight, Scale } from "lucide-react";
 
 import { IemCard } from "@/components/iems/iem-card";

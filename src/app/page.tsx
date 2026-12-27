@@ -17,7 +17,7 @@ import { getPublicIems } from "@/server/catalog/iems";
 import { getPublicLatestAdded } from "@/server/catalog/latest-added";
 import { getPublicPads } from "@/server/catalog/pads";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export const metadata: Metadata = buildMetadata({
   title: "FPS Mousepad Database & Gear Comparisons",

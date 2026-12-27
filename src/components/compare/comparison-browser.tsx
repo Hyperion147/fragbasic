@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 import { CatalogQuerySync, replaceCatalogUrl } from "@/components/catalog-query-sync";
 import { ArrowRight, SlidersHorizontal } from "lucide-react";

@@ -1,9 +1,10 @@
 "use client";
 
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Form from "next/form";
-import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
+import Link from "@/components/link";
+import { useMemo, useState } from "react";
+import { FormSelect } from "@/components/form-select";
 import { Button } from "@/components/ui/button";
 import { defaultHeroChoice, heroBudgets, heroChoiceKey } from "./hero-choice";
 import type { HeroMatch, PadHeroData } from "./pad-hero-data";
@@ -12,6 +13,11 @@ import { placeStacks } from "./stack-geometry";
 import styles from "./pad-hero.module.css";
 
 const formatInr = (value: number) => `₹${value.toLocaleString("en-IN")}`;
+
+const budgetOptions = heroBudgets.map((value) => ({
+  value,
+  label: value ? `Up to ${formatInr(Number(value))}` : "Any budget",
+}));
 
 export function PadHero({ data }: { data: PadHeroData }) {
   const [choice, setChoice] = useState(defaultHeroChoice);
@@ -50,21 +56,22 @@ export function PadHero({ data }: { data: PadHeroData }) {
               </div>
             </fieldset>
             <div className={styles.selects}>
-              <Select label="Main game" name="game" value={choice.game} onChange={(game) => setChoice({ ...choice, game })}>
-                <option value="">Any game</option>
-                {data.games.map(({ value, label }) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </Select>
-              <Select label="Budget" name="budget" value={choice.budget} onChange={(budget) => setChoice({ ...choice, budget })}>
-                {heroBudgets.map((budget) => (
-                  <option key={budget} value={budget}>
-                    {budget ? `Up to ${formatInr(Number(budget))}` : "Any budget"}
-                  </option>
-                ))}
-              </Select>
+              <FormSelect
+                label="Main game"
+                name="game"
+                options={[{ value: "", label: "Any game" }, ...data.games]}
+                defaultValue={choice.game}
+                onValueChange={(game) => setChoice({ ...choice, game })}
+                selectClassName={styles.select}
+              />
+              <FormSelect
+                label="Budget"
+                name="budget"
+                options={budgetOptions}
+                defaultValue={choice.budget}
+                onValueChange={(budget) => setChoice({ ...choice, budget })}
+                selectClassName={styles.select}
+              />
             </div>
             <Button type="submit" className={styles.submit}>
               {found.length > 1 ? `See all ${matchCount}` : found.length ? "See the match" : "Open the pad finder"}
@@ -114,32 +121,6 @@ export function PadHero({ data }: { data: PadHeroData }) {
         </div>
       </div>
     </section>
-  );
-}
-
-function Select({
-  label,
-  name,
-  value,
-  onChange,
-  children,
-}: {
-  label: string;
-  name: string;
-  value: string;
-  onChange: (value: string) => void;
-  children: ReactNode;
-}) {
-  return (
-    <label>
-      <span>{label}</span>
-      <span className={styles.select}>
-        <select name={name} value={value} onChange={(event) => onChange(event.target.value)}>
-          {children}
-        </select>
-        <ChevronDown aria-hidden="true" />
-      </span>
-    </label>
   );
 }
 

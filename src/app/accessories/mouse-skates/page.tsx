@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArrowLeftRight } from "lucide-react";
 
 import { MouseSkateBrowser } from "@/components/accessories/mouse-skates/mouse-skate-browser";
@@ -25,7 +25,7 @@ import {
 } from "@/lib/seo-page-copy";
 import { getPublicMouseSkates } from "@/server/catalog/accessories";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export async function generateMetadata(): Promise<Metadata> {
   const skates = await getPublicMouseSkates();

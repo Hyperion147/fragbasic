@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 
 function formatDate(value?: string) {
   if (!value || Number.isNaN(Date.parse(value))) return undefined;

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArrowUpRight, Crosshair, GitCompareArrows, SlidersHorizontal } from "lucide-react";
 
 const steps = [

@@ -4,7 +4,7 @@ import { EditorialNote } from "@/components/editorial-note";
 import { safeExternalUrl } from "@/lib/validation/catalog";
 import type { Metadata } from "next";
 import Image from "@/components/optimized-image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import {
     Activity,
@@ -64,7 +64,7 @@ type Props = {
     params: Promise<{ slug: string }>;
 };
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export async function generateStaticParams() {
     return (await getPublicIemSlugs()).map((slug) => ({

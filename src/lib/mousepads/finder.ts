@@ -26,6 +26,26 @@ export const sensitivities = {
   any: "Any sensitivity", low: "Low", medium: "Medium", high: "High",
 } satisfies Record<Sensitivity | "any", string>;
 
+/** What the finder needs to rank and show a pad, and nothing else, since it is sent to the browser. */
+export type FinderPad = Pick<
+  Mousepad,
+  "slug" | "name" | "brand" | "category" | "surface" | "feel" | "price" | "availability" | "recommendedFor" | "texture" | "avoidIf"
+> & {
+  images: Pick<Mousepad["images"], "main">;
+  environment: Pick<Mousepad["environment"], "humidityResistance">;
+  communityConsensus: Pick<Mousepad["communityConsensus"], "strengths" | "weaknesses">;
+};
+
+export function toFinderPad(pad: Mousepad): FinderPad {
+  const { slug, name, brand, category, surface, feel, price, availability, recommendedFor, texture, avoidIf } = pad;
+  return {
+    slug, name, brand, category, surface, feel, price, availability, recommendedFor, texture, avoidIf,
+    images: { main: pad.images.main },
+    environment: { humidityResistance: pad.environment.humidityResistance },
+    communityConsensus: { strengths: pad.communityConsensus.strengths, weaknesses: pad.communityConsensus.weaknesses },
+  };
+}
+
 type Query = Record<string, string | string[] | undefined>;
 
 function choice<T extends string>(value: Query[string], choices: Record<T, string>, fallback: NoInfer<T>): T {
@@ -60,7 +80,7 @@ const targets = {
 };
 const textureOrder = ["smooth", "slightly-textured", "textured", "rough"];
 
-function scorePad(pad: Mousepad, prefs: FinderPreferences) {
+function scorePad<T extends FinderPad>(pad: T, prefs: FinderPreferences) {
   const feel = getCalibratedFeel(pad, prefs.surface === "any" ? "universal" : "native");
   const target = targets[prefs.feel];
   const metricDistance = Math.abs(feel.speed - target.speed) * 0.5
@@ -101,7 +121,7 @@ function scorePad(pad: Mousepad, prefs: FinderPreferences) {
   return { pad, feel, score, distance, reasons, tradeoff };
 }
 
-export function findMousepads(pads: readonly Mousepad[], prefs: FinderPreferences) {
+export function findMousepads<T extends FinderPad>(pads: readonly T[], prefs: FinderPreferences) {
   const eligible = pads.filter((pad) =>
     !prefs.invalidBudget &&
     (prefs.surface === "any" || pad.surface === prefs.surface) &&
@@ -114,4 +134,4 @@ export function findMousepads(pads: readonly Mousepad[], prefs: FinderPreference
   return { count: eligible.length, matches: ranked.slice(0, 3) };
 }
 
-export type FinderMatch = ReturnType<typeof scorePad>;
+export type FinderMatch<T extends FinderPad = FinderPad> = ReturnType<typeof scorePad<T>>;

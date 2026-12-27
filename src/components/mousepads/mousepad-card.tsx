@@ -1,5 +1,5 @@
 import Image from "@/components/optimized-image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArrowRight } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +11,7 @@ import {
     getMousepadFullName,
 } from "@/lib/mousepads";
 import { cn } from "@/lib/utils";
-import type { Mousepad } from "@/types/mousepad";
+import type { ListedPad } from "@/lib/mousepads/listed";
 
 export function MousepadCard({
     pad,
@@ -19,7 +19,7 @@ export function MousepadCard({
     isLatestAdded = false,
     featured = false,
 }: {
-    pad: Mousepad;
+    pad: ListedPad;
     compact?: boolean;
     isLatestAdded?: boolean;
     featured?: boolean;
@@ -144,7 +144,7 @@ export function MousepadCard({
     );
 }
 
-function FeaturedMousepadCard({ pad }: { pad: Mousepad }) {
+function FeaturedMousepadCard({ pad }: { pad: ListedPad }) {
     return (
         <Link href={`/mousepads/${pad.slug}`} className="group block">
             <Card className="overflow-hidden bg-card/95 inset-ring-2 inset-ring-violet-400/90 transition-shadow hover:shadow-lg hover:shadow-violet-500/10 sm:p-5">

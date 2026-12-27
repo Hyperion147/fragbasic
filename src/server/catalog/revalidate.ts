@@ -64,6 +64,7 @@ const MODULE_ROUTES: Record<CatalogModule, RouteConfig> = {
     dynamic: [
       { path: "/mousepads/compare/[slug]", type: "page" },
       { path: "/mousepads/[slug]", type: "page" },
+      { path: "/mousepads/brand/[slug]", type: "page" },
     ],
   },
   "best-pages": {
@@ -79,6 +80,7 @@ const MODULE_ROUTES: Record<CatalogModule, RouteConfig> = {
 /**
  * Revalidate every public page and generated artifact that can depend on a
  * catalog module. Called from admin route handlers after successful writes.
+ * Pages otherwise only refresh once a day, so a path missing here stays stale.
  */
 export function revalidateCatalog(...modules: CatalogModule[]) {
   const literals = new Set<string>();

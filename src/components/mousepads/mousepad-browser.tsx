@@ -3,7 +3,7 @@
 import { RegionalPrice } from "@/components/regional-price";
 import { useCallback, useMemo, useState } from "react";
 import Image from "@/components/optimized-image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 import { CatalogQuerySync, replaceCatalogUrl } from "@/components/catalog-query-sync";
 
@@ -21,7 +21,7 @@ import {
   type MousepadCategory,
   type MousepadFilters as MousepadFilterState,
 } from "@/lib/mousepads";
-import type { Mousepad } from "@/types/mousepad";
+import type { ListedPad } from "@/lib/mousepads/listed";
 import {
   Crosshair,
   Eye,
@@ -39,7 +39,7 @@ import { Badge } from "@/components/ui/badge";
 import { IconTooltip, TableHeadLabel } from "@/components/ui/tooltip";
 
 type Props = {
-  mousepads: Mousepad[];
+  mousepads: ListedPad[];
   brands?: Array<{ label: string; value: string }>;
   categories: Array<{ label: string; value: MousepadCategory }>;
   initialCategory?: MousepadCategory;
@@ -144,7 +144,7 @@ export function MousepadBrowser({
     () =>
       latestAddedSlugs
         .map((slug) => mousepads.find((pad) => pad.slug === slug))
-        .filter((pad): pad is Mousepad => Boolean(pad)),
+        .filter((pad): pad is ListedPad => Boolean(pad)),
     [latestAddedSlugs, mousepads],
   );
   const showFeatured = isDefaultBrowse && latestMousepads.length > 0 && latestMousepads.length < filteredMousepads.length;
@@ -285,7 +285,7 @@ function MousepadTableRow({
   pad,
   isLatestAdded,
 }: {
-  pad: Mousepad;
+  pad: ListedPad;
   isLatestAdded: boolean;
 }) {
   const fullName = getMousepadFullName(pad);
@@ -398,7 +398,7 @@ function getInitialMousepadFilters(
   };
 }
 
-function formatPadDimensions(pad: Mousepad) {
+function formatPadDimensions(pad: ListedPad) {
   const size = pad.sizes[0];
   if (!size) return "Size unknown";
   const thickness = size.thickness ? ` · ${size.thickness} mm` : "";
@@ -406,7 +406,7 @@ function formatPadDimensions(pad: Mousepad) {
 }
 
 function pinLatestMousepads(
-  mousepads: Mousepad[],
+  mousepads: ListedPad[],
   latestOrder: Map<string, number>
 ) {
   if (latestOrder.size === 0) {

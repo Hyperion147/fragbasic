@@ -19,10 +19,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { getMousepadChartColors } from "@/lib/mousepads";
-import type { Mousepad } from "@/types/mousepad";
+import type { ListedPad } from "@/lib/mousepads/listed";
 
 type Props = {
-  mousepads: Mousepad[];
+  mousepads: ListedPad[];
 };
 
 type EnvironmentChartRow = {

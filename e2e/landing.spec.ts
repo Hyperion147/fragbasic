@@ -1,8 +1,17 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect as baseExpect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+
+// CI has no graphics card, so the page draws its 3D view slowly there.
+const expect = baseExpect.configure({ timeout: 20_000 });
 
 const hero = (page: Page) => page.locator("section").filter({ has: page.locator("h1") });
 const story = (page: Page) => page.getByRole("region", { name: "Then hear them coming." });
+
+async function pick(page: Page, label: string, option: string) {
+  await hero(page).getByRole("combobox", { name: label }).click();
+  await page.getByRole("option", { name: option, exact: true }).click();
+  await expect(hero(page).getByRole("combobox", { name: label })).toHaveText(option);
+}
 
 /** Goes to a share of the story: 0 as it arrives, 1 when the next section has covered it. */
 const scrollStory = (page: Page, share: number) =>
@@ -15,8 +24,8 @@ const scrollStory = (page: Page, share: number) =>
 test("the hero shows the finder's own top match and hands over the choice", async ({ page }) => {
   await page.goto("/");
   const match = hero(page).getByRole("heading", { level: 2 });
-  await hero(page).getByLabel("Budget").selectOption("");
-  await hero(page).getByLabel("Main game").selectOption("");
+  await pick(page, "Budget", "Any budget");
+  await pick(page, "Main game", "Any game");
   await hero(page).getByRole("radio", { name: "Control" }).check();
   const slowest = await match.textContent();
   await hero(page).getByRole("radio", { name: "Speed" }).check();
@@ -26,7 +35,7 @@ test("the hero shows the finder's own top match and hands over the choice", asyn
   const profile = (await hero(page).getByRole("link", { name: /^View pad/ }).getAttribute("href"))!;
 
   await hero(page).getByRole("button", { name: /match/ }).click();
-  await expect(page).toHaveURL(/\/mousepads\/finder\?.*feel=speed/);
+  await expect(page).toHaveURL(/\/mousepads\/finder\?feel=speed&game=&budget=(#|$)/);
   await expect(page.getByRole("list", { name: "Mousepads ranked by fit" }).getByRole("listitem").first().locator(`a[href="${profile}"]`).first()).toBeVisible();
 });
 
@@ -36,6 +45,14 @@ test("the hero can be used with the keyboard", async ({ page }) => {
   await control.focus();
   await page.keyboard.press("ArrowRight");
   await expect(hero(page).getByRole("radio", { name: "Balanced" })).toBeChecked();
+  const budget = hero(page).getByRole("combobox", { name: "Budget" });
+  await budget.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("option", { name: "Up to ₹6,000" })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(budget).toHaveText("Up to ₹10,000");
+  await expect(budget).toBeFocused();
 });
 
 test("the landing page works without JavaScript", async ({ browser, baseURL }) => {
@@ -45,7 +62,7 @@ test("the landing page works without JavaScript", async ({ browser, baseURL }) =
     await page.goto("/");
     await expect(story(page).getByRole("img", { name: /taken apart/ })).toBeVisible();
     await expect(story(page).getByRole("listitem")).toHaveCount(9);
-    await hero(page).getByLabel("Budget").selectOption("3000");
+    await hero(page).getByRole("combobox", { name: "Budget" }).selectOption("3000");
     await hero(page).getByRole("button").click();
     await expect(page).toHaveURL(/\/mousepads\/finder\?feel=control&game=valorant&budget=3000/);
   } finally {

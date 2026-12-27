@@ -4,7 +4,7 @@ import { RegionalPrice, useCountry } from "@/components/regional-price";
 import { getPrice, indiaTier } from "@/lib/pricing/prices";
 import { useCallback, useMemo, useState } from "react";
 import Image from "@/components/optimized-image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 import { CatalogQuerySync, replaceCatalogUrl } from "@/components/catalog-query-sync";
 import {
@@ -45,16 +45,17 @@ import {
   getIemFullName,
   getIemScoreTone,
 } from "@/lib/iems";
-import type { Iem, IemSoundSignature } from "@/types/iem";
+import type { ListedIem } from "@/lib/listed-iem";
+import type { IemSoundSignature } from "@/types/iem";
 import { IconTooltip, TableHeadLabel } from "@/components/ui/tooltip";
 
 const allFilterValue = "all";
 
 type SortKey = "score" | "fps" | "value" | "price";
-type PriceFilter = typeof allFilterValue | Iem["priceTier"];
+type PriceFilter = typeof allFilterValue | ListedIem["priceTier"];
 type BrandFilter = typeof allFilterValue | string;
 
-const priceTierOrder: Record<Iem["priceTier"], number> = {
+const priceTierOrder: Record<ListedIem["priceTier"], number> = {
   "under-2000": 1,
   "under-5000": 2,
   midrange: 3,
@@ -65,7 +66,7 @@ export function IemBrowser({
   iems,
   latestAddedSlugs = [],
 }: {
-  iems: Iem[];
+  iems: ListedIem[];
   latestAddedSlugs?: readonly string[];
 }) {
   const pathname = usePathname();
@@ -176,7 +177,7 @@ export function IemBrowser({
     () =>
       latestAddedSlugs
         .map((slug) => iems.find((iem) => iem.slug === slug))
-        .filter((iem): iem is Iem => Boolean(iem)),
+        .filter((iem): iem is ListedIem => Boolean(iem)),
     [iems, latestAddedSlugs],
   );
   const showFeatured = isDefaultBrowse && latestIems.length > 0 && latestIems.length < filteredIems.length;
@@ -431,7 +432,7 @@ function IemTableRow({
   iem,
   isLatestAdded,
 }: {
-  iem: Iem;
+  iem: ListedIem;
   isLatestAdded: boolean;
 }) {
   const fullName = getIemFullName(iem);
@@ -529,7 +530,7 @@ function IemFilterControls({
   signature: typeof allFilterValue | IemSoundSignature;
   signatures: IemSoundSignature[];
   price: PriceFilter;
-  priceTiers: Iem["priceTier"][];
+  priceTiers: ListedIem["priceTier"][];
   sort: SortKey;
   updateBrand: (next: string) => void;
   updateSignature: (next: typeof allFilterValue | IemSoundSignature) => void;
@@ -621,8 +622,8 @@ function FilterSelect({
   );
 }
 
-function formatPriceTier(priceTier: Iem["priceTier"]) {
-  const labels: Record<Iem["priceTier"], string> = {
+function formatPriceTier(priceTier: ListedIem["priceTier"]) {
+  const labels: Record<ListedIem["priceTier"], string> = {
     "under-2000": "Under INR 2,000",
     "under-5000": "Under INR 5,000",
     midrange: "Midrange",

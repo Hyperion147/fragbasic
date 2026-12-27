@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Crosshair } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/json-ld";
@@ -13,6 +13,7 @@ import {
   getMousepadBrandOptions,
   getMousepadCategoryOptions,
 } from "@/lib/mousepads";
+import { toListedPad } from "@/lib/mousepads/listed";
 import { mousepadFaqs, mousepadLinkGroups } from "@/lib/seo-content";
 import {
   buildCollectionJsonLd,
@@ -23,7 +24,7 @@ import {
 import { getPublicLatestAddedFor } from "@/server/catalog/latest-added";
 import { getPublicMousepads } from "@/server/catalog/pads";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export const metadata: Metadata = buildMetadata({
     title: "Gaming Mousepad Database & Reviews",
@@ -91,7 +92,7 @@ export default async function MousepadsPage() {
             <section className="page-section">
                 <SiteSection>
                     <MousepadBrowser
-                        mousepads={mousepads}
+                        mousepads={mousepads.map(toListedPad)}
                         brands={brands}
                         categories={categories}
                         latestAddedSlugs={latestAdded}

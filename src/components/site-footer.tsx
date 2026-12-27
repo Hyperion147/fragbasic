@@ -1,5 +1,6 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArrowUpRight } from "lucide-react";
+import { version } from "../../package.json";
 
 const footerGroups = [
     {
@@ -49,6 +50,9 @@ const footerGroups = [
     },
 ] as const;
 
+// "3.0.0" reads as "3.0".
+const release = version.split(".").slice(0, 2).join(".");
+
 export function SiteFooter() {
 
     return (
@@ -79,7 +83,7 @@ export function SiteFooter() {
             </div>
 
             <div className="flex flex-col gap-4 px-5 py-6 text-xs text-white/65 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-12 xl:px-16">
-                <p>© 2026 FragBasic. FPS gear research.</p>
+                <p>© 2026 FragBasic {release}. FPS gear research.</p>
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                     <span>No sponsored rankings</span>
                     <span>Built in India</span>

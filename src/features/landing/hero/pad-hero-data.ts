@@ -121,7 +121,7 @@ export function getDrawnColor(pad: Mousepad) {
   return getLightness(color) < 0.2 ? mixHex(color, "#8f8aa6", 0.24) : color;
 }
 
-function toMatch({ pad, feel }: FinderMatch): HeroMatch {
+function toMatch({ pad, feel }: FinderMatch<Mousepad>): HeroMatch {
   const base = [softnessNames[pad.softness], baseNames[pad.base]].filter(Boolean).join(" ");
   return {
     slug: pad.slug,

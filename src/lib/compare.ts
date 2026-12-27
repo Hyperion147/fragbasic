@@ -1,3 +1,4 @@
+import type { ListedPad } from "@/lib/mousepads/listed";
 import {
   formatMousepadValue,
   getCalibratedFeel,
@@ -21,7 +22,7 @@ function advantage(gap: number) {
   return "Substantial advantage";
 }
 
-export function comparePads(pads: Mousepad[]) {
+export function comparePads<T extends ListedPad>(pads: T[]) {
   const mode = hasMixedFeelScaleFamilies(pads) ? "universal" : "native";
   const rows = pads.map((pad) => {
     const feel = getCalibratedFeel(pad, mode);
@@ -110,7 +111,7 @@ export function getMatchupBadges(left: Mousepad, right: Mousepad) {
   return badges;
 }
 
-export function getPadUseCaseSummary(pad: Mousepad) {
+export function getPadUseCaseSummary(pad: ListedPad) {
   const games = pad.recommendedFor.games.slice(0, 2).map(formatMousepadValue);
   return games.length
     ? `Recommended for ${games.join(" and ")}.`

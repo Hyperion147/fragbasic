@@ -9,6 +9,7 @@ import { AiFaq } from "@/components/seo/ai-blocks";
 import { PopularSearches } from "@/components/seo/related-links";
 import { getPublicIems } from "@/server/catalog/iems";
 import { getPublicLatestAddedFor } from "@/server/catalog/latest-added";
+import { toListedIem } from "@/lib/listed-iem";
 import { iemFaqs, iemLinkGroups } from "@/lib/seo-content";
 import {
   buildCollectionJsonLd,
@@ -17,7 +18,7 @@ import {
   seoKeywords,
 } from "@/lib/seo";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export const metadata: Metadata = buildMetadata({
   title: "Gaming IEM Database for FPS",
@@ -74,7 +75,7 @@ export default async function IemsPage() {
 
       <section id="iems" className="page-section">
         <SiteSection>
-          <IemBrowser iems={iems} latestAddedSlugs={latestAdded} />
+          <IemBrowser iems={iems.map(toListedIem)} latestAddedSlugs={latestAdded} />
         </SiteSection>
       </section>
 

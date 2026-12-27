@@ -28,11 +28,11 @@ import {
     MOUSEPAD_COMPARE_STORAGE_KEY,
     writeStoredCompareSlugs,
 } from "@/lib/compare-selection";
-import type { Mousepad } from "@/types/mousepad";
+import type { ListedPad } from "@/lib/mousepads/listed";
 import type { AffiliateOfferMap } from "@/lib/affiliates/types";
 
 type Props = {
-    allMousepads: Mousepad[];
+    allMousepads: ListedPad[];
     offersByProduct?: AffiliateOfferMap;
 };
 
@@ -78,7 +78,7 @@ export function UniversalCompare({ allMousepads, offersByProduct = {} }: Props) 
                     allMousepads.find((mousepad) => mousepad.slug === slug),
                 )
                 .filter(
-                    (mousepad): mousepad is Mousepad => mousepad !== undefined,
+                    (mousepad): mousepad is ListedPad => mousepad !== undefined,
                 ),
         [allMousepads, selectedSlugs],
     );
@@ -132,7 +132,7 @@ export function UniversalCompare({ allMousepads, offersByProduct = {} }: Props) 
         );
     }, [hasPadsParam, selectedSlugs]);
 
-    function handleAdd(mousepad: Mousepad) {
+    function handleAdd(mousepad: ListedPad) {
         if (
             selectedSlugs.includes(mousepad.slug) ||
             selectedSlugs.length >= MAX_SELECTED

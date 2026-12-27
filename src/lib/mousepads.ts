@@ -11,11 +11,11 @@ export {
   formatSize,
 } from "./utils/format";
 
-export function getMousepadFullName(mousepad: Mousepad) {
+export function getMousepadFullName(mousepad: Pick<Mousepad, "brand" | "name">) {
   return `${getBrandName(mousepad.brand)} ${mousepad.name}`;
 }
 
-export function getMousepadCompany(mousepad: Mousepad) {
+export function getMousepadCompany(mousepad: Pick<Mousepad, "brand">) {
   if (mousepad.brand === "Artisan") {
     return "Artisan";
   }
