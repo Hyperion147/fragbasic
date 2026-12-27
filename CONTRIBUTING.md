@@ -120,13 +120,20 @@ Never connect local dev scripts or test suites to production. Apply production m
 4. Re-verify `drizzle.__drizzle_migrations`, RLS flags (`relrowsecurity = true` on all 14 `public` tables), active policies on `setups`/`setup_items`, and effective `PUBLIC`/`anon`/`authenticated` privileges.
 5. Confirm Vercel Production environment variables and Supabase Auth URL/SMTP settings, then deploy the application release.
 
-### 5. Application Rollback
+### 5. Page Refresh
+
+- Public pages are cached for a day (`revalidate = 86400`) to stay within Vercel's usage limits. A CMS save refreshes the pages it affects right away through `revalidateCatalog`.
+- Scripts (`skates:import:apply`, `glasspads:india:apply`, `affiliates:regional:apply`), migrations and direct SQL bypass that refresh. After running one against production, redeploy from Vercel, or the old data can stay up for a day.
+- When a cached page starts reading from another catalog module, add its path in `src/server/catalog/revalidate.ts`. `revalidate.test.ts` fails if one is missing.
+- Import `Link` from `@/components/link` on public pages. It loads a page ahead on hover or touch, not for every link in view.
+
+### 6. Application Rollback
 
 - Roll back application regressions via Vercel instant rollback or reverting the application commit on `master`.
 - Do **not** roll back privacy or privilege-hardening migrations (`0001_account_visibility_rls`, `0002_lockdown_catalog_tables`) to weaker authorization policies as a routine rollback.
 - If a schema change causes an outage, prefer a forward-fix migration or restore from the pre-migration full PostgreSQL backup/PITR checkpoint during a coordinated recovery window.
 
-### 6. Post-Deploy Production Smoke Tests
+### 7. Post-Deploy Production Smoke Tests
 
 - Confirm read-only migration history and effective privilege checks pass.
 - Verify `GET /api/auth/providers` and `GET /account/confirm` emit `https://fragbasic.fun` (never `localhost`).
