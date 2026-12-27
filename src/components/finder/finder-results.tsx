@@ -2,7 +2,7 @@
 
 import { RegionalPrice } from "@/components/regional-price";
 import { indiaPrice } from "@/lib/pricing/prices";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ChevronDown, Scale, SearchX } from "lucide-react";
 import Image from "@/components/optimized-image";
 import { MetricCell } from "@/components/data-display";

@@ -2,7 +2,7 @@ import { EditorialNote } from "@/components/editorial-note";
 import { NextSteps } from "@/components/next-steps";
 import type { Metadata } from "next";
 import Image from "@/components/optimized-image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArrowRight } from "lucide-react";
 import { notFound } from "next/navigation";
 

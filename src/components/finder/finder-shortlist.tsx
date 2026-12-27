@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Bookmark, Check, X } from "lucide-react";
 import styles from "./finder.module.css";
 

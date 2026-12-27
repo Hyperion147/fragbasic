@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import Link from "next/link";
+import Link from "@/components/link";
 
 import { IemCompare } from "@/components/iems/iem-compare";
 import { JsonLd } from "@/components/json-ld";

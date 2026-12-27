@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "@/components/optimized-image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound } from "next/navigation";
 
 import { ComparisonFallback } from "@/components/compare/comparison-fallback";

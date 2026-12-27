@@ -6,7 +6,7 @@ import { SiteBreadcrumbs } from "@/components/site-breadcrumbs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getComparisonTagOptions } from "@/lib/comparisons";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ClientShareButton } from "@/components/ClientShareButton";
 import { AiFaq } from "@/components/seo/ai-blocks";
 import { mousepadCompareFaqs } from "@/lib/seo-content";

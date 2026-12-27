@@ -3,7 +3,7 @@ import { indiaOffer, indiaPriceNote, storeLinks } from "@/lib/pricing/prices";
 import { EditorialNote } from "@/components/editorial-note";
 import { safeExternalUrl } from "@/lib/validation/catalog";
 import type { Metadata } from "next";
-import Link from "next/link"
+import Link from "@/components/link"
 import { notFound } from "next/navigation"
 import {
   Check,
