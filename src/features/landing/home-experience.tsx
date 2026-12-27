@@ -27,8 +27,7 @@ export function HomeExperience({
                 <>
                     <IemStage
                         total={iemStory.total}
-                        example={iemStory.example}
-                        parts={iemStory.parts}
+                        mixed={iemStory.mixed}
                     />
                     <TopIems total={iemStory.total} top={iemStory.top} />
                 </>

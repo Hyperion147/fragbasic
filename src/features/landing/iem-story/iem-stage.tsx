@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "@/components/optimized-image";
-import type { IemPartId, IemStoryData } from "./iem-story-data";
+import { iemParts, type IemPartId, type IemStoryData } from "./iem-story-data";
 import styles from "./iem-story.module.css";
 
 /** Starts loading the model when it is this close, so it is ready on arrival. */
@@ -29,7 +29,7 @@ function whenIdle(callback: () => void) {
  * Without scripts, or when the 3D view cannot run, the section is a picture and
  * the same list of parts. The scroll version is an extra on top of that.
  */
-export function IemStage({ total, example, parts }: Pick<IemStoryData, "total" | "example" | "parts">) {
+export function IemStage({ total, mixed }: Pick<IemStoryData, "total" | "mixed">) {
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -109,18 +109,21 @@ export function IemStage({ total, example, parts }: Pick<IemStoryData, "total" |
         </div>
         <Image
           className={styles.picture}
-          src="/models/iem/v1/still.webp"
-          alt="An IEM taken apart into its faceplate, driver, shell, cable, nozzle and ear tip"
-          width={1200}
-          height={1088}
+          src="/models/iem/v2/still.webp"
+          alt="An IEM taken apart into its faceplate, circuit board, drivers, shell, cable, nozzle and ear tip"
+          width={1314}
+          height={692}
           sizes="(min-width: 900px) 900px, 100vw"
         />
         <div ref={inside} className={styles.inside}>
           <h2>What’s inside</h2>
-          <p>Illustrated model with details from the {example}.</p>
+          <p>
+            An illustrated hybrid IEM.
+            {mixed > 0 ? ` ${mixed} of our ${total} IEMs mix driver types like this.` : null}
+          </p>
         </div>
         <ol className={styles.parts}>
-          {parts.map(({ id, name, description, detail }) => (
+          {iemParts.map(({ id, name, description }) => (
             <li
               key={id}
               ref={(element) => {
@@ -128,10 +131,7 @@ export function IemStage({ total, example, parts }: Pick<IemStoryData, "total" |
               }}
             >
               <h3>{name}</h3>
-              <p>
-                {description}
-                {detail ? <span> {detail}.</span> : null}
-              </p>
+              <p>{description}</p>
             </li>
           ))}
         </ol>

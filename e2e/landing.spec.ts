@@ -4,6 +4,14 @@ import AxeBuilder from "@axe-core/playwright";
 const hero = (page: Page) => page.locator("section").filter({ has: page.locator("h1") });
 const story = (page: Page) => page.getByRole("region", { name: "Then hear them coming." });
 
+/** Goes to a share of the story: 0 as it arrives, 1 when the next section has covered it. */
+const scrollStory = (page: Page, share: number) =>
+  story(page).evaluate((element, share) => {
+    const { top, height } = element.getBoundingClientRect();
+    const start = top + window.scrollY - 0.7 * window.innerHeight;
+    window.scrollTo({ top: start + share * (height - 0.3 * window.innerHeight), behavior: "instant" });
+  }, share);
+
 test("the hero shows the finder's own top match and hands over the choice", async ({ page }) => {
   await page.goto("/");
   const match = hero(page).getByRole("heading", { level: 2 });
@@ -36,7 +44,7 @@ test("the landing page works without JavaScript", async ({ browser, baseURL }) =
     const page = await context.newPage();
     await page.goto("/");
     await expect(story(page).getByRole("img", { name: /taken apart/ })).toBeVisible();
-    await expect(story(page).getByRole("listitem")).toHaveCount(6);
+    await expect(story(page).getByRole("listitem")).toHaveCount(9);
     await hero(page).getByLabel("Budget").selectOption("3000");
     await hero(page).getByRole("button").click();
     await expect(page).toHaveURL(/\/mousepads\/finder\?feel=control&game=valorant&budget=3000/);
@@ -46,7 +54,7 @@ test("the landing page works without JavaScript", async ({ browser, baseURL }) =
 });
 
 for (const reducedMotion of ["no-preference", "reduce"] as const) {
-  test(`every IEM part is named at the end of the story (motion: ${reducedMotion})`, async ({ page }) => {
+  test(`the story names every IEM part (motion: ${reducedMotion})`, async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.emulateMedia({ reducedMotion });
@@ -54,10 +62,13 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await story(page).scrollIntoViewIfNeeded();
     // "live" where the browser can draw in 3D, "plain" where it cannot.
     await expect(story(page)).toHaveAttribute("data-state", /live|plain/, { timeout: 30_000 });
-    await story(page).evaluate((element) => {
-      window.scrollTo({ top: element.getBoundingClientRect().bottom + window.scrollY - window.innerHeight, behavior: "instant" });
-    });
-    for (const name of ["Faceplate", "Driver", "Shell", "Cable", "Nozzle", "Ear tip"]) {
+    // Without motion, and in the plain version, the section is one still view.
+    if (reducedMotion === "reduce" || (await story(page).getAttribute("data-state")) === "plain") {
+      await story(page).getByRole("listitem").last().scrollIntoViewIfNeeded();
+    } else {
+      await scrollStory(page, 0.62);
+    }
+    for (const name of ["Faceplate", "Circuit board", "Dynamic driver", "Balanced armatures", "Piezo tweeters", "Shell", "Cable", "Nozzle and filter", "Ear tip"]) {
       const part = story(page).getByRole("listitem").filter({ has: page.getByRole("heading", { name, exact: true }) });
       await expect(part).toBeInViewport();
       await expect(part).toHaveCSS("opacity", "1");
@@ -68,6 +79,27 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     expect(errors).toEqual([]);
   });
 }
+
+test("the IEM closes and fades out as the top IEMs arrive", async ({ page }) => {
+  await page.goto("/");
+  await story(page).scrollIntoViewIfNeeded();
+  await expect(story(page)).toHaveAttribute("data-state", /live|plain/, { timeout: 30_000 });
+  test.skip((await story(page).getAttribute("data-state")) === "plain", "This browser cannot draw in 3D");
+  const stage = story(page).locator("canvas").locator("..");
+  const parts = story(page).getByRole("listitem");
+
+  await scrollStory(page, 0.83);
+  for (const part of await parts.all()) await expect(part).toHaveCSS("opacity", "0");
+  await expect(stage).toHaveCSS("opacity", "1");
+
+  await scrollStory(page, 1);
+  await expect(stage).toHaveCSS("opacity", "0");
+  await expect(page.getByRole("heading", { name: "Top IEMs for FPS" })).toBeInViewport();
+
+  await scrollStory(page, 0.62);
+  await expect(stage).toHaveCSS("opacity", "1");
+  for (const part of await parts.all()) await expect(part).toHaveCSS("opacity", "1");
+});
 
 test("the top IEM list links to each IEM", async ({ page }) => {
   await page.goto("/");

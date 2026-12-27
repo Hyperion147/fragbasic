@@ -81,13 +81,9 @@
   line-height: 1.5;
 }
 
-.parts p span {
-  color: #fff;
-}
-
 @media (scripting: enabled) {
   .story:not([data-state="plain"]) {
-    height: 480vh;
+    height: 680vh;
 
     .stage {
       position: sticky;
@@ -177,9 +173,16 @@
     }
   }
 
+  /* The list rises over the last screen of the story while the IEM fades out. */
+  .story:not([data-state="plain"]) + .top {
+    position: relative;
+    margin-top: -100vh;
+    background: linear-gradient(transparent, #0c0b11 60vh);
+  }
+
   @media (max-width: 899px) {
     .story:not([data-state="plain"]) {
-      height: 430vh;
+      height: 600vh;
 
       .whole {
         top: 2rem;
@@ -270,12 +273,6 @@
     }
   }
 
-  @media (max-width: 899px) and (max-height: 38rem) {
-    .story:not([data-state="plain"]) .parts p span {
-      display: none;
-    }
-  }
-
   /* One still frame, with every part named. */
   @media (prefers-reduced-motion: reduce) {
     .story:not([data-state="plain"]) {
@@ -284,6 +281,10 @@
       .stage {
         position: relative;
         top: 0;
+      }
+
+      & + .top {
+        margin-top: 0;
       }
     }
   }

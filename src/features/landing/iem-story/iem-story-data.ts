@@ -1,15 +1,18 @@
 import { formatIemSoundSignature, getIemFullName } from "@/lib/iems";
-import type { Iem } from "@/types/iem";
+import type { Iem, IemDriverType } from "@/types/iem";
 
-export type IemPartId = "face" | "driver" | "shell" | "cable" | "nozzle" | "tip";
+export type IemPartId =
+  | "face"
+  | "board"
+  | "driver"
+  | "armatures"
+  | "piezo"
+  | "shell"
+  | "cable"
+  | "nozzle"
+  | "tip";
 
-export type IemPart = {
-  id: IemPartId;
-  name: string;
-  description: string;
-  /** What the catalog lists for the example IEM. Left out when nothing is listed. */
-  detail?: string;
-};
+export type IemPart = { id: IemPartId; name: string; description: string };
 
 export type TopIem = {
   slug: string;
@@ -23,45 +26,26 @@ export type TopIem = {
 
 export type IemStoryData = {
   total: number;
-  /** The IEM whose details are on the labels. */
-  example: string;
-  parts: IemPart[];
+  /** How many of them mix driver types, like the one in the story. */
+  mixed: number;
   top: TopIem[];
 };
 
 const TOP_COUNT = 6;
-const LONGEST_DETAIL = 40;
+const MIXED: readonly IemDriverType[] = ["hybrid", "tribrid", "quadbrid"];
 
-/** Labels have room for a few words, so a long or missing entry is left out. */
-export function shortDetail(value: string | undefined) {
-  const text = value?.replace(/\s*\([^)]*\)/g, "").trim() ?? "";
-  if (!text || text.length > LONGEST_DETAIL || /^(not listed|unknown|n\/a)$/i.test(text)) return undefined;
-  return text;
-}
-
-export function buildIemParts({ specs, ratings }: Pick<Iem, "specs" | "ratings">): IemPart[] {
-  const shell = [shortDetail(specs.shellMaterial), shortDetail(specs.weightPerEarpiece)?.replace(/^~\s*/, "about ")]
-    .filter(Boolean)
-    .join(", ");
-  return [
-    { id: "face", name: "Faceplate", description: "The outside you see. It covers the parts inside." },
-    { id: "driver", name: "Driver", description: "Makes the sound.", detail: shortDetail(specs.driver) },
-    { id: "shell", name: "Shell", description: "Holds it together and rests in your ear.", detail: shell || undefined },
-    {
-      id: "cable",
-      name: "Cable",
-      description: specs.detachableCable ? "Unplugs, so you can replace it." : "Fixed to the shell.",
-      detail: shortDetail(specs.connector),
-    },
-    { id: "nozzle", name: "Nozzle", description: "Carries the sound to your ear.", detail: shortDetail(specs.nozzleMaterial) },
-    {
-      id: "tip",
-      name: "Ear tip",
-      description: "Seals your ear. The fit changes comfort and bass.",
-      detail: ratings.comfort > 0 ? `Comfort ${ratings.comfort.toFixed(1)}` : undefined,
-    },
-  ];
-}
+/** The model is an illustrated hybrid, so this describes the kind of part and no product. */
+export const iemParts: readonly IemPart[] = [
+  { id: "face", name: "Faceplate", description: "The outside you see." },
+  { id: "board", name: "Circuit board", description: "Splits the sound by driver." },
+  { id: "driver", name: "Dynamic driver", description: "Moves air for the bass." },
+  { id: "armatures", name: "Balanced armatures", description: "Handle mids and highs." },
+  { id: "piezo", name: "Piezo tweeters", description: "Add the highest notes." },
+  { id: "shell", name: "Shell", description: "Rests in your ear." },
+  { id: "cable", name: "Cable", description: "Often easy to replace." },
+  { id: "nozzle", name: "Nozzle and filter", description: "Guides sound, blocks dirt." },
+  { id: "tip", name: "Ear tip", description: "Seals your ear for bass." },
+];
 
 /** Undefined while no IEM is published, so the page leaves the section out. */
 export function buildIemStory(iems: readonly Iem[]): IemStoryData | undefined {
@@ -71,13 +55,11 @@ export function buildIemStory(iems: readonly Iem[]): IemStoryData | undefined {
       b.ratings.fragbasic - a.ratings.fragbasic ||
       a.slug.localeCompare(b.slug, "en"),
   );
-  const [best] = ranked;
-  if (!best) return undefined;
+  if (!ranked.length) return undefined;
 
   return {
     total: iems.length,
-    example: getIemFullName(best),
-    parts: buildIemParts(best),
+    mixed: iems.filter(({ driverType }) => MIXED.includes(driverType)).length,
     top: ranked.slice(0, TOP_COUNT).map((iem) => ({
       slug: iem.slug,
       name: getIemFullName(iem),
