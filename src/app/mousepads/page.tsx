@@ -23,7 +23,7 @@ import {
 import { getPublicLatestAddedFor } from "@/server/catalog/latest-added";
 import { getPublicMousepads } from "@/server/catalog/pads";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export const metadata: Metadata = buildMetadata({
     title: "Gaming Mousepad Database & Reviews",

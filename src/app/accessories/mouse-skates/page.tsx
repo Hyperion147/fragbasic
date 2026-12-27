@@ -25,7 +25,7 @@ import {
 } from "@/lib/seo-page-copy";
 import { getPublicMouseSkates } from "@/server/catalog/accessories";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export async function generateMetadata(): Promise<Metadata> {
   const skates = await getPublicMouseSkates();

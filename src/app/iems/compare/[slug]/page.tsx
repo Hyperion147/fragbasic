@@ -29,7 +29,7 @@ import {
 } from "@/lib/seo";
 import { getPublicIemBySlug } from "@/server/catalog/iems";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 type PageProps = {
   params: Promise<{ slug: string }>;

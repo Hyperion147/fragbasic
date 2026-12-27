@@ -22,7 +22,7 @@ import {
 } from "@/server/catalog/guides";
 import { getPublicPads } from "@/server/catalog/pads";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 type Props = {
     params: Promise<{ slug: string }>;

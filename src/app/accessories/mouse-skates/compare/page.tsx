@@ -8,7 +8,7 @@ import { mouseSkateCompareFaqs } from "@/lib/seo-content";
 import { getPublicMouseSkates } from "@/server/catalog/accessories";
 import { listActiveOffersByType } from "@/server/affiliates/repo";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export const metadata: Metadata = buildMetadata({
   title: "Compare Mouse Skates Side by Side",

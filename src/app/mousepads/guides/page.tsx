@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { buildMetadata, seoKeywords } from "@/lib/seo";
 import { getPublicGuides } from "@/server/catalog/guides";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export const metadata: Metadata = buildMetadata({
     title: "FPS Mousepad Guides & Buying Advice",

@@ -19,7 +19,7 @@ import { getPublicComparisons } from "@/server/catalog/comparisons";
 import { getPublicPads } from "@/server/catalog/pads";
 import { listActiveOffersByType } from "@/server/affiliates/repo";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export const metadata: Metadata = buildMetadata({
     title: "Mousepad Comparisons: X vs Y Matchups",

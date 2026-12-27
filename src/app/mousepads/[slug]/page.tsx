@@ -55,7 +55,7 @@ import {
 import { WhereToBuy } from "@/components/affiliates/where-to-buy";
 import { listActiveOffersForProduct } from "@/server/affiliates/repo";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 type PageProps = {
   params: Promise<{

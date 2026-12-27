@@ -25,7 +25,7 @@ import { getPublicComparisons } from "@/server/catalog/comparisons";
 import { getPublicPads } from "@/server/catalog/pads";
 import type { Mousepad } from "@/types/mousepad";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 type Props = {
   params: Promise<{ slug: string }>;

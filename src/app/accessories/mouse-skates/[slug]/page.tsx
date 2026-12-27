@@ -57,7 +57,7 @@ import type {
 } from "@/types/accessory";
 import { cn } from "@/lib/utils";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 type Props = {
   params: Promise<{ slug: string }>;

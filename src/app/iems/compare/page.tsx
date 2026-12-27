@@ -18,7 +18,7 @@ import {
   seoKeywords,
 } from "@/lib/seo";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export const metadata: Metadata = buildMetadata({
   title: "Compare Gaming IEMs Side by Side",
