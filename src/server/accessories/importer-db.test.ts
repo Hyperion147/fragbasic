@@ -1,11 +1,14 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { inArray } from "drizzle-orm";
-import { describe, expect, it, test } from "vitest";
+import { describe, expect, it, test, vi } from "vitest";
 
 import { resolveDisposableDatabaseTarget } from "@/db/disposable-test-db";
 import { validateMouseSkateManifest } from "@/server/accessories/importer";
 import type { MouseSkateInput } from "@/schemas/accessory";
+
+// The shared catalog cache only exists inside Next.js; read the database here.
+vi.mock("next/cache", () => ({ unstable_cache: (read: unknown) => read }));
 
 const MANIFEST_PATH = path.resolve(
   "scripts/data/fragbasic-mouse-skates-research-v0.1.json",

@@ -47,6 +47,10 @@ const privateNoStoreHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  env: {
+    // Fixed into the server code at build time. See catalog/shared-read.ts.
+    CATALOG_CACHE_VERSION: String(Date.now()),
+  },
   experimental: {
     // Prerendering opens a database query per page. The catalog runs on a
     // pooled remote Postgres connection, so cap build concurrency to avoid
