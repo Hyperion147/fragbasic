@@ -57,7 +57,7 @@ test("public pages show a CMS save right away, though they are cached for a day 
   const slug = `e2e-${testInfo.project.name}-refresh`;
   const matchup = `${slug}-matchup`;
   const pad = (slug: string, name: string) => ({ ...createEmptyMousepad(), id: slug, slug, brand: "Refresh Check", name, communityConsensus: { summary: "Synthetic integration fixture", commonComparisons: [], strengths: [], weaknesses: [] } });
-  const pages = ["/mousepads", `/mousepads/${slug}`, "/mousepads/compare/universal", "/mousepads/brand/refresh-check", "/api/search-index"];
+  const pages = ["/mousepads", `/mousepads/${slug}`, "/mousepads/compare/universal", "/mousepads/finder", "/mousepads/brand/refresh-check", "/api/search-index"];
   try {
     for (const [key, name] of [[slug, "Before Save"], [`${slug}-b`, "Other Side"]]) {
       expect((await api.post("/api/admin/mousepads", { data: { status: "published", data: pad(key, name) } })).status()).toBe(201);

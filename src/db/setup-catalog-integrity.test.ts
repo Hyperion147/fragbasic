@@ -17,6 +17,8 @@ vi.mock("@/server/auth", () => ({
 }));
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
+  revalidateTag: vi.fn(),
+  unstable_cache: (read: unknown) => read,
 }));
 
 // Match account-visibility.test.ts: when disposable DB testing is explicitly enabled,

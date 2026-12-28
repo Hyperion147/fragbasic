@@ -2,8 +2,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { revalidatePath } = vi.hoisted(() => ({ revalidatePath: vi.fn() }));
-vi.mock("next/cache", () => ({ revalidatePath }));
+const { revalidatePath, revalidateTag } = vi.hoisted(() => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }));
+vi.mock("next/cache", () => ({ revalidatePath, revalidateTag, unstable_cache: vi.fn() }));
 
 import { revalidateAffiliateSurfaces } from "@/server/affiliates/revalidate";
 import { CATALOG_MODULE_LABELS, type CatalogModule } from "./modules";
@@ -46,7 +46,10 @@ function modulesRead(source: string) {
 }
 
 describe("page refresh after a CMS save", () => {
-  beforeEach(() => revalidatePath.mockClear());
+  beforeEach(() => {
+    revalidatePath.mockClear();
+    revalidateTag.mockClear();
+  });
   const refreshed = () => new Set(revalidatePath.mock.calls.map(([path]) => path as string));
 
   it("finds the cached pages", () => {
@@ -58,6 +61,11 @@ describe("page refresh after a CMS save", () => {
     const paths = refreshed();
     const missed = cachedRoutes.filter(({ route, source }) => modulesRead(source).has(module) && !paths.has(route));
     expect(missed.map(({ route }) => route)).toEqual([]);
+  });
+
+  it.each(EVERY)("expires the shared %s data at once", (module) => {
+    revalidateCatalog(module);
+    expect(revalidateTag.mock.calls).toEqual([[`catalog:${module}`, { expire: 0 }]]);
   });
 
   it("refreshes every cached page that shows store offers", () => {

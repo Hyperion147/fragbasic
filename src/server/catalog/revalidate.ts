@@ -1,6 +1,7 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 import type { CatalogModule } from "./modules";
+import { catalogTag } from "./shared-read";
 
 type RouteConfig = {
   literals: string[];
@@ -78,8 +79,8 @@ const MODULE_ROUTES: Record<CatalogModule, RouteConfig> = {
 };
 
 /**
- * Revalidate every public page and generated artifact that can depend on a
- * catalog module. Called from admin route handlers after successful writes.
+ * Revalidate the shared catalog data and every public page and generated
+ * artifact that can depend on a catalog module. Called from admin route handlers after successful writes.
  * Pages otherwise only refresh once a day, so a path missing here stays stale.
  */
 export function revalidateCatalog(...modules: CatalogModule[]) {
@@ -92,6 +93,8 @@ export function revalidateCatalog(...modules: CatalogModule[]) {
     for (const route of routes.dynamic) dynamic.set(route.path, route.type);
   }
 
+  // Expire at once: "max" would let the next page rebuild from the old data.
+  for (const sourceModule of modules) revalidateTag(catalogTag(sourceModule), { expire: 0 });
   for (const path of literals) revalidatePath(path);
   for (const [path, type] of dynamic) revalidatePath(path, type);
 }

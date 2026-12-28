@@ -1,13 +1,11 @@
 import { cache } from "react";
 
-import {
-  getCuratedGlasspadComparison,
-  mergePublishedComparisons,
-} from "@/lib/curated-comparisons";
+import { mergePublishedComparisons } from "@/lib/curated-comparisons";
 import * as repo from "@/server/comparisons/repo";
 import type { Mousepad } from "@/types/mousepad";
 import type { MousepadComparison } from "@/types/comparison";
 import { getPublicPadBySlug } from "./pads";
+import { sharedCatalogRead } from "./shared-read";
 
 export type PublicComparisonPageData = {
   comparison: MousepadComparison;
@@ -28,7 +26,8 @@ function toPublicComparison(
  * Public comparison reads. Draft rows stay in the CMS and are never exposed.
  * Curated glasspad matchups fill in when the CMS has no published row.
  */
-export const getPublicComparisons = cache(
+export const getPublicComparisons = sharedCatalogRead(
+  "comparisons",
   async (): Promise<MousepadComparison[]> => {
     const rows = await repo.listComparisons();
     return mergePublishedComparisons(
@@ -40,14 +39,9 @@ export const getPublicComparisons = cache(
   },
 );
 
-export const getPublicComparisonBySlug = cache(
-  async (slug: string): Promise<MousepadComparison | null> => {
-    const row = await repo.getComparisonBySlug(slug);
-    if (row?.status === "published") return toPublicComparison(row);
-    if (row?.status === "draft") return null;
-    return getCuratedGlasspadComparison(slug);
-  },
-);
+export async function getPublicComparisonBySlug(slug: string): Promise<MousepadComparison | null> {
+  return (await getPublicComparisons()).find((comparison) => comparison.slug === slug) ?? null;
+}
 
 export async function getPublicComparisonSlugs(): Promise<string[]> {
   return (await getPublicComparisons()).map((comparison) => comparison.slug);

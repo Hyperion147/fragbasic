@@ -90,10 +90,6 @@ export const curatedIemComparisons: CuratedIemComparison[] = [
   },
 ];
 
-export function getCuratedGlasspadComparison(slug: string) {
-  return curatedGlasspadComparisons.find((comparison) => comparison.slug === slug) ?? null;
-}
-
 export function getCuratedIemComparison(slug: string) {
   return curatedIemComparisons.find((comparison) => comparison.slug === slug) ?? null;
 }

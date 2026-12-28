@@ -124,6 +124,7 @@ Never connect local dev scripts or test suites to production. Apply production m
 
 - Public pages are cached for a day (`revalidate = 86400`) to stay within Vercel's usage limits. A CMS save refreshes the pages it affects right away through `revalidateCatalog`.
 - Scripts (`skates:import:apply`, `glasspads:india:apply`, `affiliates:regional:apply`), migrations and direct SQL bypass that refresh. After running one against production, redeploy from Vercel, or the old data can stay up for a day.
+- Public pages share one cached copy of each catalog table (`src/server/catalog/shared-read.ts`), so building or visiting a page does not download the tables again. A CMS save and every new deployment start a fresh copy. `next dev` keeps its copy too: restart it after changing the database outside the CMS.
 - When a cached page starts reading from another catalog module, add its path in `src/server/catalog/revalidate.ts`. `revalidate.test.ts` fails if one is missing.
 - Import `Link` from `@/components/link` on public pages. It loads a page ahead on hover or touch, not for every link in view.
 
