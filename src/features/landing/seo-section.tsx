@@ -105,7 +105,7 @@ const linkGroups = [
       { label: "Budget IEMs under INR 5,000", href: "/iems?price=under-5000" },
       { label: "Compare gaming IEMs", href: "/iems/compare" },
       { label: "Best mouse skates", href: "/best/mouse-skates" },
-      { label: "Best mouse skates for glass pads", href: "/accessories/mouse-skates" },
+      { label: "Mouse skates for glass pads", href: "/accessories/mouse-skates?surface=glass" },
       { label: "Browse mouse skates", href: "/accessories/mouse-skates/browse" },
       { label: "Compare mouse skates", href: "/accessories/mouse-skates/compare" },
     ],

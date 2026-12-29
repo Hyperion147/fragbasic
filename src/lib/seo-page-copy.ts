@@ -215,7 +215,7 @@ export function getUniversalCompareSeoCopy(padCount: number): PageSeoCopy {
 
 export function getMouseSkateCatalogSeoCopy(skateCount: number): PageSeoCopy {
   return {
-    title: "Best Mouse Skates for Cloth & Glass Pads",
+    title: "Mouse Skates Database: PTFE, Dots & Glass Skates",
     description: `Compare ${plural(skateCount, "mouse skate")} for cloth and glass pads by material, shape, thickness, and durability. PTFE, hardened PTFE, UHMWPE, dots, and full-size feet.`,
   };
 }
@@ -223,15 +223,15 @@ export function getMouseSkateCatalogSeoCopy(skateCount: number): PageSeoCopy {
 export function getMouseSkateCatalogFaqs(): FaqItem[] {
   return [
     {
-      q: "What are the best mouse skates?",
-      a: "The best mouse skates match your pad. PTFE is the common cloth baseline, hardened PTFE and UHMWPE last longer on glass, and dots let you tune contact area. Faster is not automatically better.",
+      q: "How do I choose mouse skates?",
+      a: "Start with your pad. PTFE is the common cloth baseline, hardened PTFE and UHMWPE last longer on glass, and dots let you tune contact area. Faster is not automatically better.",
     },
     {
-      q: "What are the best mouse skates for a cloth pad?",
+      q: "Which mouse skates work on a cloth pad?",
       a: "On cloth, full-size PTFE or hardened PTFE feet are the simple default. Dots also work if you want to change contact area. Match thickness so the sensor still tracks cleanly.",
     },
     {
-      q: "What are the best mouse skates for a glass mousepad?",
+      q: "Which mouse skates are safe on a glass mousepad?",
       a: "Use hardened PTFE, UHMWPE, or glass-rated dots. Pure PTFE wears faster on glass, and glass skates should not be used on a glass pad.",
     },
     {

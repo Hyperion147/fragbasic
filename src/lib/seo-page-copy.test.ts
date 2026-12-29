@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { getEditorialBestPage } from "./best-page-guides";
 import { clampDescription } from "./seo";
 import {
   appendMissingGlasspadPicks,
   getBestPageFaqs,
   getBestPagePicksForDisplay,
   getBestPageSeoCopy,
+  getMouseSkateCatalogFaqs,
   getMouseSkateCatalogSeoCopy,
   getUniversalCompareSeoCopy,
 } from "./seo-page-copy";
@@ -106,6 +108,15 @@ describe("SEO page copy", () => {
 
     expect(compare.description).toContain("66 mousepads");
     expect(skates.description).toContain("12 mouse skates");
+  });
+
+  it("leaves the best mouse skates search to the ranked guide", () => {
+    const guide = getEditorialBestPage("mouse-skates");
+    expect(guide?.seoTitle).toMatch(/best mouse skates/i);
+    expect(getMouseSkateCatalogSeoCopy(12).title).not.toMatch(/best/i);
+    for (const faq of getMouseSkateCatalogFaqs()) {
+      expect(faq.q).not.toMatch(/best mouse skates/i);
+    }
   });
 
   it("leaves speed and control titles on the CMS copy", () => {

@@ -168,7 +168,7 @@ export const glasspadLinkGroups = [
   {
     title: "Skates and setup",
     links: [
-      { label: "Best mouse skates for glass pads", href: "/accessories/mouse-skates" },
+      { label: "Best mouse skates for cloth and glass", href: "/best/mouse-skates" },
       { label: "Xraypad Obsidian skates", href: "/accessories/mouse-skates/xraypad-obsidian-dots" },
       { label: "Xraypad Jade skates", href: "/accessories/mouse-skates/xraypad-jade-speed-dots" },
       { label: "Compare mouse skates", href: "/accessories/mouse-skates/compare" },
@@ -294,6 +294,7 @@ export const mouseSkateLinkGroups = [
   {
     title: "Compare and learn",
     links: [
+      { label: "Best mouse skates", href: "/best/mouse-skates" },
       { label: "Compare mouse skates side by side", href: "/accessories/mouse-skates/compare" },
       { label: "All mouse skates", href: "/accessories/mouse-skates" },
       { label: "Glass mousepad database", href: "/mousepads/glasspads" },

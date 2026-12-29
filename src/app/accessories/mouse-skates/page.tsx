@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "@/components/link";
-import { ArrowLeftRight } from "lucide-react";
+import { ArrowLeftRight, Trophy } from "lucide-react";
 
 import { MouseSkateBrowser } from "@/components/accessories/mouse-skates/mouse-skate-browser";
 import { JsonLd } from "@/components/json-ld";
@@ -91,12 +91,20 @@ export default async function MouseSkatesPage() {
             <h1 className="page-title mt-5 max-w-5xl">
               Browse mouse skates by material, shape, and pad surface.
             </h1>
-            <Button asChild variant="outline" className="mt-5 min-h-11">
-              <Link href="/accessories/mouse-skates/compare">
-                <ArrowLeftRight aria-hidden="true" />
-                Compare skates
-              </Link>
-            </Button>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <Button asChild variant="outline" className="min-h-11">
+                <Link href="/best/mouse-skates">
+                  <Trophy aria-hidden="true" />
+                  Best mouse skates
+                </Link>
+              </Button>
+              <Button asChild variant="outline" className="min-h-11">
+                <Link href="/accessories/mouse-skates/compare">
+                  <ArrowLeftRight aria-hidden="true" />
+                  Compare skates
+                </Link>
+              </Button>
+            </div>
           </div>
         </div>
       </section>
