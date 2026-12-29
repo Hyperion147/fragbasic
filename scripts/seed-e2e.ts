@@ -54,6 +54,10 @@ async function seed() {
       slug,
       brand,
       name,
+      feel: {
+        ...createEmptyGlasspad().feel,
+        control: slug === "wallhack-sp-005" ? 4 : createEmptyGlasspad().feel.control,
+      },
       communityConsensus: {
         ...baseConsensus,
         summary: `Synthetic ${brand} ${name} fixture for head-to-head checks.`,

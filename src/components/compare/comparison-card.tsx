@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import type { MousepadComparison } from "@/types/comparison";
 import { comparePads } from "@/lib/compare";
-import { formatFeelLabel } from "@/lib/mousepads";
+import { formatControlPhrase, formatFeelLabel } from "@/lib/mousepads";
 import type { Mousepad } from "@/types/mousepad";
 import { CheckPriceButton } from "@/components/affiliates/check-price-button";
 import { affiliateProductKey, type AffiliateOfferMap } from "@/lib/affiliates/types";
@@ -31,7 +31,7 @@ export function ComparisonCard({ comparison, left, right, offersByProduct = {} }
                     <PadSummary
                         brand={left.brand}
                         name={left.name}
-                        topMetric={`${formatFeelLabel(first.feel.control, "control")} control`}
+                        topMetric={formatControlPhrase(formatFeelLabel(first.feel.control, "control"))}
                         secondMetric={`${formatFeelLabel(
                             first.feel.stoppingPower,
                             "stoppingPower",
