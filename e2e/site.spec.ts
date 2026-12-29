@@ -26,6 +26,8 @@ test("mobile navigation closes with Escape and returns focus", async ({ page, is
   await page.goto("/");
   const trigger = page.getByRole("button", { name: "Open navigation" });
   await trigger.click(); await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("1 link", { exact: true })).toHaveCount(2);
+  await expect(page.getByRole("dialog").getByText("1 links")).toHaveCount(0);
   await page.keyboard.press("Escape"); await expect(page.getByRole("dialog")).toHaveCount(0); await expect(trigger).toBeFocused();
 });
 
