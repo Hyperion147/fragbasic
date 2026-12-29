@@ -1,5 +1,5 @@
 import { RegionalPrice } from "@/components/regional-price";
-import { storeLinks } from "@/lib/pricing/prices";
+import { catalogOffer, storeLinks } from "@/lib/pricing/prices";
 import type { Metadata } from "next";
 import Link from "@/components/link";
 import { notFound } from "next/navigation";
@@ -154,6 +154,13 @@ export default async function MouseSkatePage({ params }: Props) {
   );
 
   const stores = storeLinks(`skate/${skate.slug}`);
+  const listedOffer = catalogOffer(`skate/${skate.slug}`);
+  const schemaOffer =
+    "price" in listedOffer
+      ? listedOffer
+      : skate.availability?.priceInr
+        ? { price: skate.availability.priceInr }
+        : {};
   const officialManufacturerUrl = skateSourceUrl(skate.specs?.manufacturerUrl);
   const summaryForSchema =
     skate.description || skate.communitySummary || skate.notes || `${fullName} mouse skates`;
@@ -175,7 +182,7 @@ export default async function MouseSkatePage({ params }: Props) {
           path: `/accessories/mouse-skates/${skate.slug}`,
           image: approvedImage?.src,
           brand: skate.brand,
-          price: skate.availability?.priceInr ?? undefined,
+          ...schemaOffer,
           category: "Mouse Skates",
           review: {
             name: `${fullName} overview`,

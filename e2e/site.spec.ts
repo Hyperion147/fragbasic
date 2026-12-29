@@ -41,6 +41,27 @@ test("product details preserve evidence, links and structured data", async ({ pa
   expect(scan.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
 });
 
+test("product pages emit truthful Product structured data", async ({ page }) => {
+  await page.goto("/mousepads/wallhack-sp-005");
+  const wallhack = await page.locator('script[type="application/ld+json"]').evaluateAll((nodes) =>
+    nodes.map((node) => JSON.parse(node.textContent ?? "{}")).find((data) => data["@type"] === "Product"),
+  );
+  expect(wallhack).toMatchObject({
+    "@type": "Product",
+    name: "Wallhack SP-005",
+    offers: { price: 129.99, priceCurrency: "USD" },
+  });
+  expect(wallhack.review).toBeUndefined();
+
+  await page.goto("/accessories/mouse-skates/test-dots");
+  const skate = await page.locator('script[type="application/ld+json"]').evaluateAll((nodes) =>
+    nodes.map((node) => JSON.parse(node.textContent ?? "{}")).find((data) => data["@type"] === "Product"),
+  );
+  expect(skate).toMatchObject({ "@type": "Product", name: "Test Dots" });
+  expect(skate.offers).toBeUndefined();
+  expect(skate.review).toBeUndefined();
+});
+
 test("admin reads and writes reject anonymous requests @http-only", async ({ request }) => {
   for (const catalogModule of ["mousepads", "glasspads", "iems", "accessories", "comparisons", "best-pages", "guides", "affiliates"]) {
     const base = `/api/admin/${catalogModule}`;

@@ -172,7 +172,7 @@ export function indiaOffer(key: ProductKey) {
   if (!resolved || resolved.inStock === null) return {};
   return {
     price: resolved.amount,
-    availability: resolved.inStock ? "InStock" : "OutOfStock",
+    availability: resolved.inStock ? ("InStock" as const) : ("OutOfStock" as const),
   };
 }
 
@@ -201,7 +201,53 @@ export function getPrice(key: ProductKey, country: string) {
   const detail = [store, variant, `Checked ${checkedOn}`]
     .filter(Boolean)
     .join(" · ");
-  return { market, currency, amount, store, url, label, detail };
+  return { market, currency, amount, store, url, label, detail, inStock };
+}
+
+type CatalogOffer = {
+  price: number;
+  priceCurrency: string;
+  availability?: "InStock" | "OutOfStock";
+};
+
+/**
+ * Offer data for Product JSON-LD. Prefer a verified India listing, then the
+ * same regional/reference listing the product page can display, then a catalog
+ * estimate. Never invents a price.
+ */
+export function catalogOffer(
+  key: ProductKey,
+  estimate?: { inr?: number; usd?: number },
+): CatalogOffer | Record<string, never> {
+  const india = indiaOffer(key);
+  if (typeof india.price === "number") {
+    return {
+      price: india.price,
+      priceCurrency: "INR",
+      availability: india.availability,
+    };
+  }
+
+  const listed = getPrice(key, "");
+  if (listed) {
+    return {
+      price: listed.amount,
+      priceCurrency: listed.currency,
+      ...(listed.inStock === true
+        ? { availability: "InStock" as const }
+        : listed.inStock === false
+          ? { availability: "OutOfStock" as const }
+          : {}),
+    };
+  }
+
+  if (estimate?.inr && estimate.inr > 0) {
+    return { price: estimate.inr, priceCurrency: "INR" };
+  }
+  if (estimate?.usd && estimate.usd > 0) {
+    return { price: estimate.usd, priceCurrency: "USD" };
+  }
+  return {};
 }
 
 export function storeLinks(
