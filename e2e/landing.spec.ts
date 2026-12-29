@@ -50,6 +50,7 @@ test("the hero can be used with the keyboard", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page.getByRole("option", { name: "Up to ₹6,000" })).toBeFocused();
   await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("option", { name: "Up to ₹10,000" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(budget).toHaveText("Up to ₹10,000");
   await expect(budget).toBeFocused();
