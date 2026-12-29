@@ -2,7 +2,7 @@
 
 import { RegionalPrice, useCountry } from "@/components/regional-price";
 import { getPrice, indiaTier } from "@/lib/pricing/prices";
-import { useCallback, useMemo, useState } from "react";
+import { memo, useCallback, useDeferredValue, useMemo, useState } from "react";
 import Image from "@/components/optimized-image";
 import Link from "@/components/link";
 import { usePathname } from "next/navigation";
@@ -50,6 +50,7 @@ import type { IemSoundSignature } from "@/types/iem";
 import { IconTooltip, TableHeadLabel } from "@/components/ui/tooltip";
 
 const allFilterValue = "all";
+const noIems: readonly ListedIem[] = [];
 
 type SortKey = "score" | "fps" | "value" | "price";
 type PriceFilter = typeof allFilterValue | ListedIem["priceTier"];
@@ -77,6 +78,8 @@ export function IemBrowser({
   );
   const [price, setPrice] = useState<PriceFilter>(allFilterValue);
   const [sort, setSort] = useState<SortKey>("score");
+  // The input shows each letter at once; the results follow when there is time.
+  const resultsQuery = useDeferredValue(query);
 
   const syncQuery = useCallback((params: URLSearchParams) => {
     setQuery(params.get("q") ?? "");
@@ -113,7 +116,7 @@ export function IemBrowser({
 
   const country = useCountry();
   const filteredIems = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
+    const normalizedQuery = resultsQuery.trim().toLowerCase();
 
     return [...iems]
       .filter((iem) => {
@@ -165,10 +168,10 @@ export function IemBrowser({
 
         return right.ratings.fragbasic - left.ratings.fragbasic;
       });
-  }, [brand, country, iems, price, query, signature, sort]);
+  }, [brand, country, iems, price, resultsQuery, signature, sort]);
 
   const isDefaultBrowse =
-    !query.trim() &&
+    !resultsQuery.trim() &&
     brand === allFilterValue &&
     signature === allFilterValue &&
     price === allFilterValue &&
@@ -181,9 +184,13 @@ export function IemBrowser({
     [iems, latestAddedSlugs],
   );
   const showFeatured = isDefaultBrowse && latestIems.length > 0 && latestIems.length < filteredIems.length;
-  const tableIems = showFeatured
-    ? filteredIems.filter((iem) => !latestAddedSlugSet.has(iem.slug))
-    : filteredIems;
+  const tableIems = useMemo(
+    () =>
+      showFeatured
+        ? filteredIems.filter((iem) => !latestAddedSlugSet.has(iem.slug))
+        : filteredIems,
+    [filteredIems, latestAddedSlugSet, showFeatured],
+  );
 
   const resetFilters = () => {
     setQuery("");
@@ -194,54 +201,44 @@ export function IemBrowser({
     replaceCatalogUrl(pathname);
   };
 
-  const updateUrl = (next: {
-    query?: string;
-    brand?: BrandFilter;
-    signature?: typeof allFilterValue | IemSoundSignature;
-    price?: PriceFilter;
-    sort?: SortKey;
-  }) => {
-    const nextQuery = next.query ?? query;
-    const nextBrand = next.brand ?? brand;
-    const nextSignature = next.signature ?? signature;
-    const nextPrice = next.price ?? price;
-    const nextSort = next.sort ?? sort;
-    const params = new URLSearchParams();
+  // Reads the other filters from the URL, so these handlers stay the same
+  // between renders and typing does not redraw the filter controls.
+  const updateUrl = useCallback(
+    (name: string, value: string, defaultValue: string) => {
+      const params = new URLSearchParams(window.location.search);
+      if (value === defaultValue) params.delete(name);
+      else params.set(name, value);
 
-    if (nextQuery.trim()) params.set("q", nextQuery);
-    if (nextBrand !== allFilterValue) params.set("brand", nextBrand);
-    if (nextSignature !== allFilterValue) params.set("signature", nextSignature);
-    if (nextPrice !== allFilterValue) params.set("price", nextPrice);
-    if (nextSort !== "score") params.set("sort", nextSort);
-
-    const serialized = params.toString();
-    replaceCatalogUrl(serialized ? `${pathname}?${serialized}` : pathname);
-  };
+      const serialized = params.toString();
+      replaceCatalogUrl(serialized ? `${pathname}?${serialized}` : pathname);
+    },
+    [pathname],
+  );
 
   const updateQuery = (next: string) => {
     setQuery(next);
-    updateUrl({ query: next });
+    updateUrl("q", next.trim() ? next : "", "");
   };
 
-  const updateBrand = (next: string) => {
+  const updateBrand = useCallback((next: string) => {
     setBrand(next);
-    updateUrl({ brand: next });
-  };
+    updateUrl("brand", next, allFilterValue);
+  }, [updateUrl]);
 
-  const updateSignature = (next: typeof allFilterValue | IemSoundSignature) => {
+  const updateSignature = useCallback((next: typeof allFilterValue | IemSoundSignature) => {
     setSignature(next);
-    updateUrl({ signature: next });
-  };
+    updateUrl("signature", next, allFilterValue);
+  }, [updateUrl]);
 
-  const updatePrice = (next: PriceFilter) => {
+  const updatePrice = useCallback((next: PriceFilter) => {
     setPrice(next);
-    updateUrl({ price: next });
-  };
+    updateUrl("price", next, allFilterValue);
+  }, [updateUrl]);
 
-  const updateSort = (next: SortKey) => {
+  const updateSort = useCallback((next: SortKey) => {
     setSort(next);
-    updateUrl({ sort: next });
-  };
+    updateUrl("sort", next, "score");
+  }, [updateUrl]);
 
   return (
     <div className="space-y-6">
@@ -337,13 +334,34 @@ export function IemBrowser({
         </div>
       </Card>
 
-      {showFeatured ? (
+      <IemResults
+        featuredIems={showFeatured ? latestIems : noIems}
+        tableIems={tableIems}
+        latestAddedSlugs={latestAddedSlugSet}
+      />
+    </div>
+  );
+}
+
+/** Memoized so that typing does not redraw the product list. */
+const IemResults = memo(function IemResults({
+  featuredIems,
+  tableIems,
+  latestAddedSlugs,
+}: {
+  featuredIems: readonly ListedIem[];
+  tableIems: readonly ListedIem[];
+  latestAddedSlugs: ReadonlySet<string>;
+}) {
+  return (
+    <>
+      {featuredIems.length > 0 ? (
         <section aria-labelledby="latest-iems-heading">
           <h2 id="latest-iems-heading" className="sr-only">
             Latest IEM review
           </h2>
           <div className="">
-            {latestIems.map((iem) => (
+            {featuredIems.map((iem) => (
               <div key={iem.slug}>
                 <IemCard iem={iem} featured />
               </div>
@@ -417,16 +435,16 @@ export function IemBrowser({
               <IemTableRow
                 key={iem.id}
                 iem={iem}
-                isLatestAdded={latestAddedSlugSet.has(iem.slug)}
+                isLatestAdded={latestAddedSlugs.has(iem.slug)}
               />
             ))}
           </tbody>
         </table>
       </div>
       </div>
-    </div>
+    </>
   );
-}
+});
 
 function IemTableRow({
   iem,
@@ -512,7 +530,7 @@ function IemTableRow({
   );
 }
 
-function IemFilterControls({
+const IemFilterControls = memo(function IemFilterControls({
   brand,
   brands,
   signature,
@@ -588,7 +606,7 @@ function IemFilterControls({
       />
     </>
   );
-}
+});
 
 function FilterSelect({
   label,
