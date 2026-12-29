@@ -699,8 +699,9 @@ export function buildProductJsonLd({
     typeof review.rating === "number" && Number.isFinite(review.rating) &&
     review.rating >= 0 && review.rating <= bestRating;
 
-  if (!hasValidPrice && !hasValidRating) return null;
-
+  // Keep Product identity on the page even when there is no truthful offer or
+  // rating. Google product snippets need one of those fields, so they are
+  // omitted rather than fabricated.
   return {
     "@context": "https://schema.org",
     "@type": "Product",

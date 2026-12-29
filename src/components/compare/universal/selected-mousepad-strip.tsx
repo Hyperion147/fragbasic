@@ -12,6 +12,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
+  formatControlPhrase,
   formatFeelLabel,
   formatMousepadValue,
   getDefaultColorway,
@@ -71,7 +72,7 @@ export function SelectedMousepadStrip({ mousepads, onRemove }: Props) {
                       {formatFeelLabel(mousepad.feel.speed, "speed")} glide
                     </Badge>
                     <Badge variant="outline">
-                      {formatFeelLabel(mousepad.feel.control, "control")} control
+                      {formatControlPhrase(formatFeelLabel(mousepad.feel.control, "control"))}
                     </Badge>
                   </div>
                 </div>

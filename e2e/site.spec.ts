@@ -26,6 +26,8 @@ test("mobile navigation closes with Escape and returns focus", async ({ page, is
   await page.goto("/");
   const trigger = page.getByRole("button", { name: "Open navigation" });
   await trigger.click(); await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("1 link", { exact: true })).toHaveCount(2);
+  await expect(page.getByRole("dialog").getByText("1 links")).toHaveCount(0);
   await page.keyboard.press("Escape"); await expect(page.getByRole("dialog")).toHaveCount(0); await expect(trigger).toBeFocused();
 });
 
@@ -39,6 +41,27 @@ test("product details preserve evidence, links and structured data", async ({ pa
   expect(await page.locator('script[type="application/ld+json"]').evaluateAll((nodes) => nodes.every((node) => Boolean(JSON.parse(node.textContent ?? "{}"))))).toBe(true);
   const scan = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(scan.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
+});
+
+test("product pages emit truthful Product structured data", async ({ page }) => {
+  await page.goto("/mousepads/wallhack-sp-005");
+  const wallhack = await page.locator('script[type="application/ld+json"]').evaluateAll((nodes) =>
+    nodes.map((node) => JSON.parse(node.textContent ?? "{}")).find((data) => data["@type"] === "Product"),
+  );
+  expect(wallhack).toMatchObject({
+    "@type": "Product",
+    name: "Wallhack SP-005",
+    offers: { price: 129.99, priceCurrency: "USD" },
+  });
+  expect(wallhack.review).toBeUndefined();
+
+  await page.goto("/accessories/mouse-skates/test-dots");
+  const skate = await page.locator('script[type="application/ld+json"]').evaluateAll((nodes) =>
+    nodes.map((node) => JSON.parse(node.textContent ?? "{}")).find((data) => data["@type"] === "Product"),
+  );
+  expect(skate).toMatchObject({ "@type": "Product", name: "Test Dots" });
+  expect(skate.offers).toBeUndefined();
+  expect(skate.review).toBeUndefined();
 });
 
 test("admin reads and writes reject anonymous requests @http-only", async ({ request }) => {

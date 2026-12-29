@@ -477,7 +477,7 @@ function MobileNavigation() {
                                                     {section.title}
                                                 </span>
                                                 <span className="block text-[11px] text-muted-foreground">
-                                                    {section.items.length} links
+                                                    {section.items.length} {section.items.length === 1 ? "link" : "links"}
                                                 </span>
                                             </span>
                                             <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />

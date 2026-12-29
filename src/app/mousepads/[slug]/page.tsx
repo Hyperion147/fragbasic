@@ -1,5 +1,5 @@
 import { RegionalPrice } from "@/components/regional-price";
-import { indiaOffer, indiaPriceNote, storeLinks } from "@/lib/pricing/prices";
+import { catalogOffer, indiaPriceNote, storeLinks } from "@/lib/pricing/prices";
 import { EditorialNote } from "@/components/editorial-note";
 import { safeExternalUrl } from "@/lib/validation/catalog";
 import type { Metadata } from "next";
@@ -141,7 +141,7 @@ export default async function MousepadPage({ params }: PageProps) {
           path: `/mousepads/${pad.slug}`,
           image: pad.images.main,
           brand: pad.brand,
-          ...indiaOffer(`pad/${pad.slug}`),
+          ...catalogOffer(`pad/${pad.slug}`, pad.price),
           category: `${formatValue(pad.category)} mousepad`,
           review: {
             name: `${pad.brand} ${pad.name} review`,

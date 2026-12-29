@@ -59,6 +59,13 @@ test("curated glasspad and IEM matchups render published catalog products", asyn
   ).toBe(true);
 });
 
+test("universal compare does not duplicate the control label", async ({ page }) => {
+  await page.goto("/mousepads/compare/universal?pads=wallhack-sp-005,razer-atlas");
+  await expect(page.getByText("Wallhack SP-005", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Light control control")).toHaveCount(0);
+  await expect(page.getByText("Light control", { exact: true }).first()).toBeAttached();
+});
+
 test("mixed trio uses calibrated feel and preserves joint leaders", async ({
   page,
 }) => {

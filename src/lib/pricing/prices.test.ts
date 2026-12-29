@@ -6,6 +6,7 @@ import {
   indiaPrice,
   indiaPriceNote,
   indiaOffer,
+  catalogOffer,
   medianInr,
 } from "./prices";
 
@@ -148,5 +149,36 @@ describe("India median pricing", () => {
     expect(getPrice("pad/corsair-mm-glass-large", "IN")?.store).toBe("Amazon India");
     expect(indiaPrice("pad/razer-atlas-pro")).toBe(14388);
     expect(getPrice("pad/razer-atlas-pro", "IN")?.store).toBe("Amazon India");
+  });
+});
+
+describe("catalogOffer", () => {
+  it("keeps a verified India listing in INR", () => {
+    expect(catalogOffer("pad/asus-rog-moonstone-ace-l")).toEqual({
+      price: 7850,
+      priceCurrency: "INR",
+      availability: "InStock",
+    });
+  });
+
+  it("uses the displayed US reference price when India has no listing", () => {
+    expect(catalogOffer("pad/wallhack-sp-005")).toEqual({
+      price: 129.99,
+      priceCurrency: "USD",
+      availability: "InStock",
+    });
+    expect(catalogOffer("skate/corepad-skatez-ctrl")).toEqual({
+      price: 9.99,
+      priceCurrency: "USD",
+      availability: "InStock",
+    });
+  });
+
+  it("falls back to a catalog estimate only when no listing exists", () => {
+    expect(catalogOffer("pad/glidex-nebula", { inr: 2999 })).toEqual({
+      price: 2999,
+      priceCurrency: "INR",
+    });
+    expect(catalogOffer("pad/missing")).toEqual({});
   });
 });

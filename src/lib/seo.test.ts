@@ -21,11 +21,26 @@ describe("SEO output", () => {
     expect(clampDescription(" a  test\n description ")).toBe("a test description");
     expect(clampDescription("word ".repeat(100)).length).toBeLessThanOrEqual(160);
   });
-  it("does not emit an unrated review or an unknown price", () => {
-    expect(buildProductJsonLd(product)).toBeNull();
+  it("emits product identity without inventing an offer or rating", () => {
+    expect(buildProductJsonLd(product)).toMatchObject({
+      "@type": "Product",
+      name: product.name,
+      description: product.description,
+      brand: { "@type": "Brand", name: product.brand },
+    });
+    expect(buildProductJsonLd(product)?.offers).toBeUndefined();
+    expect(buildProductJsonLd(product)?.review).toBeUndefined();
   });
   it.each([0, -1, NaN, Infinity])("does not emit an invalid offer price: %s", (price) => {
-    expect(buildProductJsonLd({ ...product, price })).toBeNull();
+    const data = buildProductJsonLd({ ...product, price });
+    expect(data?.offers).toBeUndefined();
+    expect(data?.review).toBeUndefined();
+  });
+  it("uses the supplied offer currency for a regional reference price", () => {
+    expect(buildProductJsonLd({ ...product, price: 129.99, priceCurrency: "USD" })?.offers).toMatchObject({
+      price: 129.99,
+      priceCurrency: "USD",
+    });
   });
   it("emits the visible zero-to-ten rating with a team author", () => {
     const data = buildProductJsonLd({ ...product, price: 2000, review: { ...product.review, rating: 0 } });
