@@ -215,6 +215,7 @@ export const setupGearModelsRelations = relations(setupGearModels, ({ many }) =>
 export const affiliateProductTypeEnum = pgEnum("affiliate_product_type", [
     "iem",
     "mousepad",
+    "glasspad",
     "skate",
 ]);
 export const affiliateRegionEnum = pgEnum("affiliate_region", [

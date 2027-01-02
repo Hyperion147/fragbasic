@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseAffiliateOfferCsv } from "./csv";
 import { pickPreferredOffer, sortOffersForVisitor, visitorAffiliateRegions } from "./region";
 import { getAffiliateStorePreset } from "./stores";
-import type { PublicAffiliateOffer } from "./types";
+import { padAffiliateProductType, type PublicAffiliateOffer } from "./types";
 import {
   applyAffiliateQueryParam,
   safeAffiliateUrl,
@@ -163,5 +163,20 @@ describe("affiliate helpers", () => {
     );
     expect(parsed.errors).toEqual([]);
     expect(parsed.offers[0]).toMatchObject({ region: "US", storeName: "Amazon US" });
+  });
+
+  it("distinguishes glasspad and mousepad affiliate product types", () => {
+    expect(padAffiliateProductType("glass")).toBe("glasspad");
+    expect(padAffiliateProductType("control")).toBe("mousepad");
+    expect(padAffiliateProductType("speed")).toBe("mousepad");
+
+    const parsed = parseAffiliateOfferCsv(
+      "productType,productSlug,region,storeName,affiliateUrl\nglasspad,wallhack-sp-005,US,MaxGaming,https://us.maxgaming.com/sp-005\n",
+    );
+    expect(parsed.errors).toEqual([]);
+    expect(parsed.offers[0]).toMatchObject({
+      productType: "glasspad",
+      productSlug: "wallhack-sp-005",
+    });
   });
 });

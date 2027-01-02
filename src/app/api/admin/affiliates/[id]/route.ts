@@ -7,6 +7,7 @@ import {
   getAffiliateOfferById,
   updateAffiliateOffer,
 } from "@/server/affiliates/repo";
+import { decorateOfferWithStoreSettings } from "@/server/affiliates/decorate";
 import { revalidateAffiliateSurfaces } from "@/server/affiliates/revalidate";
 import { isAffiliateOfferId, safeAffiliateUrl } from "@/lib/affiliates/urls";
 
@@ -29,6 +30,7 @@ export async function PATCH(request: Request, context: Ctx) {
     if (!product) return jsonError("No catalog product matches that type and slug.", 400);
   }
 
+  const storeName = parsed.data.storeName ?? existing.storeName;
   let affiliateUrl = existing.affiliateUrl;
   if (parsed.data.affiliateUrl) {
     const safeUrl = safeAffiliateUrl(parsed.data.affiliateUrl);
@@ -36,14 +38,29 @@ export async function PATCH(request: Request, context: Ctx) {
     affiliateUrl = safeUrl;
   }
 
+  let couponCode =
+    parsed.data.couponCode === undefined ? existing.couponCode : parsed.data.couponCode || null;
+  if (
+    parsed.data.affiliateUrl !== undefined ||
+    parsed.data.storeName !== undefined ||
+    parsed.data.couponCode !== undefined
+  ) {
+    const decorated = await decorateOfferWithStoreSettings({
+      storeName,
+      affiliateUrl,
+      couponCode,
+    });
+    affiliateUrl = decorated.affiliateUrl;
+    couponCode = decorated.couponCode;
+  }
+
   const offer = await updateAffiliateOffer(id, {
     productType,
     productSlug,
     region: parsed.data.region ?? existing.region,
-    storeName: parsed.data.storeName ?? existing.storeName,
+    storeName,
     affiliateUrl,
-    couponCode:
-      parsed.data.couponCode === undefined ? existing.couponCode : parsed.data.couponCode || null,
+    couponCode,
     priceAmount:
       parsed.data.priceAmount === undefined ? existing.priceAmount : parsed.data.priceAmount,
     currency: parsed.data.currency === undefined ? existing.currency : parsed.data.currency || null,

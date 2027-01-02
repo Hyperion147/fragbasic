@@ -8,7 +8,7 @@ import { comparePads } from "@/lib/compare";
 import { formatControlPhrase, formatFeelLabel } from "@/lib/mousepads";
 import type { Mousepad } from "@/types/mousepad";
 import { CheckPriceButton } from "@/components/affiliates/check-price-button";
-import { affiliateProductKey, type AffiliateOfferMap } from "@/lib/affiliates/types";
+import { affiliateProductKey, padAffiliateProductType, type AffiliateOfferMap } from "@/lib/affiliates/types";
 
 type Props = {
     comparison: MousepadComparison;
@@ -58,8 +58,8 @@ export function ComparisonCard({ comparison, left, right, offersByProduct = {} }
             </Link>
 
             <div className="mt-4 flex flex-wrap gap-2">
-                <CheckPriceButton offers={offersByProduct[affiliateProductKey("mousepad", left.slug)]} />
-                <CheckPriceButton offers={offersByProduct[affiliateProductKey("mousepad", right.slug)]} />
+                <CheckPriceButton offers={offersByProduct[affiliateProductKey(padAffiliateProductType(left.category), left.slug)]} />
+                <CheckPriceButton offers={offersByProduct[affiliateProductKey(padAffiliateProductType(right.category), right.slug)]} />
             </div>
 
             <div className="mt-4 flex items-center justify-between gap-3 text-sm text-muted-foreground">

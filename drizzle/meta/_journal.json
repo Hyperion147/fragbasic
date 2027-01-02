@@ -43,6 +43,13 @@
       "when": 1798286539993,
       "tag": "0005_affiliate_regional_regions",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798887149266,
+      "tag": "0006_add_glasspad_affiliate_type",
+      "breakpoints": true
     }
   ]
 }

@@ -17,7 +17,7 @@ import {
   padItemListItems,
 } from "@/lib/seo-page-copy";
 import { getPublicPads } from "@/server/catalog/pads";
-import { listActiveOffersByType } from "@/server/affiliates/repo";
+import { listActiveOffersByTypes } from "@/server/affiliates/repo";
 
 export const revalidate = 86400;
 
@@ -40,7 +40,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function UniversalComparePage() {
   const [allMousepads, offersByProduct] = await Promise.all([
     getPublicPads(),
-    listActiveOffersByType("mousepad"),
+    listActiveOffersByTypes(["mousepad", "glasspad"]),
   ]);
   const seo = getUniversalCompareSeoCopy(allMousepads.length);
 

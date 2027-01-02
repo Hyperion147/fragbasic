@@ -16,7 +16,13 @@ export async function findAffiliateCatalogProduct(
     const skate = await getMouseSkateBySlug(productSlug);
     return skate ? { slug: skate.slug, name: `${skate.brand} ${skate.name}`, status: skate.status } : null;
   }
-  const pad = (await getMousepadBySlug(productSlug)) ?? (await getGlasspadBySlug(productSlug));
+  if (productType === "glasspad") {
+    const glasspad = await getGlasspadBySlug(productSlug);
+    return glasspad
+      ? { slug: glasspad.slug, name: `${glasspad.brand} ${glasspad.name}`, status: glasspad.status }
+      : null;
+  }
+  const pad = await getMousepadBySlug(productSlug);
   return pad ? { slug: pad.slug, name: `${pad.brand} ${pad.name}`, status: pad.status } : null;
 }
 
@@ -33,8 +39,13 @@ export async function listAffiliateCatalogProducts(productType?: AffiliateProduc
     }
   }
   if (!productType || productType === "mousepad") {
-    for (const row of [...(await listMousepads()), ...(await listGlasspads())]) {
+    for (const row of await listMousepads()) {
       products.push({ productType: "mousepad", slug: row.slug, name: `${row.brand} ${row.name}`, status: row.status });
+    }
+  }
+  if (!productType || productType === "glasspad") {
+    for (const row of await listGlasspads()) {
+      products.push({ productType: "glasspad", slug: row.slug, name: `${row.brand} ${row.name}`, status: row.status });
     }
   }
   if (!productType || productType === "skate") {

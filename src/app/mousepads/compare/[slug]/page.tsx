@@ -26,6 +26,7 @@ import {
   getPublicComparisonSlugs,
 } from "@/server/catalog/comparisons";
 import { comparePads, getCompareFaqs } from "@/lib/compare";
+import { padAffiliateProductType } from "@/lib/affiliates/types";
 import { CheckPriceButton } from "@/components/affiliates/check-price-button";
 import { listActiveOffersForProduct } from "@/server/affiliates/repo";
 
@@ -113,8 +114,8 @@ export default async function ComparePage({ params }: PageProps) {
   const result = comparePads([left, right]);
   const faqs = getCompareFaqs(left, right, result);
   const [leftOffers, rightOffers] = await Promise.all([
-    listActiveOffersForProduct("mousepad", left.slug),
-    listActiveOffersForProduct("mousepad", right.slug),
+    listActiveOffersForProduct(padAffiliateProductType(left.category), left.slug),
+    listActiveOffersForProduct(padAffiliateProductType(right.category), right.slug),
   ]);
 
   return (
