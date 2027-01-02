@@ -52,6 +52,7 @@ import {
   getPublicPadSlugs,
   getPublicPads,
 } from "@/server/catalog/pads";
+import { padAffiliateProductType } from "@/lib/affiliates/types"
 import { WhereToBuy } from "@/components/affiliates/where-to-buy";
 import { listActiveOffersForProduct } from "@/server/affiliates/repo";
 
@@ -110,14 +111,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function MousepadPage({ params }: PageProps) {
   const { slug } = await params
-  const [allMousepads, comparisons, offers] = await Promise.all([
+  const [allMousepads, comparisons] = await Promise.all([
     getPublicPads(),
     getPublicComparisons(),
-    listActiveOffersForProduct("mousepad", slug),
   ])
   const pad = allMousepads.find((mousepad) => mousepad.slug === slug)
 
   if (!pad) notFound()
+
+  const offers = await listActiveOffersForProduct(
+    padAffiliateProductType(pad.category),
+    pad.slug
+  )
 
   const relatedComparisons = getRelatedComparisons(pad.slug, comparisons)
   const relatedAlternativeGroups = getRelatedAlternativeGroups(

@@ -16,7 +16,7 @@ import { getPadUseCaseSummary } from "@/lib/compare";
 import { formatSize } from "@/lib/utils/format";
 import type { ListedPad } from "@/lib/mousepads/listed";
 import { CheckPriceButton } from "@/components/affiliates/check-price-button";
-import { affiliateProductKey, type AffiliateOfferMap } from "@/lib/affiliates/types";
+import { affiliateProductKey, padAffiliateProductType, type AffiliateOfferMap } from "@/lib/affiliates/types";
 
 type Props = {
     mousepads: ListedPad[];
@@ -56,7 +56,7 @@ export function UniversalProductGrid({ mousepads, offersByProduct = {} }: Props)
                                 {getBrandName(mousepad.brand)}
                             </p>
                             <div className="mt-3">
-                                <CheckPriceButton offers={offersByProduct[affiliateProductKey("mousepad", mousepad.slug)]} />
+                                <CheckPriceButton offers={offersByProduct[affiliateProductKey(padAffiliateProductType(mousepad.category), mousepad.slug)]} />
                             </div>
                         </CardHeader>
 

@@ -1,0 +1,1 @@
+ALTER TYPE "public"."affiliate_product_type" ADD VALUE IF NOT EXISTS 'glasspad' BEFORE 'skate';

@@ -1,8 +1,12 @@
-export const AFFILIATE_PRODUCT_TYPES = ["iem", "mousepad", "skate"] as const;
+export const AFFILIATE_PRODUCT_TYPES = ["iem", "mousepad", "glasspad", "skate"] as const;
 export const AFFILIATE_REGIONS = ["IN", "US", "UK", "EU", "CA", "GLOBAL"] as const;
 
 export type AffiliateProductType = (typeof AFFILIATE_PRODUCT_TYPES)[number];
 export type AffiliateRegion = (typeof AFFILIATE_REGIONS)[number];
+
+export function padAffiliateProductType(category: string): "mousepad" | "glasspad" {
+  return category === "glass" ? "glasspad" : "mousepad";
+}
 
 export type PublicAffiliateOffer = {
   id: string;

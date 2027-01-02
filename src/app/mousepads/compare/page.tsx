@@ -17,7 +17,7 @@ import {
 } from "@/lib/seo";
 import { getPublicComparisons } from "@/server/catalog/comparisons";
 import { getPublicPads } from "@/server/catalog/pads";
-import { listActiveOffersByType } from "@/server/affiliates/repo";
+import { listActiveOffersByTypes } from "@/server/affiliates/repo";
 
 export const revalidate = 86400;
 
@@ -38,7 +38,7 @@ export default async function CompareIndexPage() {
     const [pads, publishedComparisons, offersByProduct] = await Promise.all([
         getPublicPads(),
         getPublicComparisons(),
-        listActiveOffersByType("mousepad"),
+        listActiveOffersByTypes(["mousepad", "glasspad"]),
     ]);
     const padsBySlug = new Map(pads.map((pad) => [pad.slug, pad]));
     const comparisons = publishedComparisons

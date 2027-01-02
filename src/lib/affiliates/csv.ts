@@ -121,7 +121,7 @@ export function parseAffiliateOfferCsv(input: string): {
     const region = record.region?.trim().toUpperCase();
     const affiliateUrl = safeAffiliateUrl(record.affiliateUrl ?? "");
     if (!AFFILIATE_PRODUCT_TYPES.includes(productType as AffiliateProductType)) {
-      errors.push(`Row ${rowNumber}: productType must be iem, mousepad, or skate.`);
+      errors.push(`Row ${rowNumber}: productType must be iem, mousepad, glasspad, or skate.`);
       return;
     }
     if (!record.productSlug?.trim()) {

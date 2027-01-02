@@ -44,8 +44,8 @@ import { getPublicMouseSkates } from "@/server/catalog/accessories";
 import { getPublicIems } from "@/server/catalog/iems";
 import { getPublicPads } from "@/server/catalog/pads";
 import { CheckPriceButton } from "@/components/affiliates/check-price-button";
-import { listActiveOffersByType } from "@/server/affiliates/repo";
-import { affiliateProductKey } from "@/lib/affiliates/types";
+import { listActiveOffersByType, listActiveOffersByTypes } from "@/server/affiliates/repo";
+import { affiliateProductKey, padAffiliateProductType } from "@/lib/affiliates/types";
 import type { PublicAffiliateOffer } from "@/lib/affiliates/types";
 
 export const revalidate = 86400;
@@ -163,7 +163,7 @@ export default async function BestMousepadsPage({ params }: Props) {
 
     const [pads, offersByProduct] = await Promise.all([
         getPublicPads(),
-        listActiveOffersByType("mousepad"),
+        listActiveOffersByTypes(["mousepad", "glasspad"]),
     ]);
     const picks = getBestPagePicksForDisplay(page, pads);
     const topPick = picks[0]?.mousepad;
@@ -340,7 +340,7 @@ export default async function BestMousepadsPage({ params }: Props) {
                             key={pick.slug}
                             pick={pick}
                             index={index}
-                            offers={offersByProduct[affiliateProductKey("mousepad", pick.slug)]}
+                            offers={offersByProduct[affiliateProductKey(padAffiliateProductType(pick.mousepad.category), pick.slug)]}
                         />
                     ))}
                 </div>

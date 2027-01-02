@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   affiliateOffers,
@@ -105,12 +105,18 @@ export async function listActiveOffersForProduct(
   });
 }
 
-export async function listActiveOffersByType(productType: AffiliateProductType) {
+export async function listActiveOffersByTypes(productTypes: readonly AffiliateProductType[]) {
+  if (productTypes.length === 0) return {} as Record<string, PublicAffiliateOffer[]>;
   return ignoreMissingRelation({} as Record<string, PublicAffiliateOffer[]>, async () => {
     const rows = await db
       .select()
       .from(affiliateOffers)
-      .where(and(eq(affiliateOffers.productType, productType), eq(affiliateOffers.isActive, true)))
+      .where(
+        and(
+          inArray(affiliateOffers.productType, [...productTypes]),
+          eq(affiliateOffers.isActive, true),
+        ),
+      )
       .orderBy(asc(affiliateOffers.priority), asc(affiliateOffers.storeName));
     const grouped: Record<string, PublicAffiliateOffer[]> = {};
     for (const row of rows) {
@@ -120,6 +126,10 @@ export async function listActiveOffersByType(productType: AffiliateProductType) 
     }
     return grouped;
   });
+}
+
+export async function listActiveOffersByType(productType: AffiliateProductType) {
+  return listActiveOffersByTypes([productType]);
 }
 
 export async function insertAffiliateOffer(row: NewAffiliateOfferRow) {
