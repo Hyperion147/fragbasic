@@ -1,7 +1,7 @@
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { getPayloadConfigFromPayload, useChart } from "@/components/evilcharts/ui/chart";
 import type { NameType, ValueType } from "recharts/types/component/DefaultTooltipContent";
-import * as RechartsPrimitive from "recharts";
+import { Tooltip as RechartsTooltip, type DefaultTooltipContentProps } from "recharts";
 import { cn } from "@/lib/utils";
 import * as React from "react";
 
@@ -35,7 +35,7 @@ function ChartTooltipContent({
   selected,
   roundness = "lg",
   variant = "default",
-}: React.ComponentProps<typeof RechartsPrimitive.Tooltip> &
+}: React.ComponentProps<typeof RechartsTooltip> &
   React.ComponentProps<"div"> & {
     hideLabel?: boolean;
     hideIndicator?: boolean;
@@ -46,7 +46,7 @@ function ChartTooltipContent({
     roundness?: TooltipRoundness;
     variant?: TooltipVariant;
   } & Omit<
-    RechartsPrimitive.DefaultTooltipContentProps<ValueType, NameType>,
+    DefaultTooltipContentProps<ValueType, NameType>,
     "accessibilityLayer"
   >) {
   const { config } = useChart();
@@ -153,9 +153,9 @@ function ChartTooltipContent({
 const ChartTooltip = ({
   animationDuration = 200,
   ...props
-}: React.ComponentProps<typeof RechartsPrimitive.Tooltip>) => {
+}: React.ComponentProps<typeof RechartsTooltip>) => {
   const reducedMotion = useReducedMotion();
-  return <RechartsPrimitive.Tooltip {...props} animationDuration={reducedMotion ? 0 : animationDuration} />;
+  return <RechartsTooltip {...props} animationDuration={reducedMotion ? 0 : animationDuration} />;
 };
 
 export { ChartTooltip, ChartTooltipContent };

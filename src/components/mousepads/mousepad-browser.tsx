@@ -291,7 +291,7 @@ function MousepadTableRow({
   const fullName = getMousepadFullName(pad);
 
   return (
-    <tr>
+    <tr className="cv-auto-row">
       <td>
         <div className="flex items-center gap-4">
           <Link
@@ -301,9 +301,11 @@ function MousepadTableRow({
             <Image
               src={pad.images.main}
               alt={fullName}
-              fill
+              width={72}
+              height={72}
               sizes="72px"
-              className="object-contain p-2"
+              decoding="async"
+              className="size-full object-contain p-2"
             />
           </Link>
           <div className="min-w-0">

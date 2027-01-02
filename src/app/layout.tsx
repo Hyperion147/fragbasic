@@ -18,15 +18,19 @@ export const metadata: Metadata = getRootMetadata();
 
 const inter = Inter({
     subsets: ["latin"],
-    weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
+    display: "swap",
     variable: "--font-inter",
 });
 
-const sora = Sora({ subsets: ["latin"], variable: "--font-sora" });
+const sora = Sora({
+    subsets: ["latin"],
+    display: "swap",
+    variable: "--font-sora",
+});
 
 const robotoMono = Roboto_Mono({
     subsets: ["latin"],
-    weight: ["100", "200", "300", "400", "500", "600", "700"],
+    display: "swap",
     variable: "--font-roboto-mono",
 });
 
@@ -46,6 +50,14 @@ export default function RootLayout({
                 robotoMono.variable,
             )}
         >
+            <head>
+                <link
+                    rel="preconnect"
+                    href="https://res.cloudinary.com"
+                    crossOrigin="anonymous"
+                />
+                <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+            </head>
             <body className="min-h-full flex flex-col" suppressHydrationWarning>
                 <JsonLd data={buildWebsiteJsonLd()} />
                 <JsonLd data={buildOrganizationJsonLd()} />

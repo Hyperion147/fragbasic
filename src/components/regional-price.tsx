@@ -4,34 +4,48 @@ import { useSyncExternalStore } from "react";
 import { estimateLabel, getPrice } from "@/lib/pricing/prices";
 import type { ProductKey } from "@/lib/pricing/listings";
 
-const COUNTRY_STORAGE_KEY = "fragbasic_country";
+const COUNTRY_STORAGE_KEY = "fragbasic_country_v1";
+const COUNTRY_TTL_MS = 24 * 60 * 60 * 1000;
 const COUNTRY_EVENT = "fragbasic-country";
 
 let country: string | null = null;
+let hasFreshCache = false;
 let request: Promise<string> | undefined;
 
-function readStoredCountry() {
-  if (typeof window === "undefined") return "";
+function readStoredCountry(): { code: string; fresh: boolean } {
+  if (typeof window === "undefined") return { code: "", fresh: false };
   try {
-    const stored = window.sessionStorage.getItem(COUNTRY_STORAGE_KEY) ?? "";
-    return /^[A-Z]{2}$/.test(stored) ? stored : "";
+    const raw = window.localStorage.getItem(COUNTRY_STORAGE_KEY);
+    if (!raw) return { code: "", fresh: false };
+    const parsed = JSON.parse(raw) as { c?: unknown; t?: unknown };
+    if (typeof parsed.c !== "string" || !/^[A-Z]{2}$/.test(parsed.c)) {
+      return { code: "", fresh: false };
+    }
+    const fresh =
+      typeof parsed.t === "number" && Date.now() - parsed.t < COUNTRY_TTL_MS;
+    return { code: parsed.c, fresh };
   } catch {
-    return "";
+    return { code: "", fresh: false };
   }
 }
 
 function writeStoredCountry(next: string) {
   try {
-    window.sessionStorage.setItem(COUNTRY_STORAGE_KEY, next);
+    window.localStorage.setItem(
+      COUNTRY_STORAGE_KEY,
+      JSON.stringify({ c: next, t: Date.now() }),
+    );
   } catch {
-    // Ignore storage failures in restricted browsing modes.
   }
 }
 
 function setCountry(next: string) {
+  if (next) {
+    writeStoredCountry(next);
+    hasFreshCache = true;
+  }
   if (country === next) return;
   country = next;
-  if (next) writeStoredCountry(next);
   window.dispatchEvent(new Event(COUNTRY_EVENT));
 }
 
@@ -39,8 +53,12 @@ function ensureCountry() {
   if (typeof window === "undefined") return;
   if (country === null) {
     const stored = readStoredCountry();
-    if (stored) country = stored;
+    if (stored.code) {
+      country = stored.code;
+      hasFreshCache = stored.fresh;
+    }
   }
+  if (hasFreshCache) return;
   request ??= fetch("/api/country", { cache: "no-store" })
     .then((response) => (response.ok ? response.text() : ""))
     .catch(() => "");
@@ -59,7 +77,10 @@ function subscribe(callback: () => void) {
 function getSnapshot() {
   if (country === null) {
     const stored = readStoredCountry();
-    if (stored) country = stored;
+    if (stored.code) {
+      country = stored.code;
+      hasFreshCache = stored.fresh;
+    }
   }
   return country;
 }

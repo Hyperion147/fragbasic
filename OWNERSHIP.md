@@ -22,4 +22,3 @@ Product ratings and editorial notes are synthesized from community reviews, manu
 
 - **Sourced community ratings**: Subjective feel scores depend on keeping editorial notes, sources, and `ratingConfidence` transparent.
 - **Thinner IEM expertise**: IEM judgments have less hands-on coverage than mousepads and rely more heavily on external consensus and freshness dates.
-- **Account visibility & historical setup gear**: Account profile-level visibility precedence over setup visibility and preserving unpublished/removed gear selections in saved setups remain intentionally deferred to dedicated security/schema milestones.

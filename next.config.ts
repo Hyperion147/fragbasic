@@ -1,10 +1,6 @@
 import type { NextConfig } from "next";
 import legacyProductImages from "./src/lib/legacy-product-image-redirects.json";
 
-/**
- * Supabase Storage host derived from the project URL, so staging and
- * production projects work without hardcoding.
- */
 function getSupabaseImageHostname(): string | null {
   const rawUrl =
     process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -48,7 +44,6 @@ const privateNoStoreHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   env: {
-    // Fixed into the server code at build time. See catalog/shared-read.ts.
     CATALOG_CACHE_VERSION: String(Date.now()),
   },
   experimental: {
@@ -57,15 +52,13 @@ const nextConfig: NextConfig = {
     // exhausting the pool and timing out page generation.
     cpus: 2,
     staticGenerationMaxConcurrency: 4,
+    optimizePackageImports: ["lucide-react", "radix-ui", "recharts", "motion"],
   },
   images: {
-    // Cloudinary images select their CDN loader per image. Local and Supabase
-    // sources retain Next's responsive image optimization.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     qualities: [35, 75],
     // Supabase answers with `Cache-Control: private, no-cache`, so without a
     // long Next-side TTL every revalidation downloads and re-encodes again.
-    // Cloudinary URLs are listed too, in case the custom loader is not active
-    // in some environment, so they are still accepted by the optimizer.
     minimumCacheTTL: 2678400,
     remotePatterns: [
       ...(supabaseImageHostname
@@ -88,7 +81,6 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      // Preserve indexed and shared image URLs after retiring the local copies.
       ...Object.entries(legacyProductImages).map(([source, destination]) => ({
         source,
         destination,
@@ -134,7 +126,6 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       {
-        // The folder name carries a version, so a new model gets a new address.
         source: "/models/:path*",
         headers: [
           { key: "Cache-Control", value: "public, max-age=31536000, immutable" },

@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, Copy, Scale, ShieldCheck, SlidersHorizontal, X } from "lucide-react";
 import { CatalogQuerySync, replaceCatalogUrl } from "@/components/catalog-query-sync";
@@ -7,12 +8,42 @@ import { Button } from "@/components/ui/button";
 
 import { CompareSummaryCards } from "@/components/compare/universal/compare-summary-cards";
 import { MousepadSelector } from "@/components/compare/universal/mousepad-selector";
-import { MultiEnvironmentChart } from "@/components/compare/universal/multi-environment-chart";
-import { MultiFeelChart } from "@/components/compare/universal/multi-feel-chart";
-import { MultiPositionChart } from "@/components/compare/universal/multi-position-chart";
 import { SelectedMousepadStrip } from "@/components/compare/universal/selected-mousepad-strip";
 import { UniversalProductGrid } from "@/components/compare/universal/universal-product-grid";
 import { Badge } from "@/components/ui/badge";
+
+function ChartSkeleton() {
+    return (
+        <div
+            className="h-[22rem] w-full animate-pulse rounded-md border border-border bg-card/60 sm:h-[28rem]"
+            aria-hidden="true"
+        />
+    );
+}
+
+const MultiFeelChart = dynamic(
+    () =>
+        import("@/components/compare/universal/multi-feel-chart").then(
+            (mod) => mod.MultiFeelChart,
+        ),
+    { ssr: false, loading: () => <ChartSkeleton /> },
+);
+
+const MultiPositionChart = dynamic(
+    () =>
+        import("@/components/compare/universal/multi-position-chart").then(
+            (mod) => mod.MultiPositionChart,
+        ),
+    { ssr: false, loading: () => <ChartSkeleton /> },
+);
+
+const MultiEnvironmentChart = dynamic(
+    () =>
+        import("@/components/compare/universal/multi-environment-chart").then(
+            (mod) => mod.MultiEnvironmentChart,
+        ),
+    { ssr: false, loading: () => <ChartSkeleton /> },
+);
 import {
     Card,
     CardContent,
@@ -90,6 +121,13 @@ export function UniversalCompare({ allMousepads, offersByProduct = {} }: Props) 
         const params = new URLSearchParams(searchParams.toString());
         params.set("pads", slugs.join(","));
 
+        writeStoredCompareSlugs(
+            MOUSEPAD_COMPARE_STORAGE_KEY,
+            MOUSEPAD_COMPARE_EVENT,
+            slugs,
+            MOUSEPAD_COMPARE_LIMIT,
+        );
+
         const nextQuery = params.toString();
         replaceCatalogUrl(nextQuery ? `?${nextQuery}` : "/mousepads/compare/universal");
     }, [searchParams]);
@@ -115,22 +153,8 @@ export function UniversalCompare({ allMousepads, offersByProduct = {} }: Props) 
                 replaceUrl(storedSlugs);
             }
         } catch {
-            // Ignore malformed localStorage and leave the builder empty.
         }
     }, [availableSlugs, hasPadsParam, replaceUrl, urlParams]);
-
-    useEffect(() => {
-        if (!hasPadsParam) {
-            return;
-        }
-
-        writeStoredCompareSlugs(
-            MOUSEPAD_COMPARE_STORAGE_KEY,
-            MOUSEPAD_COMPARE_EVENT,
-            selectedSlugs,
-            MOUSEPAD_COMPARE_LIMIT,
-        );
-    }, [hasPadsParam, selectedSlugs]);
 
     function handleAdd(mousepad: ListedPad) {
         if (
@@ -150,7 +174,6 @@ export function UniversalCompare({ allMousepads, offersByProduct = {} }: Props) 
         replaceUrl(next);
     }
 
-    // Copy current page URL (now contains the exact selection)
     const [copied, setCopied] = useState(false);
     const handleCopyLink = async () => {
         try {
@@ -158,9 +181,7 @@ export function UniversalCompare({ allMousepads, offersByProduct = {} }: Props) 
             setCopied(true);
             setTimeout(() => setCopied(false), 1800);
         } catch {
-            // Fallback for very old browsers
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1800);
+            setCopied(false);
         }
     };
 

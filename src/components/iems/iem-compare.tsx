@@ -79,6 +79,14 @@ export function IemCompare({ iems, offersByProduct = {} }: Props) {
     const params = new URLSearchParams();
     params.set("left", nextLeft);
     params.set("right", nextRight);
+    if (nextLeft && nextRight && nextLeft !== nextRight) {
+      writeStoredCompareSlugs(
+        IEM_COMPARE_STORAGE_KEY,
+        IEM_COMPARE_EVENT,
+        [nextLeft, nextRight],
+        IEM_COMPARE_LIMIT,
+      );
+    }
     replaceCatalogUrl(`${pathname}?${params.toString()}`);
   }, [pathname]);
 
@@ -91,16 +99,6 @@ export function IemCompare({ iems, offersByProduct = {} }: Props) {
       replacePair(leftSlug, rightSlug);
     }
   }, [leftSlug, replacePair, requestedLeft, requestedRight, rightSlug, urlParams]);
-
-  useEffect(() => {
-    if (!leftSlug || !rightSlug || leftSlug === rightSlug) return;
-    writeStoredCompareSlugs(
-      IEM_COMPARE_STORAGE_KEY,
-      IEM_COMPARE_EVENT,
-      [leftSlug, rightSlug],
-      IEM_COMPARE_LIMIT,
-    );
-  }, [leftSlug, rightSlug]);
 
   const handleLeftChange = (nextLeft: string) => {
     const nextRight =
