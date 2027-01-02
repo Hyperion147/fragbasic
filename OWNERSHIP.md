@@ -2,7 +2,7 @@
 
 ## Product & Audience
 
-FragBasic ([https://fragbasic.fun](https://fragbasic.fun)) turns gaming mousepads, glasspads, IEMs, and mouse skates into structured **feel + specs** data so FPS players (VALORANT, CS2, Apex Legends, tracking-heavy FPS) can browse, filter, and compare faster than reading scattered reviews.
+FragBasic ([https://fragbasic.com](https://fragbasic.com)) turns gaming mousepads, glasspads, IEMs, and mouse skates into structured **feel + specs** data so FPS players (VALORANT, CS2, Apex Legends, tracking-heavy FPS) can browse, filter, and compare faster than reading scattered reviews.
 
 ## Content Authorship
 

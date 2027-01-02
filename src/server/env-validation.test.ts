@@ -25,7 +25,7 @@ const VALID_PROD_ENV: Record<string, string> = {
   VERCEL_ENV: "production",
   DATABASE_URL: "postgresql://postgres:secret@db.example.com:5432/postgres",
   AUTH_SECRET: "a-very-strong-production-secret-at-least-32-chars",
-  ADMIN_EMAIL: "admin@fragbasic.fun",
+  ADMIN_EMAIL: "admin@fragbasic.com",
   ADMIN_PASSWORD_HASH_B64: VALID_BCRYPT_B64,
   AUTH_URL: CANONICAL_ORIGIN,
   ACCOUNT_SITE_URL: CANONICAL_ORIGIN,
@@ -54,7 +54,7 @@ describe("env-validation: production origin enforcement", () => {
     ]) {
       expect(isLoopbackHostname(host), host).toBe(true);
     }
-    for (const host of ["fragbasic.fun", "project.supabase.co", "10.0.0.1"]) {
+    for (const host of ["fragbasic.com", "project.supabase.co", "10.0.0.1"]) {
       expect(isLoopbackHostname(host), host).toBe(false);
     }
   });
@@ -76,11 +76,11 @@ describe("env-validation: production origin enforcement", () => {
 
     for (const bad of [
       "not-a-url",
-      "ftp://fragbasic.fun",
-      "https://user:pass@fragbasic.fun",
-      "https://fragbasic.fun/account",
-      "https://fragbasic.fun/?foo=1",
-      "http://fragbasic.fun",
+      "ftp://fragbasic.com",
+      "https://user:pass@fragbasic.com",
+      "https://fragbasic.com/account",
+      "https://fragbasic.com/?foo=1",
+      "http://fragbasic.com",
       "https://localhost:3000",
       "https://127.0.0.1:3000",
       "https://[::1]:3000",
@@ -104,18 +104,18 @@ describe("env-validation: production origin enforcement", () => {
   it("rejects unrelated, lookalike, loopback, HTTP, and malformed AUTH_URL and ACCOUNT_SITE_URL in production at deployment time and runtime", () => {
     const invalidProdOrigins = [
       "https://example.com",
-      "https://fragbasic.fun.evil.com",
-      "https://notfragbasic.fun",
-      "https://www.fragbasic.fun",
+      "https://fragbasic.com.evil.com",
+      "https://notfragbasic.com",
+      "https://www.fragbasic.com",
       "https://fragbasic-git-preview.vercel.app",
-      "http://fragbasic.fun",
+      "http://fragbasic.com",
       "http://localhost:3000",
       "https://localhost:3000",
       "http://127.0.0.1:3100",
       "https://[::1]:3000",
       "not-a-valid-url",
-      "https://user:pass@fragbasic.fun",
-      "https://fragbasic.fun/account",
+      "https://user:pass@fragbasic.com",
+      "https://fragbasic.com/account",
     ];
 
     for (const candidate of invalidProdOrigins) {
@@ -250,7 +250,7 @@ describe("env-validation: preview isolation", () => {
     expect(getAccountConfig(previewAuthNoOrigin)).toBeNull();
 
     // Preview pointing at production origin MUST be rejected at deploy time and runtime!
-    for (const prodOrigin of [CANONICAL_ORIGIN, "https://www.fragbasic.fun"]) {
+    for (const prodOrigin of [CANONICAL_ORIGIN, "https://www.fragbasic.com"]) {
       const previewPointingToProd = {
         ...previewAuthNoOrigin,
         ACCOUNT_SITE_URL: prodOrigin,

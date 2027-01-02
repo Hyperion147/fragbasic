@@ -2,7 +2,7 @@
 type: Collection
 title: Best FPS gear guides
 description: Best-pick guides for VALORANT, CS2, control, speed, glasspads, humidity-resistant mousepads, mouse skates, gaming IEMs, and India budget IEMs, ranked from the FragBasic database.
-resource: https://fragbasic.fun/best
+resource: https://fragbasic.com/best
 tags: [best, mousepads, valorant, cs2, glasspads, humidity, fps, iems, skates]
 timestamp: 2026-12-26
 ---
@@ -11,16 +11,16 @@ timestamp: 2026-12-26
 
 Curated best-pick guides ranked from the FragBasic database using feel data and FPS use case, not brand hype. Each guide includes a thesis, pick reasoning, FAQs, and product links.
 
-- All best guides: https://fragbasic.fun/best
-- Best control mousepads: https://fragbasic.fun/best/control-mousepads
-- Best speed mousepads: https://fragbasic.fun/best/speed-mousepads
-- Best mousepads for VALORANT: https://fragbasic.fun/best/valorant-mousepads
-- Best mousepads for CS2: https://fragbasic.fun/best/cs2-mousepads
-- Best glasspads: https://fragbasic.fun/best/glasspads
-- Best humidity-resistant mousepads: https://fragbasic.fun/best/humidity-resistant-mousepads
-- Best mouse skates: https://fragbasic.fun/best/mouse-skates
-- Best gaming IEMs: https://fragbasic.fun/best/gaming-iems
-- Best budget IEMs in India: https://fragbasic.fun/best/budget-iems-india
+- All best guides: https://fragbasic.com/best
+- Best control mousepads: https://fragbasic.com/best/control-mousepads
+- Best speed mousepads: https://fragbasic.com/best/speed-mousepads
+- Best mousepads for VALORANT: https://fragbasic.com/best/valorant-mousepads
+- Best mousepads for CS2: https://fragbasic.com/best/cs2-mousepads
+- Best glasspads: https://fragbasic.com/best/glasspads
+- Best humidity-resistant mousepads: https://fragbasic.com/best/humidity-resistant-mousepads
+- Best mouse skates: https://fragbasic.com/best/mouse-skates
+- Best gaming IEMs: https://fragbasic.com/best/gaming-iems
+- Best budget IEMs in India: https://fragbasic.com/best/budget-iems-india
 
 ## Query intents
 

@@ -2,7 +2,7 @@
 type: Collection
 title: Mouse skates database
 description: Mouse skate reviews by material, speed, control, stopping power, smoothness, noise, durability, and glasspad compatibility.
-resource: https://fragbasic.fun/accessories/mouse-skates
+resource: https://fragbasic.com/accessories/mouse-skates
 tags: [mouse-skates, mouse-feet, ptfe, uhmwpe, glass, accessories, fps]
 timestamp: 2026-11-13
 ---
@@ -11,14 +11,14 @@ timestamp: 2026-11-13
 
 Mouse skate database covering PTFE, hardened PTFE, UHMWPE, glass, and titanium skates. Each review covers speed, control, stopping power, smoothness, noise, durability, surface fit, and glasspad compatibility.
 
-- Database: https://fragbasic.fun/accessories/mouse-skates
-- Browse: https://fragbasic.fun/accessories/mouse-skates/browse
-- Compare: https://fragbasic.fun/accessories/mouse-skates/compare
-- Xraypad Jade Speed Dots: https://fragbasic.fun/accessories/mouse-skates/xraypad-jade-speed-dots
-- Xraypad Obsidian Dots: https://fragbasic.fun/accessories/mouse-skates/xraypad-obsidian-dots
-- Corepad Skatez Pro: https://fragbasic.fun/accessories/mouse-skates/corepad-skatez-pro
-- ESP Tiger ICE V2: https://fragbasic.fun/accessories/mouse-skates/esptiger-ice-v2
-- Pulsar Superglide 2: https://fragbasic.fun/accessories/mouse-skates/pulsar-superglide-2
+- Database: https://fragbasic.com/accessories/mouse-skates
+- Browse: https://fragbasic.com/accessories/mouse-skates/browse
+- Compare: https://fragbasic.com/accessories/mouse-skates/compare
+- Xraypad Jade Speed Dots: https://fragbasic.com/accessories/mouse-skates/xraypad-jade-speed-dots
+- Xraypad Obsidian Dots: https://fragbasic.com/accessories/mouse-skates/xraypad-obsidian-dots
+- Corepad Skatez Pro: https://fragbasic.com/accessories/mouse-skates/corepad-skatez-pro
+- ESP Tiger ICE V2: https://fragbasic.com/accessories/mouse-skates/esptiger-ice-v2
+- Pulsar Superglide 2: https://fragbasic.com/accessories/mouse-skates/pulsar-superglide-2
 
 ## Query intents
 

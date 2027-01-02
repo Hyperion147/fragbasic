@@ -63,7 +63,7 @@ describe("store prices", () => {
       ["invalid", ""],
     ]) {
       const response = GET(
-        new Request("https://fragbasic.fun/api/country", {
+        new Request("https://fragbasic.com/api/country", {
           headers: { "x-vercel-ip-country": header },
         }),
       );

@@ -154,7 +154,7 @@ export default async function IemPage({ params }: Props) {
                         name: `${fullName} review`,
                         body: iem.officialReview.verdict,
                         author: "FragBasic",
-            authorUrl: "https://fragbasic.fun/editorial-policy#who",
+            authorUrl: "https://fragbasic.com/editorial-policy#who",
                         rating: iem.ratings.fragbasic,
                         bestRating: 10,
                         positiveNotes: iem.pros,

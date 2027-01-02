@@ -20,7 +20,7 @@ import { POST } from "./route";
 const validHash = bcrypt.hashSync("correct-horse-battery", 4);
 
 function makeLoginRequest(body: unknown, ip = "198.51.100.42") {
-  return new Request("https://fragbasic.fun/api/admin/login", {
+  return new Request("https://fragbasic.com/api/admin/login", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -35,7 +35,7 @@ describe("POST /api/admin/login security", () => {
     vi.resetAllMocks();
     adminLoginRateLimiter.reset("ip:198.51.100.42");
     adminLoginRateLimiter.reset("ip:198.51.100.99");
-    adminLoginRateLimiter.reset("email:admin@fragbasic.fun");
+    adminLoginRateLimiter.reset("email:admin@fragbasic.com");
   });
 
   it("does not leak internal credential configuration diagnostics to callers", async () => {
@@ -46,7 +46,7 @@ describe("POST /api/admin/login security", () => {
     });
 
     const res = await POST(
-      makeLoginRequest({ email: "admin@fragbasic.fun", password: "pw" }),
+      makeLoginRequest({ email: "admin@fragbasic.com", password: "pw" }),
     );
     expect(res.status).toBe(503);
     const body = (await res.json()) as { error: string };
@@ -59,7 +59,7 @@ describe("POST /api/admin/login security", () => {
   it("rate-limits repeated failed login attempts and resets on success", async () => {
     getAdminCredentials.mockReturnValue({
       ok: true,
-      email: "admin@fragbasic.fun",
+      email: "admin@fragbasic.com",
       hash: validHash,
     });
     signIn.mockResolvedValue(undefined);
@@ -67,7 +67,7 @@ describe("POST /api/admin/login security", () => {
     for (let i = 0; i < 10; i++) {
       const res = await POST(
         makeLoginRequest(
-          { email: "admin@fragbasic.fun", password: "wrong-password" },
+          { email: "admin@fragbasic.com", password: "wrong-password" },
           "198.51.100.99",
         ),
       );
@@ -76,7 +76,7 @@ describe("POST /api/admin/login security", () => {
 
     const blocked = await POST(
       makeLoginRequest(
-        { email: "admin@fragbasic.fun", password: "correct-horse-battery" },
+        { email: "admin@fragbasic.com", password: "correct-horse-battery" },
         "198.51.100.99",
       ),
     );
@@ -86,11 +86,11 @@ describe("POST /api/admin/login security", () => {
 
     // Resetting simulates window expiry; valid credentials succeed.
     adminLoginRateLimiter.reset("ip:198.51.100.99");
-    adminLoginRateLimiter.reset("email:admin@fragbasic.fun");
+    adminLoginRateLimiter.reset("email:admin@fragbasic.com");
 
     const okRes = await POST(
       makeLoginRequest(
-        { email: "admin@fragbasic.fun", password: "correct-horse-battery" },
+        { email: "admin@fragbasic.com", password: "correct-horse-battery" },
         "198.51.100.99",
       ),
     );

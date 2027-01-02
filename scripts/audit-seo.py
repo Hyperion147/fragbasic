@@ -8,7 +8,7 @@ import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 
-BASE = (sys.argv[1] if len(sys.argv) > 1 else "https://fragbasic.fun").rstrip("/")
+BASE = (sys.argv[1] if len(sys.argv) > 1 else "https://fragbasic.com").rstrip("/")
 CANONICAL = os.environ.get("AUDIT_CANONICAL_BASE", BASE).rstrip("/")
 
 

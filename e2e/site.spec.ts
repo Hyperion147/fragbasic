@@ -76,9 +76,9 @@ test("admin reads and writes reject anonymous requests @http-only", async ({ req
 
 
 test("canonical host redirect, private indexing and missing pages @http-only", async ({ request }) => {
-  const redirect = await request.get("/mousepads", { headers: { host: "www.fragbasic.fun" }, maxRedirects: 0 });
+  const redirect = await request.get("/mousepads", { headers: { host: "www.fragbasic.com" }, maxRedirects: 0 });
   expect(redirect.status()).toBe(308);
-  expect(redirect.headers().location).toBe("https://fragbasic.fun/mousepads");
+  expect(redirect.headers().location).toBe("https://fragbasic.com/mousepads");
   const cms = await (await request.get("/cms67")).text();
   expect(cms).toContain('content="noindex, nofollow"');
   expect(cms).not.toContain('rel="canonical"');

@@ -258,10 +258,10 @@ test.skipIf(!isDisposableDbConfigured)(
 
       const sitemapUrls = new Set((await getCatalogSitemap()).map((entry) => entry.url));
       expect(
-        sitemapUrls.has("https://fragbasic.fun/accessories/mouse-skates/xraypad-jade-speed-dots"),
+        sitemapUrls.has("https://fragbasic.com/accessories/mouse-skates/xraypad-jade-speed-dots"),
       ).toBe(true);
       expect(
-        sitemapUrls.has("https://fragbasic.fun/accessories/mouse-skates/xraypad-jade-speed-donuts"),
+        sitemapUrls.has("https://fragbasic.com/accessories/mouse-skates/xraypad-jade-speed-donuts"),
       ).toBe(false);
 
       const searchItems = await buildPublicSearchIndex();

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const ORIGIN = "https://fragbasic.fun";
+const ORIGIN = "https://fragbasic.com";
 const MAX_URLS = 50_000;
 const MAX_BYTES = 50 * 1024 * 1024;
 

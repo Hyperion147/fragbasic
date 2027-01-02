@@ -37,8 +37,8 @@ export function safeRelativeSourcePath(value: unknown): string | null {
     return null;
   }
   try {
-    const url = new URL(trimmed, "https://fragbasic.fun");
-    if (url.origin !== "https://fragbasic.fun") return null;
+    const url = new URL(trimmed, "https://fragbasic.com");
+    if (url.origin !== "https://fragbasic.com") return null;
     return `${url.pathname}${url.search}` || "/";
   } catch {
     return null;

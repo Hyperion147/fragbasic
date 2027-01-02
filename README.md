@@ -7,7 +7,7 @@ FragBasic is an FPS gear database for mousepads, glasspads, gaming IEMs, mouse s
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=fff)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?logo=tailwindcss&logoColor=fff)](https://tailwindcss.com/)
 
-Live site: [https://fragbasic.fun](https://fragbasic.fun)
+Live site: [https://fragbasic.com](https://fragbasic.com)
 
 ## Stack
 

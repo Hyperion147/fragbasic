@@ -32,16 +32,16 @@ describe("catalog sitemap", () => {
   it("includes IEMs and public entry points but excludes draft and private URLs", async () => {
     rows(listIems, [pad, { ...pad, slug: "draft-iem", status: "draft" }]);
     const urls = (await getPublicSitemap()).map((entry) => entry.url);
-    expect(urls).toEqual(expect.arrayContaining(["https://fragbasic.fun/", "https://fragbasic.fun/iems", "https://fragbasic.fun/iems/test", "https://fragbasic.fun/mousepads/finder"]));
+    expect(urls).toEqual(expect.arrayContaining(["https://fragbasic.com/", "https://fragbasic.com/iems", "https://fragbasic.com/iems/test", "https://fragbasic.com/mousepads/finder"]));
     expect(urls.some((url) => /draft-iem|cms67|\/api\/|\?/.test(url))).toBe(false);
   });
   it("includes code-defined best guides even when the database has no best pages", async () => {
     const urls = (await getPublicSitemap()).map((entry) => entry.url);
     expect(urls).toEqual(expect.arrayContaining([
-      "https://fragbasic.fun/best/mouse-skates",
-      "https://fragbasic.fun/best/gaming-iems",
-      "https://fragbasic.fun/best/budget-iems-india",
-      "https://fragbasic.fun/best/cs2-mousepads",
+      "https://fragbasic.com/best/mouse-skates",
+      "https://fragbasic.com/best/gaming-iems",
+      "https://fragbasic.com/best/budget-iems-india",
+      "https://fragbasic.com/best/cs2-mousepads",
     ]));
   });
   it("retains the newest timestamp across duplicate catalog records", async () => {
@@ -54,15 +54,15 @@ describe("catalog sitemap", () => {
     rows(listMousepads, [pad, { ...pad, slug: "draft", status: "draft" }]);
     const entries = await getCatalogSitemap();
     const catalogEntries = entries.filter((entry) =>
-      entry.url === "https://fragbasic.fun/mousepads/test" ||
-      entry.url === "https://fragbasic.fun/mousepads/brand/esports-tiger",
+      entry.url === "https://fragbasic.com/mousepads/test" ||
+      entry.url === "https://fragbasic.com/mousepads/brand/esports-tiger",
     );
     expect(catalogEntries).toHaveLength(2);
-    expect(catalogEntries[0]).toEqual({ url: "https://fragbasic.fun/mousepads/test", lastModified: updatedAt, images: ["https://fragbasic.fun/test.png"] });
-    expect(catalogEntries[1].url).toBe("https://fragbasic.fun/mousepads/brand/esports-tiger");
+    expect(catalogEntries[0]).toEqual({ url: "https://fragbasic.com/mousepads/test", lastModified: updatedAt, images: ["https://fragbasic.com/test.png"] });
+    expect(catalogEntries[1].url).toBe("https://fragbasic.com/mousepads/brand/esports-tiger");
     expect(entries.map((entry) => entry.url)).toEqual(expect.arrayContaining([
-      "https://fragbasic.fun/mousepads/compare/wallhack-sp-005-vs-razer-atlas",
-      "https://fragbasic.fun/iems/compare/truthear-hexa-vs-simgot-supermix-4",
+      "https://fragbasic.com/mousepads/compare/wallhack-sp-005-vs-razer-atlas",
+      "https://fragbasic.com/iems/compare/truthear-hexa-vs-simgot-supermix-4",
     ]));
   });
   it("excludes comparisons whose products cannot render publicly", async () => {
@@ -73,7 +73,7 @@ describe("catalog sitemap", () => {
       { slug: "draft", status: "draft", updatedAt, data: { leftSlug: "test", rightSlug: "test" } },
     ]);
     const urls = (await getCatalogSitemap()).map((entry) => entry.url);
-    expect(urls).toContain("https://fragbasic.fun/mousepads/compare/valid");
+    expect(urls).toContain("https://fragbasic.com/mousepads/compare/valid");
     expect(urls.some((url) => /broken|draft/.test(url))).toBe(false);
   });
   it("deduplicates product URLs across cloth and glass catalogs", async () => {
@@ -89,10 +89,10 @@ describe("catalog sitemap", () => {
     ]);
     const urls = (await getCatalogSitemap()).map((entry) => entry.url);
     expect(urls).toEqual(expect.arrayContaining([
-      "https://fragbasic.fun/mousepads/tekkusai-kohaku",
-      "https://fragbasic.fun/mousepads/yuki-aim-demon1",
-      "https://fragbasic.fun/mousepads/brand/tekkusai",
-      "https://fragbasic.fun/mousepads/brand/yuki-aim",
+      "https://fragbasic.com/mousepads/tekkusai-kohaku",
+      "https://fragbasic.com/mousepads/yuki-aim-demon1",
+      "https://fragbasic.com/mousepads/brand/tekkusai",
+      "https://fragbasic.com/mousepads/brand/yuki-aim",
     ]));
     expect(urls.some((url) => url.includes("draft-glass"))).toBe(false);
   });
@@ -100,15 +100,15 @@ describe("catalog sitemap", () => {
     for (const loader of [listGuides, listBestPages, listMouseSkates]) rows(loader, [{ slug: "test", status: "published", updatedAt }]);
     const entries = await getCatalogSitemap();
     expect(entries.map((entry) => entry.url)).toEqual(expect.arrayContaining([
-      "https://fragbasic.fun/mousepads/guides/test", "https://fragbasic.fun/best/test", "https://fragbasic.fun/accessories/mouse-skates/test",
+      "https://fragbasic.com/mousepads/guides/test", "https://fragbasic.com/best/test", "https://fragbasic.com/accessories/mouse-skates/test",
     ]));
     expect(
       entries
         .filter((entry) =>
           [
-            "https://fragbasic.fun/mousepads/guides/test",
-            "https://fragbasic.fun/best/test",
-            "https://fragbasic.fun/accessories/mouse-skates/test",
+            "https://fragbasic.com/mousepads/guides/test",
+            "https://fragbasic.com/best/test",
+            "https://fragbasic.com/accessories/mouse-skates/test",
           ].includes(entry.url),
         )
         .every((entry) => entry.lastModified === updatedAt),
