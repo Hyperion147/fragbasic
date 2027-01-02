@@ -12,7 +12,7 @@ def trail(*items):
 
 class BreadcrumbAuditTests(unittest.TestCase):
     def setUp(self):
-        self.home = {"position": 1, "name": "Home", "item": "https://fragbasic.fun/"}
+        self.home = {"position": 1, "name": "Home", "item": "https://fragbasic.com/"}
 
     def test_current_page_may_omit_item(self):
         self.assertEqual(breadcrumb_issues(trail(self.home, {"position": 2, "name": "Skates"})), [])
@@ -22,7 +22,7 @@ class BreadcrumbAuditTests(unittest.TestCase):
         self.assertIn("missing or invalid breadcrumb item URL at position 2", issues)
 
     def test_item_object_with_id_is_supported(self):
-        self.assertEqual(breadcrumb_issues(trail(self.home, {"position": 2, "name": "Skates", "item": {"@id": "https://fragbasic.fun/accessories/mouse-skates"}})), [])
+        self.assertEqual(breadcrumb_issues(trail(self.home, {"position": 2, "name": "Skates", "item": {"@id": "https://fragbasic.com/accessories/mouse-skates"}})), [])
 
     def test_trails_inside_graphs_and_arrays_are_checked(self):
         data = [{"@graph": [trail({"position": 1, "name": "Home"}, {"position": 2, "name": "Skates"})]}]

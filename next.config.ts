@@ -113,8 +113,20 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/:path*",
+        has: [{ type: "host", value: "www.fragbasic.com" }],
+        destination: "https://fragbasic.com/:path*",
+        permanent: true,
+      },
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "fragbasic.fun" }],
+        destination: "https://fragbasic.com/:path*",
+        permanent: true,
+      },
+      {
+        source: "/:path*",
         has: [{ type: "host", value: "www.fragbasic.fun" }],
-        destination: "https://fragbasic.fun/:path*",
+        destination: "https://fragbasic.com/:path*",
         permanent: true,
       },
     ];

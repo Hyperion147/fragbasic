@@ -2,7 +2,7 @@
 type: Index
 title: FragBasic Open Knowledge Bundle
 description: Agent-readable index of FragBasic FPS gear databases, comparisons, and guides for mousepads, glasspads, gaming IEMs, and mouse skates.
-resource: https://fragbasic.fun/okf/index.md
+resource: https://fragbasic.com/okf/index.md
 tags: [fps, mousepads, glasspads, iems, mouse-skates, index]
 timestamp: 2026-11-13
 ---
@@ -34,4 +34,4 @@ FragBasic is an independent FPS gear database covering gaming mousepads, glasspa
 - PTFE vs hardened PTFE vs UHMWPE vs glass skates
 - do mouse skates matter
 
-Source pages: https://fragbasic.fun/llms.txt, https://fragbasic.fun/sitemap.xml
+Source pages: https://fragbasic.com/llms.txt, https://fragbasic.com/sitemap.xml

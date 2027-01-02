@@ -43,7 +43,7 @@ describe("extractClientIp", () => {
   it("prefers first x-forwarded-for address, then x-real-ip, then unknown", () => {
     expect(
       extractClientIp(
-        new Request("https://fragbasic.fun/api/admin/login", {
+        new Request("https://fragbasic.com/api/admin/login", {
           headers: { "x-forwarded-for": "203.0.113.10, 10.0.0.1" },
         }),
       ),
@@ -51,14 +51,14 @@ describe("extractClientIp", () => {
 
     expect(
       extractClientIp(
-        new Request("https://fragbasic.fun/api/admin/login", {
+        new Request("https://fragbasic.com/api/admin/login", {
           headers: { "x-real-ip": "198.51.100.7" },
         }),
       ),
     ).toBe("198.51.100.7");
 
     expect(
-      extractClientIp(new Request("https://fragbasic.fun/api/admin/login")),
+      extractClientIp(new Request("https://fragbasic.com/api/admin/login")),
     ).toBe("unknown");
   });
 });

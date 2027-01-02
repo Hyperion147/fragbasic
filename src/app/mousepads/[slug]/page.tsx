@@ -152,7 +152,7 @@ export default async function MousepadPage({ params }: PageProps) {
             name: `${pad.brand} ${pad.name} review`,
             body: productDescription,
             author: "FragBasic",
-            authorUrl: "https://fragbasic.fun/editorial-policy#who",
+            authorUrl: "https://fragbasic.com/editorial-policy#who",
             positiveNotes: pad.communityConsensus.strengths,
             negativeNotes: pad.communityConsensus.weaknesses,
           },

@@ -7,11 +7,11 @@ import { GET } from "./route";
 beforeEach(() => vi.resetAllMocks());
 
 it("serves the sitemap as a successful XML response", async () => {
-  vi.mocked(getPublicSitemap).mockResolvedValue([{ url: "https://fragbasic.fun/" }]);
+  vi.mocked(getPublicSitemap).mockResolvedValue([{ url: "https://fragbasic.com/" }]);
   const response = await GET();
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toBe("application/xml; charset=utf-8");
-  expect(await response.text()).toContain("<loc>https://fragbasic.fun/</loc>");
+  expect(await response.text()).toContain("<loc>https://fragbasic.com/</loc>");
 });
 
 it("propagates database failures instead of serving a partial sitemap or a 404", async () => {

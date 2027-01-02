@@ -10,8 +10,8 @@ const product = {
 describe("SEO output", () => {
   it("uses the public canonical and absolute social images", () => {
     const metadata = buildMetadata({ title: "Test pad", description: "Test description", path: product.path, image: "/test.png" });
-    expect(metadata.alternates).toEqual({ canonical: "https://fragbasic.fun/mousepads/test-pad" });
-    expect(metadata.openGraph).toMatchObject({ images: [{ url: "https://fragbasic.fun/test.png" }] });
+    expect(metadata.alternates).toEqual({ canonical: "https://fragbasic.com/mousepads/test-pad" });
+    expect(metadata.openGraph).toMatchObject({ images: [{ url: "https://fragbasic.com/test.png" }] });
   });
   it("generates crawler-compatible Cloudinary social images", () => {
     const metadata = buildMetadata({ title: "Test", description: "Test", path: "/", image: "https://res.cloudinary.com/demo/image/upload/test.webp" });
@@ -66,7 +66,7 @@ describe("SEO output", () => {
   });
   it("supplies an article image without inventing dates", () => {
     const data = buildArticleJsonLd({ title: "Guide", description: "A guide", path: "/mousepads/guides/test" });
-    expect(data.image).toBe("https://fragbasic.fun/og-image.png");
+    expect(data.image).toBe("https://fragbasic.com/og-image.png");
     expect(data.datePublished).toBeUndefined();
     expect(data.dateModified).toBeUndefined();
   });
@@ -81,8 +81,8 @@ describe("breadcrumb structured data", () => {
       { label: "Artisan Zero" },
     ]);
     expect(data?.itemListElement).toEqual([
-      { "@type": "ListItem", position: 1, name: "Home", item: "https://fragbasic.fun/" },
-      { "@type": "ListItem", position: 2, name: "Mousepads", item: "https://fragbasic.fun/mousepads" },
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://fragbasic.com/" },
+      { "@type": "ListItem", position: 2, name: "Mousepads", item: "https://fragbasic.com/mousepads" },
       { "@type": "ListItem", position: 3, name: "Artisan Zero" },
     ]);
   });
@@ -93,21 +93,21 @@ describe("breadcrumb structured data", () => {
       { label: "Mouse Skates" },
     ]);
     expect(data?.itemListElement).toEqual([
-      { "@type": "ListItem", position: 1, name: "Home", item: "https://fragbasic.fun/" },
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://fragbasic.com/" },
       { "@type": "ListItem", position: 2, name: "Mouse Skates" },
     ]);
   });
   it("retains a supplied current-page URL", () => {
     expect(buildBreadcrumbJsonLd([
       { label: "Home", href: "/" }, { label: "Skates", href: "/accessories/mouse-skates" },
-    ])?.itemListElement[1].item).toBe("https://fragbasic.fun/accessories/mouse-skates");
+    ])?.itemListElement[1].item).toBe("https://fragbasic.com/accessories/mouse-skates");
   });
   it("ignores whitespace-only parent URLs and renumbers the remaining trail", () => {
     const data = buildBreadcrumbJsonLd([
       { label: "Home", href: "/" }, { label: "Profiles", href: "   " }, { label: "@player" },
     ]);
     expect(data?.itemListElement.map((item) => item.position)).toEqual([1, 2]);
-    expect(data?.itemListElement[0].item).toBe("https://fragbasic.fun/");
+    expect(data?.itemListElement[0].item).toBe("https://fragbasic.com/");
   });
   it.each([[], [{ label: "Home" }], [{ label: "Unlinked parent" }, { label: "Current page" }]].map((items) => ({ items })))("does not emit a trail with fewer than two eligible items: $items", ({ items }) => {
     expect(buildBreadcrumbJsonLd(items)).toBeNull();

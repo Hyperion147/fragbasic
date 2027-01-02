@@ -11,7 +11,7 @@ import { GET } from "./route";
 const offerId = "11111111-1111-4111-8111-111111111111";
 
 function request(path: string, headers?: HeadersInit) {
-  return new Request(`https://fragbasic.fun${path}`, { headers });
+  return new Request(`https://fragbasic.com${path}`, { headers });
 }
 
 describe("GET /go/[offerId]", () => {

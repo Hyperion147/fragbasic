@@ -11,7 +11,7 @@ type MetadataOptions = {
 };
 
 const siteName = "FragBasic";
-const siteUrl = "https://fragbasic.fun";
+const siteUrl = "https://fragbasic.com";
 const ogImageUrl = new URL("/og-image.png", siteUrl).toString();
 const cloudinaryPrefix = "https://res.cloudinary.com/";
 
@@ -50,7 +50,7 @@ export const seoKeywords = {
     "esports gear",
     "competitive FPS gear",
     "FragBasic",
-    "fragbasic.fun",
+    "fragbasic.com",
   ],
   mousepads: [
     "mousepad",

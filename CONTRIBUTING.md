@@ -13,7 +13,7 @@ npm run db:migrate     # Supabase projects already provide auth roles/schema
 npm run dev            # http://localhost:3000
 ```
 
-Catalog pages require a reachable `DATABASE_URL`. Optional services: Auth.js admin CMS (`ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH_B64`, `AUTH_SECRET`), uploads (`CLOUDINARY_*` or `SUPABASE_*`), and Supabase Auth visitor accounts (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, redirect `https://fragbasic.fun/account/confirm` or `http://localhost:3000/account/confirm`).
+Catalog pages require a reachable `DATABASE_URL`. Optional services: Auth.js admin CMS (`ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH_B64`, `AUTH_SECRET`), uploads (`CLOUDINARY_*` or `SUPABASE_*`), and Supabase Auth visitor accounts (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, redirect `https://fragbasic.com/account/confirm` or `http://localhost:3000/account/confirm`).
 
 ### Disposable Local PostgreSQL Testing
 
@@ -70,7 +70,7 @@ Never connect local dev scripts or tests to production. Production migrations re
 
 1. **Backup**: Verify a full PostgreSQL backup or Supabase PITR checkpoint before migrating (`npm run db:snapshot` exports catalog JSON only, not accounts/auth).
 2. **Vercel Build Command**: Keep `npm run build` (not bare `next build`) so `scripts/check-env.ts --deployment-gate` runs on every Production/Preview build.
-3. **Production scoping**: Scope production `DATABASE_URL`, `AUTH_SECRET`, `ADMIN_*`, `AUTH_URL=https://fragbasic.fun`, `ACCOUNT_SITE_URL=https://fragbasic.fun`, `SUPABASE_*`, and upload keys strictly to **Production**.
+3. **Production scoping**: Scope production `DATABASE_URL`, `AUTH_SECRET`, `ADMIN_*`, `AUTH_URL=https://fragbasic.com`, `ACCOUNT_SITE_URL=https://fragbasic.com`, `SUPABASE_*`, and upload keys strictly to **Production**.
 4. **Preview isolation**: Preview builds fail closed unless `PREVIEW_DATABASE_ISOLATED=1` is set with a dedicated non-production `DATABASE_URL` and explicit `https://` origin.
 5. **Disposable verification**: Verify fresh init and upgrade from `0000`/`0001` on disposable PostgreSQL 17, then run `db:check`, live RLS `npm test`, `npm run build`, and `npm run test:e2e`.
 
@@ -90,9 +90,9 @@ Never connect local dev scripts or tests to production. Production migrations re
 
 ### Post-Deploy Smoke Tests
 
-- Verify `GET /api/auth/providers` and `GET /account/confirm` emit `https://fragbasic.fun`.
+- Verify `GET /api/auth/providers` and `GET /account/confirm` emit `https://fragbasic.com`.
 - Verify `GET /account` returns `200`, `noindex, nofollow`, `Cache-Control: private, no-store`, and no canonical tag.
-- Run `npm run audit:seo` against `https://fragbasic.fun` (expect `0` issues/duplicates).
+- Run `npm run audit:seo` against `https://fragbasic.com` (expect `0` issues/duplicates).
 
 ## Pull Requests & Security
 

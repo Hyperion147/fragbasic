@@ -188,7 +188,7 @@ export default async function MouseSkatePage({ params }: Props) {
             name: `${fullName} overview`,
             body: summaryForSchema,
             author: "FragBasic",
-            authorUrl: "https://fragbasic.fun/editorial-policy#who",
+            authorUrl: "https://fragbasic.com/editorial-policy#who",
             positiveNotes: skate.bestFor ?? [],
             negativeNotes: skate.avoidIf ?? [],
           },

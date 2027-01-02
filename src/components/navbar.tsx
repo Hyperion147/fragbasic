@@ -134,7 +134,7 @@ export function SiteNavbar() {
                     <p className="text-lg font-semibold leading-none tracking-tight lg:text-[1.2rem]">
                         FRAGBASIC
                         <span className="ml-0.5 text-[10px] font-semibold text-secondary-foreground">
-                            .FUN
+                            .COM
                         </span>
                     </p>
                 </Link>
@@ -417,7 +417,7 @@ function MobileNavigation() {
                                     <p className="text-lg font-semibold leading-none tracking-tight">
                                         FRAGBASIC
                                         <span className="ml-0.5 text-[10px] font-semibold text-secondary-foreground">
-                                            .FUN
+                                            .COM
                                         </span>
                                     </p>
                                     <p className="text-xs text-muted-foreground">

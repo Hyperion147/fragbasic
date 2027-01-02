@@ -2,7 +2,7 @@
 type: Collection
 title: Glasspad database
 description: Glass mousepad reviews with surface finish, speed, control, stopping power, skate pairing, humidity resistance, and glass vs cloth tradeoffs.
-resource: https://fragbasic.fun/mousepads/glasspads
+resource: https://fragbasic.com/mousepads/glasspads
 tags: [glasspads, glass-mousepads, fps, speed, control, humidity]
 timestamp: 2026-11-13
 ---
@@ -11,13 +11,13 @@ timestamp: 2026-11-13
 
 Dedicated glass mousepad database for hard-surface pads. Covers speed and control glass, surface finish, skate pairing, dust care, and glass vs cloth tradeoffs.
 
-- Database: https://fragbasic.fun/mousepads/glasspads
-- Best glasspads: https://fragbasic.fun/best/glasspads
-- Wallhack SP-005: https://fragbasic.fun/mousepads/wallhack-sp-005
-- Tekkusai Phantom: https://fragbasic.fun/mousepads/tekkusai-phantom
-- Tekkusai Singularity: https://fragbasic.fun/mousepads/tekkusai-singularity
-- ATK Crimson: https://fragbasic.fun/mousepads/atk-crimson
-- Yuki Aim Monokuro: https://fragbasic.fun/mousepads/yuki-aim-monokuro
+- Database: https://fragbasic.com/mousepads/glasspads
+- Best glasspads: https://fragbasic.com/best/glasspads
+- Wallhack SP-005: https://fragbasic.com/mousepads/wallhack-sp-005
+- Tekkusai Phantom: https://fragbasic.com/mousepads/tekkusai-phantom
+- Tekkusai Singularity: https://fragbasic.com/mousepads/tekkusai-singularity
+- ATK Crimson: https://fragbasic.com/mousepads/atk-crimson
+- Yuki Aim Monokuro: https://fragbasic.com/mousepads/yuki-aim-monokuro
 
 ## Query intents
 
