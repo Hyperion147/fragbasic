@@ -147,7 +147,7 @@ test("breadcrumb ancestors include item URLs in rendered structured data", async
     expect(trails[0].length).toBeGreaterThanOrEqual(2);
     for (const [index, entry] of trails[0].entries()) {
       expect(entry.position).toBe(index + 1);
-      if (index < trails[0].length - 1) expect(entry.item).toMatch(/^https:\/\/fragbasic\.fun\//);
+      if (index < trails[0].length - 1) expect(entry.item).toMatch(/^https:\/\/fragbasic\.com\//);
     }
     if (path === "/accessories/mouse-skates") {
       await expect(page.getByRole("navigation", { name: "Breadcrumb", exact: true }).getByText("Accessories", { exact: true })).toHaveCount(0);
