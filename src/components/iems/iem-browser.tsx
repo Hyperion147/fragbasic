@@ -78,7 +78,6 @@ export function IemBrowser({
   );
   const [price, setPrice] = useState<PriceFilter>(allFilterValue);
   const [sort, setSort] = useState<SortKey>("score");
-  // The input shows each letter at once; the results follow when there is time.
   const resultsQuery = useDeferredValue(query);
 
   const syncQuery = useCallback((params: URLSearchParams) => {
@@ -201,8 +200,6 @@ export function IemBrowser({
     replaceCatalogUrl(pathname);
   };
 
-  // Reads the other filters from the URL, so these handlers stay the same
-  // between renders and typing does not redraw the filter controls.
   const updateUrl = useCallback(
     (name: string, value: string, defaultValue: string) => {
       const params = new URLSearchParams(window.location.search);
@@ -343,7 +340,6 @@ export function IemBrowser({
   );
 }
 
-/** Memoized so that typing does not redraw the product list. */
 const IemResults = memo(function IemResults({
   featuredIems,
   tableIems,
@@ -456,7 +452,7 @@ function IemTableRow({
   const fullName = getIemFullName(iem);
 
   return (
-    <tr>
+    <tr className="cv-auto-row">
       <td>
         <div className="flex items-center gap-4">
           <Link
@@ -466,9 +462,11 @@ function IemTableRow({
             <Image
               src={iem.images.main}
               alt={fullName}
-              fill
+              width={72}
+              height={72}
               sizes="72px"
-              className="object-cover object-right"
+              decoding="async"
+              className="size-full object-cover object-right"
             />
           </Link>
           <div className="min-w-0">

@@ -4,7 +4,8 @@ import { Disclosure } from "@/components/data-display";
 
 import { BuyRecommendation } from "@/components/compare/buy-recommendation";
 import { ComparisonFallback } from "@/components/compare/comparison-fallback";
-import { JsonLd } from "@/components/json-ld";import { CompareFeelRadar } from "@/components/compare/compare-feel-radar";
+import { JsonLd } from "@/components/json-ld";
+import { CompareFeelRadarLazy as CompareFeelRadar } from "@/components/compare/compare-feel-radar-lazy";
 import { CompareHero } from "@/components/compare/compare-hero";
 import { FeelMap } from "@/components/compare/feel-map";import { ProductFaceoff } from "@/components/compare/product-faceoff";
 import { SpeedControlPosition } from "@/components/compare/speed-control-position";

@@ -59,8 +59,8 @@
         0 1px 3px 0px oklch(0 0 0 / 0.1), 0 8px 10px -1px oklch(0 0 0 / 0.1);
     --shadow-2xl: 0 1px 3px 0px oklch(0 0 0 / 0.25);
     
-    --chart-left: oklch(0.74 0.16 145); /* green */
-    --chart-right: oklch(0.72 0.04 255); /* slate */
+    --chart-left: oklch(0.74 0.16 145);
+    --chart-right: oklch(0.72 0.04 255);
 
     --fit-excellent-bg: rgba(16, 185, 129, 0.12);
     --fit-excellent-border: rgba(52, 211, 153, 0.34);
@@ -444,7 +444,6 @@
 
 }
 
-/* Keyboard and motion preferences apply to every public route. */
 :focus-visible { outline: 2px solid var(--brand-hover); outline-offset: 3px; }
 .skip-link { position: fixed; top: 0.75rem; left: 0.75rem; z-index: 100; transform: translateY(-200%); padding: 0.75rem 1rem; border-radius: 0.5rem; background: var(--foreground); color: var(--background); font-weight: 600; }
 .skip-link:focus { transform: translateY(0); }
@@ -452,7 +451,6 @@
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
-/* Portalled search stays viewport-sized, outside the navbar's backdrop filter. */
 .search-overlay {
     position: fixed;
     inset: 0;
@@ -520,7 +518,16 @@
     border-color: rgb(192 132 252 / 45%);
 }
 
-/* The panel border indicates input focus without clipping a second outline. */
 .search-panel input:focus-visible {
     outline: none;
+}
+
+.cv-auto-row {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 96px;
+}
+
+.cv-auto-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px;
 }

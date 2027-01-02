@@ -140,7 +140,7 @@ const linkGroups = [
 
 export function HomeSeoSection() {
   return (
-    <div className="space-y-6">
+    <div className="cv-auto-section space-y-6">
       <PopularSearches
         title="Find gear by game, feel, and budget"
         description="Start with the question you are actually asking: best mousepad for VALORANT, a glasspad vs cloth comparison, gaming IEMs for footsteps, or mouse skates for a glass pad. Every guide links back to structured specs, feel ratings, and India availability."

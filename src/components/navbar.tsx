@@ -125,8 +125,10 @@ export function SiteNavbar() {
                     <Image
                         src="/logo.png"
                         alt="Fragbasic"
-                        width={195}
-                        height={449}
+                        width={40}
+                        height={40}
+                        sizes="40px"
+                        loading="eager"
                         className="size-10 transition-opacity group-hover:opacity-88"
                     />
                     <p className="text-lg font-semibold leading-none tracking-tight lg:text-[1.2rem]">

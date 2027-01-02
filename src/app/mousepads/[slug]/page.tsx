@@ -30,7 +30,7 @@ import {
 import { formatControlPhrase, formatValue } from "@/lib/utils/format"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { MousepadFeelChart } from "@/components/mousepads/mousepad-feel-chart"
+import { MousepadFeelChartLazy as MousepadFeelChart } from "@/components/mousepads/mousepad-feel-chart-lazy"
 import { MousepadSpecGrid } from "@/components/mousepads/mousepad-spec-grid"
 import { MousepadImageGallery } from "@/components/mousepads/mousepad-image-gallery"
 import { AddPadToCompareButton } from "@/components/compare/add-to-compare-button"

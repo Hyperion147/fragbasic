@@ -5,30 +5,21 @@ import Image from "@/components/optimized-image";
 import { iemParts, type IemPartId, type IemStoryData } from "./iem-story-data";
 import styles from "./iem-story.module.css";
 
-/** Starts loading the model when it is this close, so it is ready on arrival. */
-const NEAR = "50% 0px";
+const NEAR = "200px 0px";
 
-/** The section is close to the top, so the page itself gets to load first. */
-function whenIdle(callback: () => void) {
-  let cancel = () => window.removeEventListener("load", wait);
-  function wait() {
-    if (window.requestIdleCallback) {
-      const id = window.requestIdleCallback(callback, { timeout: 2000 });
-      cancel = () => window.cancelIdleCallback(id);
-    } else {
-      const id = window.setTimeout(callback, 200);
-      cancel = () => window.clearTimeout(id);
-    }
+function whenScrolled(callback: () => void) {
+  if (window.scrollY > 0) {
+    callback();
+    return () => {};
   }
-  if (document.readyState === "complete") wait();
-  else window.addEventListener("load", wait);
-  return () => cancel();
+  const onScroll = () => {
+    window.removeEventListener("scroll", onScroll);
+    callback();
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  return () => window.removeEventListener("scroll", onScroll);
 }
 
-/**
- * Without scripts, or when the 3D view cannot run, the section is a picture and
- * the same list of parts. The scroll version is an extra on top of that.
- */
 export function IemStage({ total, mixed }: Pick<IemStoryData, "total" | "mixed">) {
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -84,7 +75,7 @@ export function IemStage({ total, mixed }: Pick<IemStoryData, "total" | "mixed">
       { rootMargin: NEAR },
     );
     const target = section.current;
-    const cancelWait = whenIdle(() => observer.observe(target));
+    const cancelWait = whenScrolled(() => observer.observe(target));
     return () => {
       cancelWait();
       run += 1;
@@ -92,7 +83,6 @@ export function IemStage({ total, mixed }: Pick<IemStoryData, "total" | "mixed">
       motion.removeEventListener("change", start);
       stop?.();
     };
-    // Only "plain" ends the 3D view. Going live must not restart it.
   }, [plain]);
 
   return (
